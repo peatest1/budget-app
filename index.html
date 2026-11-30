@@ -557,6 +557,10 @@ body{
 }
 .stat-box .label{font-size:11.5px;color:var(--text-muted);margin-bottom:6px;}
 .stat-box .value{font-family:'JetBrains Mono';font-size:19px;font-weight:700;}
+.stat-box .pp-line{display:flex;align-items:baseline;flex-wrap:wrap;column-gap:10px;}
+.stat-box .pp-sub{font-size:11.5px;font-weight:600;margin-left:auto;white-space:nowrap;}
+.stat-box .pp-sub span{font-weight:400;color:var(--text-faint);}
+.stat-box .pp-ok{color:var(--teal);} .stat-box .pp-warn{color:#B7791F;} .stat-box .pp-over{color:var(--rust);}
 .stat-box.remain{background:linear-gradient(160deg, rgba(228,240,236,.85), rgba(228,240,236,.62));border-color:rgba(47,122,110,.28);box-shadow:0 6px 18px -8px rgba(47,122,110,.22), 0 1px 2px rgba(22,33,43,.04);}
 .stat-box.remain .label{color:var(--teal);}
 .stat-box.remain .value{color:#215C53;}
@@ -2857,6 +2861,17 @@ body.access-gated #mTabbar, body.access-gated #proxyBar{display:none !important;
       <label>ชื่อสาขา/หน่วยงาน (กฟฟ.)</label>
       <input type="text" id="osOfficeName" placeholder="เช่น เบตง" data-office-ph="เช่น {o}">
     </div>
+    <div style="display:flex;gap:12px;flex-wrap:wrap;">
+      <div class="field" style="flex:1 1 170px;">
+        <label>เลขที่ กฟฟ. (บนใบตัดงบ)</label>
+        <input type="text" id="osSlipNoOffice" placeholder="เว้นว่างได้">
+      </div>
+      <div class="field" style="flex:1 1 170px;">
+        <label>เลขที่ (บนใบตัดงบ)</label>
+        <input type="text" id="osSlipNo" placeholder="เว้นว่างได้">
+      </div>
+    </div>
+
     <div class="modal-actions">
       <button class="btn btn-outline" onclick="closeModal('orgSettingsModal')">ยกเลิก</button>
       <button class="btn btn-primary" onclick="submitOrgSettings()">บันทึก</button>
@@ -4470,8 +4485,8 @@ function buildSlipBodyHtml(cc, entries, payerName, payerCode, payerPosition, doc
           <div class="hdr-line">หมายเลขศูนย์ต้นทุน &nbsp;${(opts && opts.blankCcCode) ? '' : escapeHtml(cc.code)}</div>
         </td>
         <td class="hdr-right">
-          <div class="hdr-line">เลขที่ กฟฟ. _____________</div>
-          <div class="hdr-line">เลขที่ _____________</div>
+          <div class="hdr-line">เลขที่ กฟฟ. ${slipDocNo('slipNoOffice')}</div>
+          <div class="hdr-line">เลขที่ ${slipDocNo('slipNo')}</div>
           <div class="hdr-line">วันที่ ${numEn(dateParts.day)} &nbsp;เดือน ${escapeHtml(dateParts.month)} &nbsp;พ.ศ. ${numEn(dateParts.year)}</div>
           <div class="hdr-line">ผู้เบิก ${escapeHtml(payerName)} &nbsp;&nbsp;&nbsp; ${numEn(escapeHtml(payerCode))}</div>
           <div class="hdr-line">ตำแหน่ง/ที่อยู่ &nbsp;${escapeHtml(payerPosition)}</div>
@@ -4566,6 +4581,11 @@ function buildSlipBodyHtml(cc, entries, payerName, payerCode, payerPosition, doc
 }
 
 /* ============ WBS project mode: withdrawal slip (separate from budget-mode slip above — do not merge) ============ */
+// "เลขที่ กฟฟ." / "เลขที่" บนหัวใบตัดงบ: ตั้งไว้ที่ ตั้งค่าหน่วยงาน (ใช้กับใบตัดงบทุกระบบ) — เว้นว่าง = ว่างไว้ (ไม่มีเส้น)
+function slipDocNo(key){
+  const v = String((state.orgSettings && state.orgSettings[key]) || '').trim();
+  return v ? numEn(escapeHtml(v)) : '';
+}
 function buildProjectSlipBodyHtml(entries, payerName, payerCode, payerPosition, docDateStr, opts){
   // opts.mergeItemRows: บิลใบเดียวที่ตัดงบหลาย WBS (คลังพัสดุ) — ตารางรายการด้านบนเป็นบิลเดียว จึงพิมพ์บรรทัดเดียว
   // (ชื่อรายการของบิล + ยอดรวมทุก WBS) ส่วนตารางล่างยังแยกช่องตาม WBS เหมือนเดิม
@@ -4627,8 +4647,8 @@ function buildProjectSlipBodyHtml(entries, payerName, payerCode, payerPosition, 
           <div class="hdr-line">หมายเลขงาน &nbsp;${numEn(escapeHtml(wbsHeaderText))}</div>
         </td>
         <td class="hdr-right">
-          <div class="hdr-line">เลขที่ กฟฟ. _____________</div>
-          <div class="hdr-line">เลขที่ _____________</div>
+          <div class="hdr-line">เลขที่ กฟฟ. ${slipDocNo('slipNoOffice')}</div>
+          <div class="hdr-line">เลขที่ ${slipDocNo('slipNo')}</div>
           <div class="hdr-line">วันที่ ${numEn(dateParts.day)} &nbsp;เดือน ${escapeHtml(dateParts.month)} &nbsp;พ.ศ. ${numEn(dateParts.year)}</div>
           <div class="hdr-line">ผู้เบิก ${escapeHtml(payerName)} &nbsp;&nbsp;&nbsp; ${numEn(escapeHtml(payerCode))}</div>
           <div class="hdr-line">ตำแหน่ง/ที่อยู่ &nbsp;${escapeHtml(payerPosition)}</div>
@@ -5372,7 +5392,7 @@ function trLetterHtml(t){
       <thead>
         <tr><th colspan="7" class="ttl">${escapeHtml(t.job)}</th></tr>
         <tr><th colspan="7" class="ttl">${escapeHtml(t.wbs)}</th></tr>
-        <tr class="hd"><th>รายการ</th><th>${t.approvedPct !== undefined ? 'อนุมัติ' : 'อนุมัติ<br>(80 %)'}</th><th>ค่าใช้จ่ายจริง<br>(บาท)</th><th>คงเหลือ<br>(บาท)</th><th>โอนระหว่าง<br>กิจกรรม</th><th>รับโอนระหว่าง<br>กิจกรรม</th><th>คงเหลือ<br>(บาท)</th></tr>
+        <tr class="hd"><th>รายการ</th><th>อนุมัติ<br>(${t.approvedPct !== undefined ? fundPctText(t.approvedPct) : '80'} %)</th><th>ค่าใช้จ่ายจริง<br>(บาท)</th><th>คงเหลือ<br>(บาท)</th><th>โอนระหว่าง<br>กิจกรรม</th><th>รับโอนระหว่าง<br>กิจกรรม</th><th>คงเหลือ<br>(บาท)</th></tr>
       </thead>
       <tbody>${body}
         <tr class="total"><td>รวม</td><td>${fmt(tA)}</td><td>${fmt(tU)}</td><td></td>
@@ -5392,7 +5412,10 @@ function trLetterHtml(t){
    replacement size, calibrate on the layout: in the reference letter the "ตามอนุมัติที่ ..." line sits
    on ONE line, so shrink until that holds (and then, if needed, the table on its own). With the real
    font installed nothing shrinks and the letter is a true 16pt. */
-function trFit(root, maxTableW){
+// maxH = ความสูงที่พิมพ์ได้ในหน้าเดียว (px) — ถ้าเนื้อหาสูงเกิน ลดขนาดตัวอักษรลงทีละนิดจนพอดีหน้าเดียว
+// (ขนาดตัวอักษรขึ้นกับฟอนต์ในเครื่อง: เครื่องที่มี TH SarabunPSK ตัวหนังสือออกมาใหญ่กว่า จึงเคยล้นเป็น 2 หน้า)
+// ถ้าเล็กสุดแล้วยังไม่พอ ย่อทั้งใบ (zoom) แบบเดียวกับใบตัดงบ — ยังไงก็ไม่ล้นหน้า
+function trFit(root, maxTableW, maxH){
   var el = root.querySelector('p.intro'), tbl = root.querySelector('table.rep'), pt = 16;
   var set = function(v){ pt = v; root.style.setProperty('--tr-fs', v+'pt'); };
   set(16);
@@ -5405,13 +5428,23 @@ function trFit(root, maxTableW){
     el.style.whiteSpace = fits() ? 'nowrap' : 'normal';
     probe.remove();
   }
-  if(tbl){
+  var fitTable = function(){
+    if(!tbl) return;
     var w = maxTableW || root.clientWidth, fs = pt;
     tbl.style.fontSize = fs+'pt'; tbl.style.width = 'auto';
     while(tbl.offsetWidth > w && fs > 9){ fs -= 0.25; tbl.style.fontSize = fs+'pt'; }
     tbl.style.width = '100%';
+  };
+  fitTable();
+  if(maxH){
+    if(root.style.zoom) root.style.zoom = '';
+    var tall = function(){ return root.getBoundingClientRect().height > maxH; }, guard = 0;
+    while(tall() && pt > 8 && guard++ < 100){ set(pt - 0.25); fitTable(); }
+    if(tall()) root.style.zoom = String(Math.floor(maxH / root.getBoundingClientRect().height * 1000) / 1000);
   }
 }
+// ความสูงที่พิมพ์ได้ของใบขอโอนงบ: A4 297mm − ขอบบนล่าง 10mm×2 = 277mm (เผื่อไว้ 8px)
+const TR_PAGE_H = Math.floor(277 / 25.4 * 96) - 8;
 // The print frame is a separate document, so it gets the very same function shipped as source.
 const TR_FIT_FN = 'var trFit = ' + String(trFit) + ';';
 
@@ -5433,7 +5466,7 @@ window.onload = function(){
     : Promise.resolve();
   var cap = new Promise(function(r){ setTimeout(r, 4000); });
   Promise.race([ready, cap]).then(function(){
-    trFit(document.getElementById('trDoc'));
+    trFit(document.getElementById('trDoc'), 0, ${TR_PAGE_H});
     setTimeout(function(){ window.print(); }, 60);
   });
 };
@@ -5502,7 +5535,7 @@ function trRefreshAmounts(){
   trApplyFundPct(state.trCur, p);
   trRender();
 }
-// แฟ้มที่โอนงบจริงแล้ว: หัวคอลัมน์ "อนุมัติ (80 %)" เหลือแค่ "อนุมัติ" (เก็บ % ไว้กับใบ ใช้บอกในหน้าแก้ไข พิมพ์ซ้ำได้หัวเดิม)
+// แฟ้มที่โอนงบจริงแล้ว: หัวคอลัมน์ "อนุมัติ (80 %)" เป็น % ที่โอนมาจริง เช่น "อนุมัติ (60 %)" (เก็บ % ไว้กับใบ พิมพ์ซ้ำได้หัวเดิม)
 function trApplyFundPct(t, p){
   const fu = projFundInfo(p);
   if(fu && !fu.waiting) t.approvedPct = Math.round(fu.pct * 100) / 100;
@@ -5588,7 +5621,7 @@ function trEditorHtml(p){
       <div class="tr-pane">
         <div class="tr-card">
           <h3>งบรวมทุกแผนกในแฟ้ม (บาท)</h3>
-          <table class="tr-tbl"><thead><tr><th>หมวด</th><th>${t.approvedPct !== undefined ? 'อนุมัติ' : 'อนุมัติ 80%'}</th><th>ใช้จริง</th></tr></thead><tbody>${amountRows}</tbody></table>${t.approvedPct !== undefined ? `<div class="tr-note" style="color:var(--teal);">แฟ้มนี้โอนงบจริงมาแล้ว ${fundPctText(t.approvedPct)}% — ช่องอนุมัติใช้ยอดที่โอนมาจริงของแต่ละหมวด</div>` : ''}
+          <table class="tr-tbl"><thead><tr><th>หมวด</th><th>อนุมัติ ${t.approvedPct !== undefined ? fundPctText(t.approvedPct) : '80'}%</th><th>ใช้จริง</th></tr></thead><tbody>${amountRows}</tbody></table>${t.approvedPct !== undefined ? `<div class="tr-note" style="color:var(--teal);">แฟ้มนี้โอนงบจริงมาแล้ว ${fundPctText(t.approvedPct)}% — ช่องอนุมัติใช้ยอดที่โอนมาจริงของแต่ละหมวด</div>` : ''}
           <div class="tr-note">สี่หมวดแรกดึงจากแฟ้มงานอัตโนมัติ · ค่าพัสดุเข้างานเป็นงบนอกหน้าคุมงบ กรอกเฉพาะในใบนี้ (เว้น 0 = ไม่แสดงแถวในรายงาน)</div>
           <button class="btn btn-outline btn-sm" style="margin-top:9px" onclick="trRefreshAmounts()">↺ อัปเดตตัวเลขจากแฟ้มล่าสุด</button>
         </div>
@@ -5641,7 +5674,7 @@ function trRenderPreview(){
   const t = state.trCur, host = document.getElementById('trPreview');
   if(!t || !host) return;
   host.innerHTML = trLetterHtml(t);
-  trFit(host);
+  trFit(host, 0, TR_PAGE_H);
   trSyncSheet();
   // ความสูงของกรอบตัวอย่างวัดตอนวาดครั้งแรก ตอนนั้นโลโก้หัวกระดาษยังโหลดไม่เสร็จ (สูง 0) และฟอนต์อาจยังไม่มา
   // พอโลโก้ขึ้น กระดาษยาวขึ้น แต่กรอบยังเตี้ยเท่าเดิม ส่วนท้าย (ชื่อผู้อนุมัติ) จึงถูกตัดหายจนกว่าจะแก้ช่องไหนสักช่อง
@@ -5653,10 +5686,10 @@ function trRenderPreview(){
     trSheetObserver.observe(sheet); trSheetObserver.observe(wrap);
   }
   host.querySelectorAll('img').forEach(img=>{
-    if(!img.complete) img.addEventListener('load', ()=>{ if(host.isConnected){ trFit(host); trSyncSheet(); } }, { once:true });
+    if(!img.complete) img.addEventListener('load', ()=>{ if(host.isConnected){ trFit(host, 0, TR_PAGE_H); trSyncSheet(); } }, { once:true });
   });
   if(document.fonts && document.fonts.ready){
-    document.fonts.ready.then(()=>{ if(host.isConnected){ trFit(host); trSyncSheet(); } }).catch(()=>{});
+    document.fonts.ready.then(()=>{ if(host.isConnected){ trFit(host, 0, TR_PAGE_H); trSyncSheet(); } }).catch(()=>{});
   }
   const r = trCompute(t.amounts);
   const keys = trRows(t.amounts);
@@ -7941,6 +7974,19 @@ async function saveFund(){
   saveProject(p); render();
 }
 
+// ช่อง "จ่ายไปแล้ว" ของหน้าแฟ้มงาน + ตัวหนังสือเล็กข้างยอดเงิน บอกว่าจ่ายไปกี่ % ของงบที่ใช้ได้
+// (แฟ้มปกติ = เทียบงบใช้ได้ 80% · แฟ้มที่โอนงบจริงแล้ว = เทียบยอดที่โอนมาจริง) สีตามเกณฑ์เดียวกับเกจ WBS
+function paidStatBoxHtml(totals){
+  const got = totals.fund && !totals.fund.waiting;
+  const pUse = totals.usable80 > 0 ? totals.totalPaid / totals.usable80 * 100 : 0;
+  const gauge = got ? pUse * 0.8 : (totals.amount100 > 0 ? totals.totalPaid / totals.amount100 * 100 : 0);
+  const value = `<div class="value">${fmt(totals.totalPaid)}</div>`;
+  // % อยู่บรรทัดเดียวกับยอดเงิน ชิดขวา กล่องจึงสูงเท่าเดิม (ช่องแคบเกินจะตกลงบรรทัดถัดไปเอง)
+  if(!(totals.usable80 > 0)) return `<div class="stat-box"><div class="label">จ่ายไปแล้ว</div>${value}</div>`;
+  return `<div class="stat-box"><div class="label">จ่ายไปแล้ว</div><div class="pp-line">${value}`
+    + `<div class="pp-sub pp-${wbsGaugeClass(gauge)}">${fundPctText(Math.round(pUse * 10) / 10)}% <span>ของ${got ? 'งบที่โอนมา' : 'งบใช้ได้'}</span></div></div></div>`;
+}
+
 /* ============ WBS project mode: mode switching ============ */
 function switchAppMode(mode){
   if(state.appMode === mode) return;
@@ -9087,14 +9133,20 @@ async function deleteSigner(id){
 function openOrgSettingsModal(){
   if(!isAdmin()){ alert('เฉพาะแอดมินเท่านั้นที่ตั้งค่านี้ได้'); return; }
   document.getElementById('osOfficeName').value = state.orgSettings.officeName || '';
+  document.getElementById('osSlipNoOffice').value = state.orgSettings.slipNoOffice || '';
+  document.getElementById('osSlipNo').value = state.orgSettings.slipNo || '';
   openModal('orgSettingsModal');
 }
 async function submitOrgSettings(){
   if(!isAdmin()){ alert('เฉพาะแอดมินเท่านั้นที่ตั้งค่านี้ได้'); return; }
   const officeName = document.getElementById('osOfficeName').value.trim();
+  const slipNoOffice = document.getElementById('osSlipNoOffice').value.trim();
+  const slipNo = document.getElementById('osSlipNo').value.trim();
   try{
-    await window.fb.setOrgSettings({ officeName });
+    await window.fb.setOrgSettings({ officeName, slipNoOffice, slipNo });
     state.orgSettings.officeName = officeName;
+    state.orgSettings.slipNoOffice = slipNoOffice;
+    state.orgSettings.slipNo = slipNo;
     closeModal('orgSettingsModal');
     flashSaved(false);
     render();
@@ -10376,7 +10428,7 @@ function openBlankSlipModal(){
   v('bsBudget', 'ทำการ');
   v('bsCcCode', '');
   v('bsDate', todayStr());
-  v('bsDocNoOffice', ''); v('bsDocNo', '');
+  v('bsDocNoOffice', (state.orgSettings && state.orgSettings.slipNoOffice) || ''); v('bsDocNo', (state.orgSettings && state.orgSettings.slipNo) || '');
   v('bsPayer', state.user ? (signerName() || '') : '');
   v('bsPayerCode', state.user ? signerCode() : '');
   v('bsPayerPos', state.user ? signerPos() : '');
@@ -10570,7 +10622,6 @@ function buildBlankSlipBodyHtml(d){
   const dp = thaiDateParts(d.date);
   const filled = d.rows.filter(r=>r.filled);
   const total = filled.reduce((s,r)=> s + r.amount + r.tax, 0);
-  const line = (txt)=> txt ? numEn(escapeHtml(txt)) : '_____________';
   const itemRows = d.rows.map((r,i)=> r.filled ? `
       <tr>
         <td class="ctr">${numEn(String(i+1))}</td>
@@ -10713,8 +10764,8 @@ function buildBlankSlipBodyHtml(d){
           <div class="hdr-line">หมายเลขศูนย์ต้นทุน &nbsp;${numEn(escapeHtml(d.ccCode))}</div>
         </td>
         <td class="hdr-right">
-          <div class="hdr-line">เลขที่ กฟฟ. ${line(d.docNoOffice)}</div>
-          <div class="hdr-line">เลขที่ ${line(d.docNo)}</div>
+          <div class="hdr-line">เลขที่ กฟฟ. ${d.docNoOffice ? numEn(escapeHtml(d.docNoOffice)) : ''}</div>
+          <div class="hdr-line">เลขที่ ${d.docNo ? numEn(escapeHtml(d.docNo)) : ''}</div>
           <div class="hdr-line">วันที่ ${numEn(dp.day)} &nbsp;เดือน ${escapeHtml(dp.month)} &nbsp;พ.ศ. ${numEn(dp.year)}</div>
           <div class="hdr-line">ผู้เบิก ${escapeHtml(d.payer)} &nbsp;&nbsp;&nbsp; ${numEn(escapeHtml(d.payerCode))}</div>
           <div class="hdr-line">ตำแหน่ง/ที่อยู่ &nbsp;${escapeHtml(d.payerPos)}</div>
@@ -11355,9 +11406,21 @@ function medFillClaimant(c){
   medKindPref = c.kind || '';
   if(medCtx){ document.getElementById('mdItem').dataset.manual = ''; medAutoItem(); }
 }
+// ผู้ขอเบิกจาก "ชื่อที่ลงนามแทน": ชื่อ ตำแหน่ง เลขประจำตัว มาจากที่ตั้งไว้ · สังกัดอื่นๆ ใช้ของที่เคยกรอกให้คนนี้ (ถ้ามี)
+function medSignerIdOf(id){ return /^sg_/.test(String(id || '')) ? String(id).slice(3) : ''; }
+function medSignerClaimant(g){
+  const d = deptByKey(state.userDept);
+  const base = { id: 'sg_' + g.id, name: g.name || '', code: g.code || '', position: g.position || '',
+    office: trOffice(), dept: d ? d.abbr : '', kong:'', samnak:'', khet:'', ext:'', hired:'', attn: medDefaultAttn(d ? d.abbr : '') };
+  const saved = medClaimantList().find(x => x.id === base.id);
+  if(saved) MED_CLAIMANT_FIELDS.forEach(k => { if(saved[k] && !['name','code','position'].includes(k)) base[k] = saved[k]; });
+  return base;
+}
 function medWhoChanged(){
   const v = document.getElementById('mdWho').value;
+  const sg = medSignerIdOf(v) ? signerList().find(g => g.id === medSignerIdOf(v)) : null;
   if(v === 'self') medFillClaimant(medSelfClaimant());
+  else if(sg) medFillClaimant(medSignerClaimant(sg));
   else if(v === '__new'){
     const d = deptByKey(state.userDept);
     medFillClaimant({ office: trOffice(), dept: d ? d.abbr : '', attn: medDefaultAttn(d ? d.abbr : '') });
@@ -11398,14 +11461,21 @@ function openMedClaim(){
   document.getElementById('mdCc').value = cc ? cc.id : '';
   document.getElementById('mdCc').disabled = ccs.length < 2;
   // ตัวเลือกผู้ขอเบิก: ตัวฉัน / คนที่เคยกรอก / คนใหม่
-  const others = medClaimantList().filter(x => x.id !== 'self');
+  // ผู้ขอเบิก: ตัวฉัน / ชื่อที่ลงนามแทน (ตั้งไว้ในโปรไฟล์) / คนที่เคยกรอก / คนใหม่
+  // ตั้งต้นตามชื่อที่กำลังใช้ลงนาม — กำลังลงนามในนามใคร ผู้ขอเบิกก็เป็นคนนั้นเลย (เปลี่ยนได้)
+  const sgs = signerList();
+  const others = medClaimantList().filter(x => x.id !== 'self' && !(medSignerIdOf(x.id) && sgs.some(g => g.id === medSignerIdOf(x.id))));
+  const act = activeSigner();
+  const opt = (v, label) => `<option value="${escapeHtml(v)}">${label}</option>`;
   document.getElementById('mdWho').innerHTML =
-    `<option value="self">ตัวฉัน — ${escapeHtml(state.user.displayName || state.user.email || '')}</option>`
-    + others.map(x => `<option value="${escapeHtml(x.id)}">${escapeHtml(x.name)}${x.position ? ' · ' + escapeHtml(x.position) : ''}</option>`).join('')
-    + `<option value="__new">＋ กรอกผู้ขอเบิกคนใหม่</option>`;
-  document.getElementById('mdWho').value = 'self';
+    opt('self', `ตัวฉัน — ${escapeHtml(state.user.displayName || state.user.email || '')}`)
+    + (sgs.length ? `<optgroup label="ชื่อที่ลงนามแทน">${sgs.map(g => opt('sg_' + g.id, `${escapeHtml(g.name)}${g.position ? ' · ' + escapeHtml(g.position) : ''}${act && act.id === g.id ? ' (กำลังลงนามแทน)' : ''}`)).join('')}</optgroup>` : '')
+    + (others.length ? `<optgroup label="เคยกรอกไว้">${others.map(x => opt(x.id, `${escapeHtml(x.name)}${x.position ? ' · ' + escapeHtml(x.position) : ''}`)).join('')}</optgroup>` : '')
+    + opt('__new', '＋ กรอกผู้ขอเบิกคนใหม่');
+  const startWho = act ? 'sg_' + act.id : 'self';
+  document.getElementById('mdWho').value = startWho;
   medKindPref = '';
-  medFillClaimant(medSelfClaimant());
+  medFillClaimant(startWho === 'self' ? medSelfClaimant() : medSignerClaimant(act));
   document.getElementById('mdRemember').checked = true;
   // ข้อมูลผู้ป่วยและการรักษาเริ่มว่างทุกครั้ง (ไม่ค้างจากคนก่อน)
   ['mdPatient','mdOcc','mdWork','mdAffil','mdHosp','mdProv','mdDisease','mdDocs','mdTotal','mdVat'].forEach(id => { document.getElementById(id).value = ''; });
@@ -12687,7 +12757,7 @@ function renderProjectMain(){
     <div class="stat-strip">
       <div class="stat-box"><div class="label">งบทั้งหมด (100%)</div><div class="value">${fmt(totals.amount100)}</div></div>
       <div class="stat-box"><div class="label">${totals.fund && !totals.fund.waiting ? `งบโอนมาจริง (${fundPctText(totals.fund.pct)}%)` : 'งบใช้ได้ (80%)'}</div><div class="value">${fmt(totals.usable80)}</div></div>
-      <div class="stat-box"><div class="label">จ่ายไปแล้ว</div><div class="value">${fmt(totals.totalPaid)}</div></div>
+      ${paidStatBoxHtml(totals)}
       <div class="stat-box remain"><div class="label">คงเหลือ</div><div class="value ${remainCls}">${fmt(totals.remaining)}</div></div>
     </div>
 
