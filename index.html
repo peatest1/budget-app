@@ -1755,6 +1755,8 @@ table.ledger .del-x:hover{color:var(--rust);}
 .auth-credit b{color:#B7C2C6;}
 .side-credit{margin-top:12px;padding:10px 2px 0;border-top:1px dashed rgba(255,255,255,.10);color:#6F7D84;font-size:10.5px;}
 .side-credit b{color:#9AA8AE;}
+/* แถบข้าง: บรรทัดที่ 2 (ติดต่อ … เลขเวอร์ชัน) อยู่บรรทัดเดียวเสมอ — ยาวเกินกรอบไม่กี่ px ก็ไม่ปัดเลขเวอร์ชันลงบรรทัด 3 */
+.side-credit .cl2{white-space:nowrap;}
 .splash-credit{display:none;}
 @media (max-width:760px), (max-width:1000px) and (pointer:coarse){
   .splash-credit{display:block;position:absolute;left:0;right:0;bottom:calc(26px + env(safe-area-inset-bottom));text-align:center;color:#7C8B91;}
@@ -12675,8 +12677,9 @@ function buildEduFormHtml(d){
   .ef2 .mt.r{ text-align:right; }
   .ef2 .mv{ text-align:center; overflow:hidden; }
   .ef2 .md, .ef2 .mck{ position:absolute; overflow:visible; }
-  .ef2 .mh{ position:absolute; height:0; border-top:${(1.44 * PT).toFixed(3)}mm solid #000; }
-  .ef2 .mvl{ position:absolute; width:0; border-left:${(1.44 * PT).toFixed(3)}mm solid #000; }
+  /* เส้นตาราง 1.44pt ตามต้นฉบับ — ใส่เป็น 2px (= 1.5pt) เพราะเบราว์เซอร์ปัดความหนาเส้นทศนิยมลงเป็นจำนวนเต็ม px (1.92px จะเหลือ 1px บางกว่าต้นฉบับครึ่งหนึ่ง) */
+  .ef2 .mh{ position:absolute; height:0; border-top:2px solid #000; }
+  .ef2 .mvl{ position:absolute; width:0; border-left:2px solid #000; }
   .ef2 .mlogo{ position:absolute; }
 </style>
 <div class="mf2 ef2">${html.join('')}</div>`;
@@ -14546,7 +14549,7 @@ var APP_CREDIT = { name:'BETONG TECH.', unit:'ผปบ.กฟส.เบตง',
 function appCreditHtml(lines){
   const c = APP_CREDIT;
   const l1 = `พัฒนาโดย <b>${escapeHtml(c.name)}</b> · ${escapeHtml(c.unit)}`;
-  const l2 = `ติดต่อ/แจ้งปัญหา โทรภายใน ${escapeHtml(c.tel)} · © ${escapeHtml(c.year)} · <span class="ver">v${escapeHtml(c.version)}</span>`;
+  const l2 = `<span class="cl2">ติดต่อ/แจ้งปัญหา โทรภายใน ${escapeHtml(c.tel)} · © ${escapeHtml(c.year)} · <span class="ver">v${escapeHtml(c.version)}</span></span>`;
   return lines === 1 ? l1 + `<br><span class="ver">v${escapeHtml(c.version)}</span>` : l1 + '<br>' + l2;
 }
 document.querySelectorAll('.app-credit[data-credit]').forEach(el => { el.innerHTML = appCreditHtml(Number(el.dataset.credit)); });
