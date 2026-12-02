@@ -980,6 +980,21 @@ table.ledger .del-x:hover{color:var(--rust);}
    แล้วใช้สีเดียวกันนั้นซ้ำในแถบสัดส่วนด้านล่าง ผู้ใช้จึงอ่านออกทันทีว่าเงินแบ่งไปทางไหนเท่าไหร่ */
 .xs-sec{border:1px solid var(--border-soft);border-left-width:4px;border-radius:var(--radius);padding:14px 16px;margin-bottom:12px;}
 .xs-sec.op{border-left-color:var(--amber);}
+/* เลือกแบบบิล: งบทำการ + หมายเลขงาน / หมายเลขงานอย่างเดียว (หลายแฟ้ม) */
+.xs-mode{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 16px;}
+.xs-mode-opt{position:relative;display:flex;gap:10px;align-items:flex-start;border:1.5px solid var(--border);border-radius:10px;padding:10px 12px;cursor:pointer;background:#fff;}
+.xs-mode-opt input{position:absolute;opacity:0;pointer-events:none;}
+.xs-mode-opt .dot{flex-shrink:0;width:16px;height:16px;border-radius:50%;border:2px solid var(--border);margin-top:2px;box-sizing:border-box;}
+.xs-mode-opt b{display:block;font-size:13.5px;}
+.xs-mode-opt small{display:block;font-size:11.5px;color:var(--text-muted);margin-top:1px;line-height:1.45;}
+.xs-mode-opt .sw{display:inline-flex;gap:3px;margin-right:6px;vertical-align:1px;}
+.xs-mode-opt .sw i{width:9px;height:9px;border-radius:2px;display:inline-block;}
+.xs-mode-opt:has(input:checked){border-color:var(--teal);background:var(--teal-soft);}
+.xs-mode-opt:has(input:checked) .dot{border:5px solid var(--teal);}
+.xs-mode-opt:has(input:focus-visible){box-shadow:0 0 0 3px rgba(42,157,143,.25);}
+.xs-mode-opt:has(input:disabled){opacity:.55;cursor:not-allowed;}
+#xSplitModal.xs-wbsonly .xs-sec.op, #xSplitModal.xs-wbsonly .xs-key-op{display:none !important;}
+@media (max-width:640px){ .xs-mode{grid-template-columns:1fr;} }
 .xs-sec.wbs{border-left-color:var(--teal);}
 .xs-sec-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px;}
 .xs-sec-name{font-size:14px;font-weight:700;color:var(--text);}
@@ -2802,8 +2817,14 @@ body.access-gated #mTabbar, body.access-gated #proxyBar{display:none !important;
 
 <div class="modal-overlay hidden" id="xSplitModal">
   <div class="modal" style="max-width:960px;">
-    <h2>เบิกร่วมงบทำการ</h2>
+    <h2 id="xsTitle">เบิกร่วมงบทำการ</h2>
     <p class="modal-desc" id="xsDesc"></p>
+    <div class="xs-mode" role="radiogroup" aria-label="บิลนี้ตัดงบจากไหน">
+      <label class="xs-mode-opt"><input type="radio" name="xsMode" value="mix" onchange="xsSetMode('mix')"><span class="dot" aria-hidden="true"></span>
+        <span><b><span class="sw" aria-hidden="true"><i style="background:var(--amber);"></i><i style="background:var(--teal);"></i></span>งบทำการ + หมายเลขงาน</b><small id="xsModeMixSub">ตัดศูนย์ต้นทุนร่วมกับแฟ้มงาน (หมายเลขงานสูงสุด 3)</small></span></label>
+      <label class="xs-mode-opt"><input type="radio" name="xsMode" value="wbs" onchange="xsSetMode('wbs')"><span class="dot" aria-hidden="true"></span>
+        <span><b><span class="sw" aria-hidden="true"><i style="background:var(--teal);"></i></span>หมายเลขงานอย่างเดียว</b><small>บิลเดียวแบ่งตัดหลายแฟ้มงาน (2–3 แฟ้ม)</small></span></label>
+    </div>
 
     <div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:18px;">
       <div class="field" style="width:160px;">
@@ -2865,14 +2886,15 @@ body.access-gated #mTabbar, body.access-gated #proxyBar{display:none !important;
       </div>
       <div class="xs-bar" id="xsBar"><div class="xs-bar-empty">ใส่จำนวนเงินเพื่อดูสัดส่วน</div></div>
       <div class="xs-bar-key">
-        <span><i style="background:var(--amber);"></i>งบทำการ <b id="xsTotalCc" style="font-family:'JetBrains Mono';margin-left:3px;">0.00</b></span>
+        <span class="xs-key-op"><i style="background:var(--amber);"></i>งบทำการ <b id="xsTotalCc" style="font-family:'JetBrains Mono';margin-left:3px;">0.00</b></span>
         <span><i style="background:var(--teal);"></i>งบหมายเลขงาน <b id="xsTotalWbs" style="font-family:'JetBrains Mono';margin-left:3px;">0.00</b></span>
       </div>
     </div>
 
     <div class="modal-actions">
       <button class="btn btn-outline" onclick="closeModal('xSplitModal')">ยกเลิก</button>
-      <button class="btn btn-primary" onclick="submitXSplit()">บันทึกทั้งบิล</button>
+      <button class="btn btn-outline" onclick="submitXSplit(false)">บันทึก</button>
+      <button class="btn btn-primary" onclick="submitXSplit(true)">บันทึก + พิมพ์ใบตัดงบ</button>
     </div>
   </div>
 </div>
@@ -9928,7 +9950,7 @@ function xlDescText(e){
     .map(pt => pt.kind === 'cc'
       ? `งบทำการ ${pt.itemLabel || pt.itemCode || ''} ${fmt(pt.amount)}`
       : `${pt.wbs || ''} ${pt.catLabel || ''} ${fmt(pt.amount)}`).join(' · ');
-  return base + '  ⇄ บิลร่วม งบทำการ + หมายเลขงาน' + (others ? ' (คู่กับ ' + others + ')' : '');
+  return base + (xIsWbsOnly(e) ? '  ⇄ บิลเดียวหลายแฟ้มงาน' : '  ⇄ บิลร่วม งบทำการ + หมายเลขงาน') + (others ? ' (คู่กับ ' + others + ')' : '');
 }
 function xlDataRow(ws, r, values, moneyFrom, moneyTo){
   values.forEach((v,i)=>{
@@ -10455,8 +10477,9 @@ function xsCcVatCreditable(){
   return !!document.getElementById('xsVatCreditable').checked;
 }
 function recalcXsTotals(){
-  const ccAmt = Number(document.getElementById('xsAmount').value) || 0;
-  const ccTax = Number(document.getElementById('xsTax').value) || 0;
+  const wbsOnly = xsMode === 'wbs';   // หมายเลขงานอย่างเดียว: ช่องงบทำการซ่อนอยู่ ไม่นับ
+  const ccAmt = wbsOnly ? 0 : (Number(document.getElementById('xsAmount').value) || 0);
+  const ccTax = wbsOnly ? 0 : (Number(document.getElementById('xsTax').value) || 0);
 
   // ฝั่งงบทำการ — ปกติภาษีไม่ถูกนับเป็นยอดตัดงบ (เหมือน entryLedgerAmount) ยกเว้นบัญชีที่
   // เอาเครื่องหมาย "ขอเครดิตภาษีซื้อได้" ออก ซึ่งต้องตัดงบรวมภาษี
@@ -10498,24 +10521,56 @@ function recalcXsTotals(){
   bar.innerHTML = seg('op', ccGross) + seg('wbs', wbsTotal);
 }
 function currentXsLineCount(){ return document.querySelectorAll('#xsWbsLines .xs-line').length; }
+// แบบบิล: 'mix' = งบทำการ + หมายเลขงาน (เดิม) / 'wbs' = หมายเลขงานอย่างเดียว แบ่งหลายแฟ้ม
+// จำแบบที่ใช้ล่าสุดไว้ในเครื่อง (เปิดครั้งหน้าเป็นแบบเดิม)
+let xsMode = 'mix';
+const XS_MODE_KEY = 'kmw-xsmode';
+function xsMinLines(){ return xsMode === 'wbs' ? 2 : 1; }
+function xsSetMode(m, quiet){
+  xsMode = m === 'wbs' ? 'wbs' : 'mix';
+  const r = document.querySelector(`input[name="xsMode"][value="${xsMode}"]`);
+  if(r) r.checked = true;
+  document.getElementById('xSplitModal').classList.toggle('xs-wbsonly', xsMode === 'wbs');
+  document.getElementById('xsTitle').textContent = xsMode === 'wbs' ? 'บิลเดียวหลายแฟ้มงาน' : 'เบิกร่วมงบทำการ';
+  const p = getProject(state.activeProjectId), dept = deptByKey(state.activeDept);
+  document.getElementById('xsDesc').textContent = p ? (`${p.wbs} — ${p.name} · แผนก ${dept ? dept.abbr : ''}`
+    + (xsMode === 'wbs' ? ' · ใบตัดงบพิมพ์เป็น "งบ หมายเลขงาน"' : ` · งบทำการปีงบประมาณ ${state.activeYear}`)) : '';
+  while(currentXsLineCount() < xsMinLines()) addXsWbsLine();
+  syncXsAddBtn();
+  recalcXsTotals();
+  if(!quiet){ try{ localStorage.setItem(XS_MODE_KEY, xsMode); }catch(e){} }
+}
 function syncXsAddBtn(){
   const n = currentXsLineCount();
   document.getElementById('xsAddLineBtn').classList.toggle('hidden', n >= MAX_XSPLIT_WBS_LINES);
-  // บรรทัดเดียวก็เอาออกไม่ได้อยู่แล้ว ซ่อนปุ่มไว้ดีกว่าปล่อยให้กดแล้วขึ้นเตือน
+  // ถึงจำนวนขั้นต่ำแล้ว (เบิกร่วม 1 / หลายแฟ้ม 2) เอาออกไม่ได้อยู่แล้ว ซ่อนปุ่มไว้ดีกว่าปล่อยให้กดแล้วขึ้นเตือน
   document.querySelectorAll('#xsWbsLines .xs-line').forEach(el=>{
     const btn = el.querySelector('.xs-del');
-    if(btn) btn.classList.toggle('hidden', n <= 1);
+    if(btn) btn.classList.toggle('hidden', n <= xsMinLines());
   });
 }
 function addXsWbsLine(){
   if(currentXsLineCount() >= MAX_XSPLIT_WBS_LINES) return;
+  const prev = xsWbsValues().pop();
   const idx = xsLineSeq++;
   document.getElementById('xsWbsLines').insertAdjacentHTML('beforeend', xsWbsLineHtml(idx));
+  // หลายแฟ้ม: บรรทัดใหม่ = แฟ้มถัดไปที่ยังไม่ได้เลือก + ประเภทงาน/หมวดเดียวกับบรรทัดก่อน
+  // (บิลเดียวกันส่วนใหญ่ตัดหมวดเดียวกัน เช่น ค่าแรงทุกแฟ้ม แค่ต่างแฟ้มงาน) แฟ้มไหนไม่มีหมวดนั้นก็ปล่อยให้เลือกเอง
+  if(xsMode === 'wbs' && prev){
+    const used = new Set(xsWbsValues().map(l=> l.projId).filter(Boolean));
+    const next = xsProjects().find(p=> !used.has(p.id));
+    if(next) document.getElementById('xsProj'+idx).value = next.id;
+  }
   onXsProjChange(idx);
+  if(xsMode === 'wbs' && prev){
+    const wt = document.getElementById('xsWt'+idx), cat = document.getElementById('xsCat'+idx);
+    if([...wt.options].some(o=> o.value === prev.workTypeKey)){ wt.value = prev.workTypeKey; onXsWtChange(idx); }
+    if([...cat.options].some(o=> o.value === prev.catKey)){ cat.value = prev.catKey; recalcXsTotals(); }
+  }
   syncXsAddBtn();
 }
 function removeXsWbsLine(idx){
-  if(currentXsLineCount() <= 1){ alert('ต้องมีหมายเลขงานอย่างน้อย 1 บรรทัด'); return; }
+  if(currentXsLineCount() <= xsMinLines()){ alert(xsMode === 'wbs' ? 'บิลหลายแฟ้มงานต้องมีอย่างน้อย 2 บรรทัด' : 'ต้องมีหมายเลขงานอย่างน้อย 1 บรรทัด'); return; }
   const el = document.querySelector(`#xsWbsLines .xs-line[data-idx="${idx}"]`);
   if(el) el.remove();
   syncXsAddBtn();
@@ -10526,14 +10581,12 @@ function openXSplitModal(){
   if(!p){ alert('เลือกแฟ้มงานก่อน'); return; }
   if(p.closed){ alert('แฟ้มงานนี้ปิดงานแล้ว เพิ่มรายการจ่ายไม่ได้'); return; }
   const ccs = xsCostCenters();
-  if(!ccs.length){
-    alert('ปีงบประมาณ '+state.activeYear+' ของแผนกนี้ยังไม่มีศูนย์ต้นทุน จึงยังเบิกร่วมงบทำการไม่ได้\n\n'
-      + 'ไปที่โหมดคุมงบทั่วไปเพื่อสร้างศูนย์ต้นทุนก่อน');
-    return;
-  }
-  const dept = deptByKey(state.activeDept);
-  document.getElementById('xsDesc').textContent =
-    `${p.wbs} — ${p.name} · แผนก ${dept ? dept.abbr : ''} · งบทำการปีงบประมาณ ${state.activeYear}`;
+  // ยังไม่มีศูนย์ต้นทุน: เบิกร่วมงบทำการไม่ได้ แต่บิลหลายแฟ้มงาน (หมายเลขงานอย่างเดียว) ยังใช้ได้
+  const mixOpt = document.querySelector('input[name="xsMode"][value="mix"]');
+  mixOpt.disabled = !ccs.length;
+  document.getElementById('xsModeMixSub').textContent = ccs.length
+    ? 'ตัดศูนย์ต้นทุนร่วมกับแฟ้มงาน (หมายเลขงานสูงสุด 3)'
+    : `ปีงบประมาณ ${state.activeYear} ยังไม่มีศูนย์ต้นทุน — สร้างที่โหมดคุมงบทั่วไปก่อน`;
   document.getElementById('xsDate').value = todayStr();
   document.getElementById('xsName').value = '';
   document.getElementById('xsAmount').value = '';
@@ -10547,31 +10600,41 @@ function openXSplitModal(){
   document.getElementById('xsCcTag').textContent = single
     ? `ตัดจากศูนย์ต้นทุน ${ccs[0].code}`
     : 'ตัดจากศูนย์ต้นทุน';
-  onXsCcChange();
+  if(ccs.length) onXsCcChange();
+  else { document.getElementById('xsItem').innerHTML = ''; }
   document.getElementById('xsWbsLines').innerHTML = '';
   xsLineSeq = 0;
+  xsMode = 'mix';
   addXsWbsLine();
-  recalcXsTotals();
+  let m = 'mix';
+  try{ m = localStorage.getItem(XS_MODE_KEY) || 'mix'; }catch(e){}
+  xsSetMode(ccs.length ? m : 'wbs', true);
   openModal('xSplitModal');
   setTimeout(()=>document.getElementById('xsName').focus(), 50);
 }
-async function submitXSplit(){
+let xsSaving = false;
+async function submitXSplit(andPrint){
   const p0 = getProject(state.activeProjectId);
   if(!p0) return;
+  const wbsOnly = xsMode === 'wbs';
   const date = document.getElementById('xsDate').value || todayStr();
   const desc = document.getElementById('xsName').value.trim();
   if(!desc){ alert('กรุณากรอกชื่อรายการ'); return; }
-  const ccId = document.getElementById('xsCc').value;
-  const itemCode = document.getElementById('xsItem').value;
-  const ccAmount = Number(document.getElementById('xsAmount').value) || 0;
-  const ccTax = Number(document.getElementById('xsTax').value) || 0;
-  const cc = getCc(ccId);
-  const item = cc && (cc.items||[]).find(i=>i.code===itemCode);
-  if(!cc || !item){ alert('กรุณาเลือกศูนย์ต้นทุนและรายการบัญชีของงบทำการ'); return; }
-  if(!(ccAmount > 0)){ alert('กรุณากรอกจำนวนเงินฝั่งงบทำการให้มากกว่า 0'); return; }
+  let cc = null, item = null, itemCode = '', ccAmount = 0, ccTax = 0;
+  if(!wbsOnly){
+    const ccId = document.getElementById('xsCc').value;
+    itemCode = document.getElementById('xsItem').value;
+    ccAmount = Number(document.getElementById('xsAmount').value) || 0;
+    ccTax = Number(document.getElementById('xsTax').value) || 0;
+    cc = getCc(ccId);
+    item = cc && (cc.items||[]).find(i=>i.code===itemCode);
+    if(!cc || !item){ alert('กรุณาเลือกศูนย์ต้นทุนและรายการบัญชีของงบทำการ'); return; }
+    if(!(ccAmount > 0)){ alert('กรุณากรอกจำนวนเงินฝั่งงบทำการให้มากกว่า 0'); return; }
+  }
 
   const lines = xsWbsValues();
   if(!lines.length){ alert('ต้องมีหมายเลขงานอย่างน้อย 1 บรรทัด'); return; }
+  if(wbsOnly && lines.length < 2){ alert('บิลหลายแฟ้มงานต้องมีอย่างน้อย 2 บรรทัด (ถ้าตัดแฟ้มเดียว ใช้ปุ่มเพิ่มรายการจ่ายตามปกติ)'); return; }
   if(lines.some(l=> !l.projId || !l.workTypeKey || !l.catKey)){ alert('กรุณาเลือกแฟ้มงาน ประเภทงาน และหมวดงบให้ครบทุกบรรทัด'); return; }
   if(lines.some(l=> !(l.amount > 0))){ alert('กรุณากรอกจำนวนเงินของหมายเลขงานให้มากกว่า 0 ทุกบรรทัด'); return; }
   const keys = lines.map(l=> l.projId+'|'+l.workTypeKey+'|'+l.catKey);
@@ -10586,7 +10649,7 @@ async function submitXSplit(){
       alert('ประเภทงานหรือหมวดงบที่เลือกไว้ไม่อยู่ในแฟ้ม '+(p.wbs||'')+' แล้ว กรุณาปิดหน้าต่างแล้วเลือกใหม่'); return;
     }
     // ศูนย์ต้นทุนมาจากปีงบของโหมดงบทั่วไป ส่วนแฟ้ม WBS มีปีของตัวเอง ถ้าคนละปีให้ยืนยันก่อน
-    if(p.year && cc.year && Number(p.year) !== Number(cc.year)){
+    if(cc && p.year && cc.year && Number(p.year) !== Number(cc.year)){
       if(!confirm('แฟ้มงาน '+(p.wbs||'')+' เป็นปีงบประมาณ '+p.year+' แต่ศูนย์ต้นทุน '+cc.code+' ที่จะตัดเป็นปีงบประมาณ '+cc.year
         + '\n\nยืนยันจะตัดงบข้ามปีแบบนี้หรือไม่?')) return;
     }
@@ -10601,7 +10664,8 @@ async function submitXSplit(){
   };
   const xSplitId = uid();
   const ccEntryId = uid();
-  const parts = [{
+  // หมายเลขงานอย่างเดียว: ไม่มีบรรทัดงบทำการ — ที่เหลือ (ผูกบิล ลบ/กู้คืนทั้งบิล แก้ไข) ใช้กลไกเดิมทั้งหมด
+  const parts = wbsOnly ? [] : [{
     kind:'cc', ccId: cc.id, ccCode: cc.code, itemCode, itemLabel: item.label,
     entryId: ccEntryId, amount: ccAmount, tax: ccTax,
   }];
@@ -10624,22 +10688,36 @@ async function submitXSplit(){
     xSplitId, xSplitSeq: seq, xSplitParts: parts, ...who,
   });
   // บัญชีกลุ่มเครดิตภาษีซื้อ: ต้องติดธงไปกับรายการ ไม่งั้นยอดตัดงบจะไม่รวมภาษีเสมอ
-  const ccEntry = mk(ccEntryId, ccAmount, ccTax, 0);
-  if(itemHasVatCreditToggle(item)) ccEntry.vatCreditable = xsCcVatCreditable();
-  const ops = [{kind:'cc', ccId: cc.id, itemCode, entryId: ccEntryId, entry: ccEntry}];
+  const ops = [];
+  if(!wbsOnly){
+    const ccEntry = mk(ccEntryId, ccAmount, ccTax, 0);
+    if(itemHasVatCreditToggle(item)) ccEntry.vatCreditable = xsCcVatCreditable();
+    ops.push({kind:'cc', ccId: cc.id, itemCode, entryId: ccEntryId, entry: ccEntry});
+  }
   wbsPayload.forEach(({l, entryId}, i)=>{
     ops.push({kind:'project', projId: l.projId, workTypeKey: l.workTypeKey, catKey: l.catKey,
-      entryId, entry: mk(entryId, l.amount, 0, i+1)});
+      entryId, entry: mk(entryId, l.amount, 0, wbsOnly ? i : i+1)});
   });
 
-  closeModal('xSplitModal');
+  // หน้าต่างเปิดค้างระหว่างบันทึก และล็อกปุ่มไว้ (กดซ้ำไม่ได้บิลซ้ำ) — บันทึกไม่สำเร็จ ข้อมูลที่กรอกยังอยู่ครบ
+  if(xsSaving) return;
+  xsSaving = true;
+  const btns = [...document.querySelectorAll('#xSplitModal .modal-actions .btn')];
+  btns.forEach(b=> b.disabled = true);
   try{
     await window.fb.crossSplitWriteTx(ops, 'add', null);
-    flashSaved(false);
   }catch(e){
     console.error(e); flashSaved(true);
-    alert('บันทึกไม่สำเร็จ: ' + e.message);
+    alert('บันทึกไม่สำเร็จ ไม่มีรายการใดถูกบันทึก\n\n' + e.message);
+    return;
+  }finally{
+    xsSaving = false;
+    btns.forEach(b=> b.disabled = false);
   }
+  closeModal('xSplitModal');
+  flashSaved(false);
+  // พิมพ์ = กดปุ่มพิมพ์ที่บรรทัดของบิลนี้: ได้ใบเดียวที่มีครบทุกก้อนของบิล
+  if(andPrint) printXSplitSlip(ops[0].entry);
 }
 
 /* ============ ใบตัดงบเปล่า: กรอกเอง พิมพ์ แล้วจบ ============
@@ -11057,7 +11135,7 @@ function printBlankSlip(){
 function xSplitGuard(liveRows, whatLabel){
   const bills = (liveRows||[]).filter(e=>e.xSplitId);
   if(!bills.length) return false;
-  alert('ลบ'+whatLabel+'ไม่ได้ เพราะยังมีบิลที่ตัดงบร่วม "งบทำการ + หมายเลขงาน" อยู่ '+bills.length+' รายการ\n\n'
+  alert('ลบ'+whatLabel+'ไม่ได้ เพราะยังมีบิลที่ตัดงบ'+(bills.every(xIsWbsOnly) ? 'หลายแฟ้มงาน' : 'ร่วม "งบทำการ + หมายเลขงาน"')+' อยู่ '+bills.length+' รายการ\n\n'
     + bills.slice(0,5).map(e=>'   · '+(e.date||'')+'  '+(e.desc||'')+'  '+fmt(entryLedgerAmount(e))).join('\n')
     + (bills.length > 5 ? '\n   · (และอีก '+(bills.length-5)+' รายการ)' : '')
     + '\n\nกรุณาลบบิลเหล่านี้ก่อน (ลบจากบรรทัดใดก็ได้ ระบบจะลบให้ทั้งบิลทั้งสองฝั่ง)');
@@ -11065,7 +11143,7 @@ function xSplitGuard(liveRows, whatLabel){
 }
 function selectionHasXSplit(rows){
   if(!(rows||[]).some(r => r && r.xSplitId)) return false;
-  alert('ในรายการที่เลือกมีบิลที่ตัดงบร่วม "งบทำการ + หมายเลขงาน" อยู่\n\n'
+  alert('ในรายการที่เลือกมีบิลที่ตัดงบ'+((rows||[]).filter(r => r && r.xSplitId).every(xIsWbsOnly) ? 'หลายแฟ้มงาน' : 'ร่วม "งบทำการ + หมายเลขงาน"')+' อยู่\n\n'
     + 'ใบตัดงบรวมจะแสดงได้แค่ครึ่งเดียวของบิลนั้น ทำให้ยอด "รวมเงินที่เบิก" น้อยกว่าบิลจริง จึงยังไม่พิมพ์ให้\n\n'
     + 'กรุณาเอาบรรทัดนั้นออกจากการเลือก แล้วกดปุ่มพิมพ์ที่บรรทัดนั้นโดยตรง ระบบจะออกใบที่มีครบทั้งสองงบให้เอง');
   return true;
@@ -11082,7 +11160,7 @@ function xSplitBadgeHtml(entry){
       ? `งบทำการ ${pt.itemLabel} ${fmt(pt.amount)}`
       : `${pt.wbs} ${pt.catLabel} ${fmt(pt.amount)}`).join(' · ');
   return `<div style="font-size:10.5px;color:var(--teal);margin-top:3px;display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
-    <span style="border:1px solid var(--teal);border-radius:999px;padding:0 6px;font-weight:600;">⇄ บิลร่วม งบทำการ + หมายเลขงาน</span>
+    <span style="border:1px solid var(--teal);border-radius:999px;padding:0 6px;font-weight:600;">${xIsWbsOnly(entry) ? '⇄ บิลเดียวหลายแฟ้มงาน' : '⇄ บิลร่วม งบทำการ + หมายเลขงาน'}</span>
     ${others ? `<span style="color:var(--text-faint);">คู่กับ ${escapeHtml(others)}</span>` : ''}</div>`;
 }
 
@@ -11095,10 +11173,12 @@ function xRunningUpTo(list, entryId){
   for(const r of rows){ running = money(running + entryLedgerAmount(r)); if(r.id === entryId) return running; }
   return null;   // หารายการไม่เจอ
 }
+function xIsWbsOnly(e){ return !!(e && e.xSplitId && (e.xSplitParts||[]).length && !(e.xSplitParts||[]).some(pt=> pt.kind === 'cc')); }
 async function buildXSplitSlipHtml(entry){
   const parts = entry.xSplitParts || [];
   const ccPart = parts.find(pt=>pt.kind==='cc');
   const projParts = parts.filter(pt=>pt.kind==='project');
+  if(!ccPart && projParts.length > 1) return buildXSplitWbsOnlySlipHtml(entry, projParts);
   if(!ccPart || !projParts.length) throw new Error('ข้อมูลบิลไม่ครบ');
 
   // ---- ฝั่งงบทำการ ----
@@ -11150,10 +11230,35 @@ async function buildXSplitSlipHtml(entry){
     blankCcCode: true,          // ตามแบบฟอร์มที่ใช้จริง เลขศูนย์ต้นทุนอยู่ในตารางกลางแล้ว
   });
 }
+// บิลหลายแฟ้มงาน (ไม่มีงบทำการ): ใบตัดงบหมายเลขงานแบบปกติ — หัวกระดาษ "งบ หมายเลขงาน" + เลข WBS ทุกแฟ้ม
+// ตารางบนเป็นบิลเดียว (ชื่อรายการ + ยอดรวม) ตารางล่างแยกช่องตามแฟ้ม พร้อมคงเหลือของแต่ละแฟ้ม ณ บรรทัดนั้น
+async function buildXSplitWbsOnlySlipHtml(entry, projParts){
+  const projCache = {}, entryCache = {};
+  const list = [];
+  for(const pt of projParts){
+    if(!projCache[pt.projId]) projCache[pt.projId] = await window.fb.getProjectOnce(pt.projId);
+    if(!entryCache[pt.projId]) entryCache[pt.projId] = await window.fb.getProjectEntriesOnce(pt.projId);
+    const proj = projCache[pt.projId];
+    if(!proj) throw new Error('ไม่พบแฟ้มงาน '+pt.wbs+' แล้ว');
+    const wt = (proj.departments||{})[pt.workTypeKey];
+    const cat = wt && wt.budgets && wt.budgets[pt.catKey];
+    if(!cat) throw new Error('ไม่พบหมวดงบของแฟ้มงาน '+pt.wbs+' แล้ว');
+    const catEntries = entryCache[pt.projId].filter(e=>e.workTypeKey===pt.workTypeKey && e.catKey===pt.catKey);
+    const row = catEntries.find(e=>e.id===pt.entryId);
+    if(!row) throw new Error('ไม่พบรายการจ่ายของแฟ้มงาน '+pt.wbs+' แล้ว');
+    if(row.deletedAt) throw new Error('บรรทัดของแฟ้มงาน '+pt.wbs+' ในบิลนี้ถูกลบไปแล้ว');
+    const running = xRunningUpTo(catEntries, pt.entryId);
+    if(running === null) throw new Error('คำนวณยอดสะสมของแฟ้มงาน '+pt.wbs+' ไม่ได้ (ข้อมูลอาจเพิ่งถูกแก้)');
+    const usable80 = catUsableInfo(cat, pt.workTypeKey, pt.catKey, proj).usable;
+    list.push({ project: proj, catLabel: cat.label, catCode: cat.code, networkNo: wt.networkNo, row, rowRemaining: usable80 - running });
+  }
+  return buildProjectSlipBodyHtml(list, entry.addedByName || entry.addedByEmail || '', entry.addedByCode || '',
+    entry.addedByPosition || '', entry.date, { mergeItemRows: true });
+}
 async function printXSplitSlip(entry){
   try{
     const html = await buildXSplitSlipHtml(entry);
-    openSlipPrintWindow(html, `ใบตัดงบ_ร่วมงบทำการ_${entry.date}`);
+    openSlipPrintWindow(html, xIsWbsOnly(entry) ? `ใบตัดงบ_หลายแฟ้มงาน_${entry.date}` : `ใบตัดงบ_ร่วมงบทำการ_${entry.date}`);
   }catch(e){
     console.error(e);
     alert('ยังพิมพ์ใบตัดงบไม่ได้: ' + e.message + '\n\nบิลนี้ตัดงบสองก้อน ถ้าพิมพ์โดยข้อมูลไม่ครบ ยอดในใบจะไม่ตรงกับบิลจริง');
@@ -11181,14 +11286,14 @@ function xSplitMutate(entry, mode){
     .catch(e=>{ console.error(e); flashSaved(true); alert(verb+'ไม่สำเร็จ: ' + e.message); });
 }
 function xSplitHandleDelete(entry){
-  if(confirm(`รายการนี้เป็นบิลใบเดียวที่ตัดงบ 2 ก้อน การลบจะลบทั้งบิล\n\n${xSplitLinesText(entry)}\n\nย้ายทั้งบิลไปถังขยะ?`)){
+  if(confirm(`รายการนี้เป็นบิลใบเดียวที่ตัดงบ${xIsWbsOnly(entry) ? (entry.xSplitParts||[]).length + ' แฟ้มงาน' : ' 2 ก้อน'} การลบจะลบทั้งบิล\n\n${xSplitLinesText(entry)}\n\nย้ายทั้งบิลไปถังขยะ?`)){
     xSplitMutate(entry, 'delete');
   }
   return true;
 }
 function xSplitHandleRestore(entry){ xSplitMutate(entry, 'restore'); return true; }
 function xSplitHandlePurge(entry){
-  if(confirm(`บิลนี้ตัดงบ 2 ก้อน การลบถาวรจะลบทั้งบิล\n\n${xSplitLinesText(entry)}\n\nกู้คืนไม่ได้อีกต่อไป ยืนยันหรือไม่?`)){
+  if(confirm(`บิลนี้ตัดงบ${xIsWbsOnly(entry) ? (entry.xSplitParts||[]).length + ' แฟ้มงาน' : ' 2 ก้อน'} การลบถาวรจะลบทั้งบิล\n\n${xSplitLinesText(entry)}\n\nกู้คืนไม่ได้อีกต่อไป ยืนยันหรือไม่?`)){
     xSplitMutate(entry, 'purge');
   }
   return true;
@@ -12776,7 +12881,8 @@ function openEditProjectEntry(workTypeKey, catKey, entryId){
     desc: `${p.wbs||''} · ${cat ? cat.label : ''}`,
     showTax: true, showVat: projectCatHasVatCreditToggle(catKey),
     note: entry.xSplitId
-      ? 'รายการนี้เป็นบิลใบเดียวที่ตัดงบร่วมกับงบทำการ — วันที่และชื่อรายการจะเปลี่ยนทั้งบิล ส่วนจำนวนเงินเปลี่ยนเฉพาะฝั่งหมายเลขงาน'
+      ? (xIsWbsOnly(entry) ? 'รายการนี้เป็นบิลใบเดียวที่ตัดงบหลายแฟ้มงาน — วันที่และชื่อรายการจะเปลี่ยนทั้งบิล ส่วนจำนวนเงินเปลี่ยนเฉพาะแฟ้มนี้'
+        : 'รายการนี้เป็นบิลใบเดียวที่ตัดงบร่วมกับงบทำการ — วันที่และชื่อรายการจะเปลี่ยนทั้งบิล ส่วนจำนวนเงินเปลี่ยนเฉพาะฝั่งหมายเลขงาน')
       : '',
   });
 }
@@ -13601,7 +13707,7 @@ function renderProjectMain(){
         ${canManage ? `
           <button class="btn btn-transfer btn-sm" onclick="openTransferModal()">⇄ ขอโอนงบ${trNeg ? `<span class="tr-badge">${trNeg}</span>` : ''}</button>
         ` : ''}
-        ${p.closed ? '' : `<button class="btn btn-outline btn-sm" onclick="openXSplitModal()" title="บิลใบเดียวที่เบิกจากงบหมายเลขงานร่วมกับงบทำการ เช่น ค่าแรงคนงานรายวัน">⇄ เบิกร่วมงบทำการ</button>`}
+        ${p.closed ? '' : `<button class="btn btn-outline btn-sm" onclick="openXSplitModal()" title="บิลใบเดียวที่ตัดงบหลายก้อน: งบทำการ + หมายเลขงาน หรือ หมายเลขงานหลายแฟ้ม (สูงสุด 3)">⇄ บิลเดียวหลายงบ</button>`}
         ${canManage ? headMenuHtml([
           { icon:'pen', label:'แก้ไขชื่อ / เลข WBS', fn:'openEditProjectModal()' },
           { icon:'plus', label:'เพิ่มประเภทงาน', fn:'openAddWorkTypeModal()' },
@@ -14153,7 +14259,7 @@ function mTools(){
   if(state.appMode === 'project'){
     const p = mActiveProject();
     if(p && cm) t.push({ l:'ขอโอนงบ', i:'transfer', f:'openTransferModal()', c:'teal' });
-    if(p && !p.closed) t.push({ l:'เบิกร่วมงบทำการ', i:'merge', f:'openXSplitModal()', c:'teal' });
+    if(p && !p.closed) t.push({ l:'บิลเดียวหลาย\u2060งบ', i:'merge', f:'openXSplitModal()', c:'teal' });   // \u2060 = ไม่ให้ตัดบรรทัดกลางคำ "หลายงบ" (ไอคอนบนมือถือ)
     if(cm) t.push({ l:'แฟ้มงานใหม่', i:'newfile', f:'openNewProjectModal()' });
   } else if(state.appMode === 'warehouse'){
     const wf = mActiveWh();
@@ -14184,7 +14290,7 @@ function mHomeTiles(){
   if(state.appMode === 'project'){
     const p = mActiveProject();
     if(p && cm) t.push({ l:'ขอโอนงบ', i:'transfer', f:'openTransferModal()', c:'teal' });
-    if(p && !p.closed) t.push({ l:'เบิกร่วมงบทำการ', i:'merge', f:'openXSplitModal()', c:'teal' });
+    if(p && !p.closed) t.push({ l:'บิลเดียวหลาย\u2060งบ', i:'merge', f:'openXSplitModal()', c:'teal' });   // \u2060 = ไม่ให้ตัดบรรทัดกลางคำ "หลายงบ" (ไอคอนบนมือถือ)
     t.push(me);
     if(cm) t.push({ l:'ถังขยะ', i:'trash', f:'openTrashModal()', c:'ink' });
   } else if(state.appMode === 'warehouse'){
@@ -14565,7 +14671,7 @@ if(window.__fbReady) guardFbWritesWhenOffline(); else window.addEventListener('f
   });
 })();
 /* ============ เครดิตผู้พัฒนา — แก้ข้อความที่นี่ที่เดียว ทุกจุดเปลี่ยนตาม ============ */
-var APP_CREDIT = { name:'BETONG TECH.', unit:'ผปบ.กฟส.เบตง', tel:'14755', year:'2569', version:'2.8.5' };
+var APP_CREDIT = { name:'BETONG TECH.', unit:'ผปบ.กฟส.เบตง', tel:'14755', year:'2569', version:'2.8.6' };
 function appCreditHtml(lines){
   const c = APP_CREDIT;
   const l1 = `พัฒนาโดย <b>${escapeHtml(c.name)}</b> · ${escapeHtml(c.unit)}`;
