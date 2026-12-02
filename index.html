@@ -2454,7 +2454,8 @@ body.access-gated #mTabbar, body.access-gated #proxyBar{display:none !important;
     </div>
     <div class="modal-actions">
       <button class="btn btn-outline" onclick="closeModal('splitEntryModal')">ยกเลิก</button>
-      <button class="btn btn-primary" onclick="submitSplitEntry()">บันทึกทั้งชุด</button>
+      <button class="btn btn-outline" onclick="submitSplitEntry(false)">บันทึก</button>
+      <button class="btn btn-primary" onclick="submitSplitEntry(true)">บันทึก + พิมพ์ใบตัดงบ</button>
     </div>
   </div>
 </div>
@@ -11302,7 +11303,8 @@ function openSplitEntryModal(){
   openModal('splitEntryModal');
   setTimeout(()=>document.getElementById('seName').focus(), 50);
 }
-async function submitSplitEntry(){
+let seSaving = false;
+async function submitSplitEntry(andPrint){
   const cc = getCc(state.activeCcId);
   if(!cc) return;
   const date = document.getElementById('seDate').value || todayStr();
@@ -11331,14 +11333,32 @@ async function submitSplitEntry(){
     if('vatCreditable' in l) entry.vatCreditable = l.vatCreditable;
     return {itemCode: l.itemCode, entry};
   });
-  closeModal('splitEntryModal');
+  // หน้าต่างเปิดค้างระหว่างบันทึก และล็อกปุ่มไว้ (กดซ้ำไม่ได้รายการซ้ำ)
+  // บันทึกไม่สำเร็จ ข้อมูลที่กรอกยังอยู่ครบ กดบันทึกใหม่ได้เลย
+  if(seSaving) return;
+  seSaving = true;
+  const btns = [...document.querySelectorAll('#splitEntryModal .modal-actions .btn')];
+  btns.forEach(b=> b.disabled = true);
   try{
     await window.fb.addSplitCcEntriesTx(cc.id, payload);
-    flashSaved(false);
   }catch(e){
     console.error(e); flashSaved(true);
-    alert('บันทึกไม่สำเร็จ: ' + e.message);
+    alert('บันทึกไม่สำเร็จ ไม่มีรายการใดถูกบันทึก\n\n' + e.message);
+    return;
+  }finally{
+    seSaving = false;
+    btns.forEach(b=> b.disabled = false);
   }
+  closeModal('splitEntryModal');
+  // ใส่ลงจอทันที ไม่ต้องรอข้อมูลจากเซิร์ฟเวอร์ จะได้พิมพ์ใบต่อได้เลย — ข้อมูลจริงที่ตามมาจะมาแทนที่เอง
+  if(ccEntriesActiveHere(cc)){
+    const have = new Set(state.activeCcEntries.map(e=> e.id));
+    payload.forEach(p=>{ if(!have.has(p.entry.id)) state.activeCcEntries.push({ ...p.entry, itemCode: p.itemCode }); });
+  }
+  flashSaved(false);
+  render();
+  // พิมพ์ = กดปุ่มพิมพ์ที่แถวของบิลนี้ในบัญชี: ได้ใบเดียวที่มีครบทุกบัญชีของบิล (ใบเดียวกับที่เคยพิมพ์ทีหลัง)
+  if(andPrint) downloadWithdrawalSlip(payload[0].itemCode, payload[0].entry.id);
 }
 
 /* ============ เพิ่มหลายรายการ หลายบัญชี ============
