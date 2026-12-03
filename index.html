@@ -1032,6 +1032,18 @@ table.ledger .del-x:hover{color:var(--rust);}
 .bs-sub{font-size:11.5px;color:var(--text-faint);font-weight:400;}
 .bs-grid{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;}
 .bs-grid > .field{margin-bottom:10px;}
+.bs-kind{background:#fff;}
+.bs-kind-opts{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.bs-kind-opt{position:relative;display:flex;gap:10px;align-items:flex-start;border:1.5px solid var(--border);border-radius:10px;padding:10px 12px;cursor:pointer;background:#fff;}
+.bs-kind-opt input{position:absolute;opacity:0;pointer-events:none;}
+.bs-kind-opt .bx{flex-shrink:0;width:16px;height:16px;border-radius:4px;border:2px solid var(--border);margin-top:2px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;}
+.bs-kind-opt b{display:block;font-size:13.5px;}
+.bs-kind-opt small{display:block;font-size:11.5px;color:var(--text-muted);margin-top:1px;}
+.bs-kind-opt:has(input:checked){border-color:var(--teal);background:var(--teal-soft);}
+.bs-kind-opt:has(input:checked) .bx{background:var(--teal);border-color:var(--teal);}
+.bs-kind-opt:has(input:checked) .bx::after{content:"";width:8px;height:4px;border:2px solid #fff;border-top:0;border-right:0;transform:rotate(-45deg) translate(1px,-1px);}
+.bs-kind-opt:has(input:focus-visible){box-shadow:0 0 0 3px rgba(42,157,143,.25);}
+@media (max-width:640px){ .bs-kind-opts{grid-template-columns:1fr;} }
 .bs-switch{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:600;color:var(--text);cursor:pointer;}
 .bs-switch input{width:16px;height:16px;cursor:pointer;}
 .bs-fill{margin-top:12px;}
@@ -1041,6 +1053,24 @@ table.ledger .del-x:hover{color:var(--rust);}
 .bs-items td:first-child{color:var(--text-faint);font-size:12px;text-align:center;}
 .bs-items input{width:100%;font-family:'JetBrains Mono';font-size:14px;padding:7px 9px;
   border:1px solid var(--border);border-radius:7px;}
+.bs-items .bs-vc-h{text-align:center;line-height:1.25;padding-left:2px;padding-right:2px;}
+.bs-items td.bs-vc{text-align:center;}
+.bs-items td.bs-vc input{width:18px;height:18px;padding:0;margin:0;accent-color:var(--teal);cursor:pointer;vertical-align:middle;}
+.bs-items td.bs-vc label{display:inline-flex;align-items:center;gap:6px;cursor:pointer;}
+.bs-items .bs-vc-t{display:none;font-size:12.5px;color:var(--text-muted);font-family:inherit;}
+/* จอคอมมีหัวคอลัมน์อยู่แล้ว ซ่อนคำในช่อง (มือถือซ่อนหัวคอลัมน์ จึงใช้คำในช่องแทน) */
+.bs-items td.bs-d input::placeholder, .bs-items td.bs-a input::placeholder, .bs-items td.bs-t input::placeholder{color:transparent;}
+/* มือถือ: ตารางรายการ 6 คอลัมน์ไม่พอที่ — แต่ละบรรทัดเป็น 2 ชั้น (ชื่อรายการเต็มความกว้าง / จำนวนเงิน ภาษี เครดิตภาษี รวม) */
+@media (max-width:640px){
+  #bsItemRows ~ thead, .bs-items:not(.bs-cols) thead{display:none;}
+  #bsItemRows tr{display:grid;grid-template-columns:20px minmax(0,1fr) minmax(0,1fr) auto;grid-template-areas:"n d d d" "n a t s" "n v v v";gap:5px 6px;padding:8px 0;border-bottom:1px solid var(--border-soft);align-items:center;}
+  #bsItemRows td{padding:0;}
+  #bsItemRows td:first-child{grid-area:n;align-self:start;padding-top:9px;}
+  #bsItemRows td.bs-d{grid-area:d;} #bsItemRows td.bs-a{grid-area:a;} #bsItemRows td.bs-t{grid-area:t;}
+  #bsItemRows td.bs-vc{grid-area:v;text-align:left;} #bsItemRows td.bs-sum{grid-area:s;padding-right:2px;min-width:72px;}
+  #bsItemRows .bs-vc-t{display:inline;}
+  #bsItemRows td input::placeholder{color:var(--text-faint) !important;}
+}
 .bs-items .bs-sum{font-family:'JetBrains Mono';font-size:14px;text-align:right;padding-right:10px;color:var(--text-muted);}
 .bs-cols .bs-rowname{text-align:left;font-size:12.5px;color:var(--text-muted);padding-left:6px;width:150px;}
 .bs-total-row{display:flex;align-items:baseline;gap:12px;margin-top:12px;padding-top:11px;border-top:1px solid var(--border);}
@@ -2697,12 +2727,23 @@ body.access-gated #mTabbar, body.access-gated #proxyBar{display:none !important;
     <div class="bs-cols">
     <div class="bs-col-form">
 
+    <div class="bs-sheet bs-kind">
+      <div class="bs-sec-name">ตารางล่างที่จะกรอก <span class="bs-sub">เลือกก่อนกรอก หัวใบกับช่องงบเปลี่ยนตามให้ · ไม่เลือกเลย = พิมพ์ตารางเปล่าไว้เขียนมือ</span></div>
+      <div class="bs-kind-opts">
+        <label class="bs-kind-opt"><input type="checkbox" id="bsUseCcTable" onchange="onBlankTableToggle()"><span class="bx" aria-hidden="true"></span>
+          <span><b>ตารางศูนย์ต้นทุน</b><small>งบทำการ</small></span></label>
+        <label class="bs-kind-opt"><input type="checkbox" id="bsUseWbsTable" onchange="onBlankTableToggle()"><span class="bx" aria-hidden="true"></span>
+          <span><b>ตารางหมายเลขงาน (WBS)</b><small>งบหมายเลขงาน</small></span></label>
+      </div>
+    </div>
+
     <div class="bs-sheet">
       <div class="bs-sec-name">หัวใบ</div>
       <div class="bs-grid">
         <div class="field" style="flex:1 1 150px;"><label>กฟฟ.</label><input type="text" id="bsOffice" placeholder="เบตง" data-office-ph="{o}"></div>
         <div class="field" style="flex:1.4 1 200px;"><label>งบ</label><input type="text" id="bsBudget" placeholder="ทำการ"></div>
-        <div class="field" style="flex:1.2 1 180px;"><label>หมายเลขศูนย์ต้นทุน</label><input type="text" id="bsCcCode" placeholder="เว้นว่างได้"></div>
+        <div class="field" style="flex:1.2 1 180px;" id="bsCcCodeField"><label for="bsCcCode">หมายเลขศูนย์ต้นทุน</label><input type="text" id="bsCcCode" placeholder="เว้นว่างได้" oninput="recalcBlankSlip()"></div>
+        <div class="field hidden" style="flex:1.2 1 180px;" id="bsWbsCodeField"><label for="bsWbsCode">หมายเลขงาน</label><input type="text" id="bsWbsCode" placeholder="เว้นว่างได้" oninput="recalcBlankSlip()"></div>
         <div class="field" style="flex:0 0 150px;"><label>วันที่</label><input type="date" id="bsDate"></div>
       </div>
       <div class="bs-grid">
@@ -2719,7 +2760,7 @@ body.access-gated #mTabbar, body.access-gated #proxyBar{display:none !important;
     <div class="bs-sheet">
       <div class="bs-sec-name">รายการ <span class="bs-sub">ใส่กี่บรรทัดก็ได้ บรรทัดที่เว้นว่างจะพิมพ์เป็นช่องเปล่า</span></div>
       <table class="bs-items">
-        <thead><tr><th style="width:34px;">#</th><th>รายการ</th><th style="width:130px;">จำนวนเงิน</th><th style="width:120px;">ภาษีมูลค่าเพิ่ม</th><th style="width:120px;">รวม</th></tr></thead>
+        <thead><tr><th style="width:34px;">#</th><th>รายการ</th><th style="width:130px;">จำนวนเงิน</th><th style="width:120px;">ภาษีมูลค่าเพิ่ม</th><th class="bs-vc-h" style="width:64px;" title="ติ๊ก = เครดิตภาษีซื้อได้ ตารางล่างใช้ยอดก่อนภาษี · ไม่ติ๊ก = ตารางล่างใช้ยอดรวมภาษี">เครดิต<br>ภาษีซื้อ</th><th style="width:120px;">รวม</th></tr></thead>
         <tbody id="bsItemRows"></tbody>
       </table>
       <div class="bs-total-row">
@@ -2730,13 +2771,9 @@ body.access-gated #mTabbar, body.access-gated #proxyBar{display:none !important;
       <div class="bs-mismatch hidden" id="bsMismatch"></div>
     </div>
 
-    <div class="bs-sheet">
-      <div class="bs-sec-head">
-        <label class="bs-switch"><input type="checkbox" id="bsUseCcTable" onchange="onBlankTableToggle()">
-          <span>กรอกตารางศูนย์ต้นทุน</span></label>
-        <span class="bs-sub">ติ๊กแล้วดึงเลขศูนย์ต้นทุนกับยอดตัดงบ (ก่อนภาษี) จากข้างบนมาให้ · ไม่ติ๊ก = พิมพ์เป็นตารางเปล่าไว้เขียนมือ</span>
-      </div>
-      <div id="bsCcFields" class="bs-fill hidden">
+    <div class="bs-sheet hidden" id="bsCcSheet">
+      <div class="bs-sec-name">ตารางศูนย์ต้นทุน <span class="bs-sub">ดึงเลขศูนย์ต้นทุนกับยอดตัดงบจากข้างบนมาให้ (ก่อนภาษี / บรรทัดที่ไม่ติ๊กเครดิตภาษีซื้อคิดรวมภาษี) แก้ทับได้</span></div>
+      <div id="bsCcFields" class="bs-fill">
         <div class="bs-grid"><div class="field" style="flex:0 0 190px;"><label>รหัสศูนย์ต้นทุน (ช่องซ้าย)</label><input type="text" id="bsCcRowLabel" oninput="recalcBlankSlip()"></div></div>
         <table class="bs-items bs-cols">
           <tbody>
@@ -2761,13 +2798,9 @@ body.access-gated #mTabbar, body.access-gated #proxyBar{display:none !important;
       </div>
     </div>
 
-    <div class="bs-sheet">
-      <div class="bs-sec-head">
-        <label class="bs-switch"><input type="checkbox" id="bsUseWbsTable" onchange="onBlankTableToggle()">
-          <span>กรอกตารางหมายเลขงาน (WBS)</span></label>
-        <span class="bs-sub">ติ๊กแล้วดึงยอดตัดงบ (ก่อนภาษี) จากข้างบนมาให้ · ไม่ติ๊ก = พิมพ์เป็นตารางเปล่าไว้เขียนมือ</span>
-      </div>
-      <div id="bsWbsFields" class="bs-fill hidden">
+    <div class="bs-sheet hidden" id="bsWbsSheet">
+      <div class="bs-sec-name">ตารางหมายเลขงาน (WBS) <span class="bs-sub">ดึงหมายเลขงานกับยอดตัดงบจากข้างบนมาให้ (ก่อนภาษี / บรรทัดที่ไม่ติ๊กเครดิตภาษีซื้อคิดรวมภาษี) แก้ทับได้</span></div>
+      <div id="bsWbsFields" class="bs-fill">
         <table class="bs-items bs-cols">
           <tbody>
             <tr><td class="bs-rowname">ชื่อ-รหัสบัญชี</td>
@@ -4305,7 +4338,7 @@ let state = {
   itemSearchQuery: '',    // filters the รายการบัญชี (budget item) list within the active cost center
   authMode: 'login',       // 'login' | 'signup'
   orgSettings: {},         // { officeName }
-  slipSelection: [],       // [{itemCode, entryId}] entries picked to combine into one printed slip (max 3), scoped to activeCcId
+  slipSelection: [],       // [{ccId, itemCode, entryId}] entries picked to combine into one printed slip (max 3) — ข้ามศูนย์ต้นทุนในแผนก/ปีเดียวกันได้ ไม่เกิน 2 ศูนย์ต้นทุน
   projectSlipSelection: [], // [{workTypeKey, catKey, entryId}] WBS-mode equivalent of slipSelection, scoped to activeProjectId
   appMode: 'budget',       // 'budget' | 'project' | 'warehouse' — which mode's UI is showing
   whFiles: [],             // คลังพัสดุ: งบซื้อของตาม WBS (year-scoped, warehouse department only)
@@ -4564,6 +4597,10 @@ function buildSlipBodyHtml(cc, entries, payerName, payerCode, payerPosition, doc
   const grandTotalNoTax = entries.reduce((sum,e)=> sum + entryLedgerAmount(e.row), 0);
   const entryNoTax = (e)=> entryLedgerAmount(e.row);
   const slot = (i) => entries[i] || null;
+  // ใบรวมข้ามศูนย์ต้นทุน (opts.ccRows ไม่เกิน 2): แต่ละช่องบัญชีลงยอดในแถวของศูนย์ต้นทุนเจ้าของรายการ
+  const ccRows = (opts && opts.ccRows) || [];
+  const multiCc = ccRows.length > 1;
+  const slotCc = (e) => (e.cc || cc).id;
 
   // A split entry is ONE bill (same phone number, same month) that happens to cut several budget
   // lines, so the itemised table at the top shows it as a single line — the split only shows up in
@@ -4692,7 +4729,7 @@ function buildSlipBodyHtml(cc, entries, payerName, payerCode, payerPosition, doc
           <div class="hdr-title">แบบขอเบิกจ่ายเงินและตัดงบประมาณ</div>
           <div class="hdr-line">กฟฟ. &nbsp;${escapeHtml(officeName)}</div>
           <div class="hdr-line">งบ &nbsp;${escapeHtml((opts && opts.budgetLabel) || 'ทำการ')}</div>
-          <div class="hdr-line">หมายเลขศูนย์ต้นทุน &nbsp;${(opts && opts.blankCcCode) ? '' : escapeHtml(cc.code)}</div>
+          <div class="hdr-line">หมายเลขศูนย์ต้นทุน &nbsp;${(opts && opts.blankCcCode) ? '' : (multiCc ? ccRows.map(c=> escapeHtml(c.code)).join(' , ') : escapeHtml(cc.code))}</div>
         </td>
         <td class="hdr-right">
           <div class="hdr-line">เลขที่ กฟฟ. ${slipDocNo('slipNoOffice')}</div>
@@ -4748,7 +4785,14 @@ function buildSlipBodyHtml(cc, entries, payerName, payerCode, payerPosition, doc
         <td>${s1 ? numEn(escapeHtml(s1.item.code)) : ''}</td>
         <td>${s2 ? numEn(escapeHtml(s2.item.code)) : ''}</td>
         <td></td>
-      </tr>
+      </tr>${multiCc ? ccRows.map(c=> `
+      <tr>
+        <td>${numEn(escapeHtml(c.code))}</td>
+        <td class="num hl">${s0 && slotCc(s0) === c.id ? numEn(fmt2(entryNoTax(s0))) : ''}</td>
+        <td class="num hl">${s1 && slotCc(s1) === c.id ? numEn(fmt2(entryNoTax(s1))) : ''}</td>
+        <td class="num hl">${s2 && slotCc(s2) === c.id ? numEn(fmt2(entryNoTax(s2))) : ''}</td>
+        <td class="num hl">${numEn(fmt2(entries.filter(e=> slotCc(e) === c.id).reduce((t,e)=> t + entryNoTax(e), 0)))}</td>
+      </tr>`).join('') : `
       <tr>
         <td>${numEn(escapeHtml(cc.code))}</td>
         <td class="num hl">${s0 ? numEn(fmt2(entryNoTax(s0))) : ''}</td>
@@ -4762,7 +4806,7 @@ function buildSlipBodyHtml(cc, entries, payerName, payerCode, payerPosition, doc
         <td></td>
         <td></td>
         <td></td>
-      </tr>
+      </tr>`}
       <tr>
         <td class="bold">รวม</td>
         <td class="num bold">${s0 ? numEn(fmt2(entryNoTax(s0))) : ''}</td>
@@ -5161,6 +5205,8 @@ function wrapSlipDocument(bodyHtml, docTitle, opts){
   .slip-blank .section-label{ margin-bottom:2px; }
   .slip-blank .detail + .detail{ margin-top:4px; }
   .slip-blank .note-sig-row{ margin-top:4px; }
+  /* ใบเปล่า: เว้นที่เซ็นเหนือเส้น "ลงชื่อ" ให้ห่างจากตาราง (เดิมเส้นอยู่ชิดตาราง เซ็นไม่ถนัด) */
+  .slip-blank .sig-block{ margin-top:10mm; }
   .note-sig-row{
     display:flex; justify-content:space-between; align-items:flex-start;
     margin-top:18px; gap:20px; flex-wrap:wrap;
@@ -5213,6 +5259,14 @@ ${(opts && opts.preview) ? '' : `<sc` + `ript>
       b.style.width = pageW + 'px';                         // วัดที่ความกว้างเท่ากระดาษจริง (กรอบพิมพ์บนจอกว้าง 0)
       var hOf = function(){ return b.getBoundingClientRect().height; };   // ความสูงที่เห็นจริง (คิดการย่อแล้ว)
       var h = hOf();
+      // ใบตัดงบเปล่า: เว้นที่เซ็นไว้ 10 มม. ถ้าใบยาวจนจะเกินหน้า ลดระยะที่เซ็นลงก่อน (เหลืออย่างน้อย 4 มม.)
+      // แล้วค่อยย่อทั้งใบถ้ายังไม่พอ — ใบอื่นไม่มีช่องนี้ ไม่ถูกแตะ
+      var sg = document.querySelector('.slip-blank .sig-block');
+      if(sg && h > pageH - 4){
+        var gap = parseFloat(getComputedStyle(sg).marginTop) || 0, minGap = 4 / 25.4 * 96;
+        sg.style.marginTop = Math.max(minGap, gap - (h - (pageH - 4))) + 'px';
+        h = hOf();
+      }
       // พอดีหน้าอยู่แล้ว หรือเกินมากจนย่อไม่ไหว → คืนค่าเดิมทุกอย่าง พิมพ์เหมือนเดิมเป๊ะ
       // (เผื่อ 2px: ทดสอบแล้วใบที่สูงเกินพื้นที่ไม่ถึง 1px เบราว์เซอร์ยังพิมพ์ได้หน้าเดียว ไม่ต้องไปย่อ)
       if(!(h > pageH + 2) || h * 0.82 > pageH){ b.style.width = oldW; return; }
@@ -5395,6 +5449,8 @@ function downloadWithdrawalSlip(itemCode, entryId){
 }
 
 function printCombinedSlip(){
+  // ติ๊กมาจากศูนย์ต้นทุนอื่นด้วย (หรือทั้งหมดอยู่ศูนย์ต้นทุนอื่น) → ทางใหม่ / อยู่ศูนย์ต้นทุนที่เปิดอยู่ทั้งหมด → ทางเดิมทุกอย่าง
+  if(state.slipSelection.some(s=> slipSelCcId(s) !== state.activeCcId)) return printCombinedSlipMultiCc();
   const cc = getCc(state.activeCcId);
   if(!cc || !state.slipSelection.length) return;
   if(ccEntriesLoadedFor !== cc.id){ alert('กำลังโหลดรายการจ่ายของศูนย์ต้นทุนนี้ ลองใหม่อีกครั้งในอีกสักครู่'); return; }
@@ -5450,6 +5506,79 @@ function printCombinedSlip(){
   const bodyHtml = buildSlipBodyHtml(cc, entries, payerName, payerCode, payerPosition,
     allOneSet ? entries[0].row.date : docDateStr, allOneSet ? {mergeItemRows:true} : undefined);
   openSlipPrintWindow(bodyHtml, docTitle);
+  clearSlipSelection();
+}
+
+// ใบรวมข้ามศูนย์ต้นทุน: ดึงรายการของแต่ละศูนย์ต้นทุนจากฐานข้อมูล (ศูนย์ที่เปิดอยู่ใช้ที่โหลดไว้แล้ว)
+// แล้วคิดยอดสะสม/คงเหลือ ณ บรรทัดนั้นของบัญชีนั้น แบบเดียวกับหน้าบัญชี
+let slipMultiBusy = false;
+async function printCombinedSlipMultiCc(){
+  if(slipMultiBusy || !state.slipSelection.length) return;
+  const sels = state.slipSelection.map(s=> ({...s, ccId: slipSelCcId(s)}));
+  // แถวศูนย์ต้นทุนในใบเรียงตามลำดับศูนย์ต้นทุนในรายการด้านข้าง
+  const order = (state.costCenters||[]).map(c=> c.id);
+  const ccIds = [...new Set(sels.map(s=> s.ccId))].sort((a,b)=> order.indexOf(a) - order.indexOf(b));
+  slipMultiBusy = true;
+  const lists = {};
+  try{
+    for(const id of ccIds){
+      const cc = getCc(id);
+      if(!cc) continue;
+      lists[id] = { cc, list: (id === state.activeCcId && ccEntriesLoadedFor === id)
+        ? state.activeCcEntries.slice() : await window.fb.getCcEntriesOnce(id) };
+    }
+  }catch(e){
+    console.error(e);
+    alert('โหลดรายการของศูนย์ต้นทุนไม่สำเร็จ ลองใหม่อีกครั้ง\n\n' + e.message);
+    return;
+  }finally{ slipMultiBusy = false; }
+  const entries = [];
+  for(const sel of sels){
+    const g = lists[sel.ccId];
+    if(!g) continue;
+    const item = (g.cc.items||[]).find(i=>i.code===sel.itemCode);
+    if(!item) continue;
+    const itemEntries = g.list.filter(e=> e.itemCode === sel.itemCode);
+    const row0 = itemEntries.find(e=> e.id === sel.entryId && !e.deletedAt);
+    const running = row0 ? xRunningUpTo(itemEntries, sel.entryId) : null;
+    if(!row0 || running === null) continue;
+    entries.push({ cc: g.cc, item, row: {...row0, cumulative: running}, rowRemaining: (Number(item.budget)||0) - running, mates: row0.splitId
+      ? g.list.filter(e=> e.splitId === row0.splitId && !e.deletedAt) : [] });
+  }
+  if(selectionHasXSplit(entries.map(e=> e.row))) return;
+  if(!entries.length){
+    alert('ไม่พบรายการที่เลือกไว้ อาจถูกลบไปแล้ว');
+    state.slipSelection = [];
+    render();
+    return;
+  }
+  if(entries.length < sels.length){
+    if(!confirm('เลือกไว้ ' + sels.length + ' รายการ แต่หาเจอแค่ ' + entries.length
+      + ' รายการ (ที่เหลืออาจถูกลบไปแล้ว)\n\nพิมพ์เฉพาะ ' + entries.length + ' รายการที่เจอไหม?')) return;
+  }
+  // บิลแยกบัญชีต้องเลือกมาครบทุกบัญชีของบิล (เหมือนใบรวมปกติ)
+  const partial = entries.find(e=> e.row.splitId && e.mates.some(m=> !entries.some(x=> x.row.id === m.id)));
+  if(partial){
+    alert('"' + (partial.row.desc || '') + '" เป็นบิลที่ตัดงบหลายบัญชี แต่เลือกมาไม่ครบทุกบัญชีของบิล\n\n'
+      + 'กรุณาเอาออกจากการเลือก แล้วกดปุ่มพิมพ์ที่แถวนั้นโดยตรง ระบบจะออกใบให้ครบทั้งบิล');
+    return;
+  }
+  const rowsNeeded = entries.reduce((n, e) => n + slipRowCountOf(e.row), 0);
+  if(rowsNeeded > SLIP_MAX_ITEM_ROWS){
+    if(!confirm('รายการที่เลือกรวมกันใช้ ' + rowsNeeded + ' แถวในตารางบน เกินที่ใบหน้าเดียวรับได้ (' + SLIP_MAX_ITEM_ROWS + ' แถว)\n'
+      + 'ใบจะล้นไปหน้าที่สอง\n\nพิมพ์ต่อไหม? (หรือกดยกเลิก แล้วแบ่งพิมพ์เป็นสองใบ)')) return;
+  }
+  const docDateStr = todayStr();
+  const list = entries.map(({cc, item, row, rowRemaining})=> ({cc, item, row, rowRemaining}));
+  const ccRows = ccIds.map(id=> lists[id] && lists[id].cc).filter(id=> id);
+  const usedCcs = ccRows.filter(c=> list.some(e=> e.cc.id === c.id));
+  // ติ๊กครบทั้งชุดของบิลแยกบัญชีเดียวกัน = บิลใบเดียว (เหมือนใบรวมปกติ)
+  const splitIds = list.map(e=> e.row.splitId).filter(Boolean);
+  const allOneSet = list.length > 1 && splitIds.length === list.length && new Set(splitIds).size === 1 && entries[0].mates.length === list.length;
+  const opts = usedCcs.length > 1 ? { ccRows: usedCcs } : undefined;
+  const bodyHtml = buildSlipBodyHtml(usedCcs[0] || list[0].cc, list, state.user ? signerName() : '', state.user ? signerCode() : '',
+    state.user ? signerPos() : '', allOneSet ? list[0].row.date : docDateStr, allOneSet ? {mergeItemRows:true} : opts);
+  openSlipPrintWindow(bodyHtml, allOneSet ? `ใบตัดงบ_แยกบัญชี_${list[0].row.date}` : `ใบตัดงบรวม_${docDateStr}`);
   clearSlipSelection();
 }
 
@@ -6441,19 +6570,30 @@ async function sweepExpiredWhTrash(openFileId){
 
 /* ============ combined slip selection (choose up to 3 entries to print together) ============ */
 const MAX_SLIP_SELECTION = 3;
+// ใบรวมติ๊กข้ามศูนย์ต้นทุนได้ (แผนกเดียวกัน ปีเดียวกัน) — แบบฟอร์มมีแถวศูนย์ต้นทุน 2 แถว จึงรวมได้ไม่เกิน 2 ศูนย์ต้นทุนต่อใบ
+const MAX_SLIP_CCS = 2;
+function slipSelCcId(s){ return s.ccId || state.activeCcId; }
 function isEntrySelected(itemCode, entryId){
-  return state.slipSelection.some(s=>s.itemCode===itemCode && s.entryId===entryId);
+  return state.slipSelection.some(s=>s.itemCode===itemCode && s.entryId===entryId && slipSelCcId(s)===state.activeCcId);
 }
 function toggleSlipSelection(itemCode, entryId){
-  const idx = state.slipSelection.findIndex(s=>s.itemCode===itemCode && s.entryId===entryId);
+  const ccId = state.activeCcId;
+  const idx = state.slipSelection.findIndex(s=>s.itemCode===itemCode && s.entryId===entryId && slipSelCcId(s)===ccId);
   if(idx>-1){
     state.slipSelection.splice(idx,1);
   } else {
     if(state.slipSelection.length >= MAX_SLIP_SELECTION){
       alert('เลือกได้สูงสุด '+MAX_SLIP_SELECTION+' รายการต่อใบตัดงบ');
+      render();
       return;
     }
-    state.slipSelection.push({itemCode, entryId});
+    const ccs = new Set(state.slipSelection.map(slipSelCcId));
+    if(!ccs.has(ccId) && ccs.size >= MAX_SLIP_CCS){
+      alert('ใบตัดงบใบเดียวรวมได้ไม่เกิน '+MAX_SLIP_CCS+' ศูนย์ต้นทุน (แบบฟอร์มมีแถวศูนย์ต้นทุน 2 แถว)\n\nพิมพ์ใบที่เลือกไว้ก่อน หรือล้างการเลือกแล้วเลือกใหม่');
+      render();
+      return;
+    }
+    state.slipSelection.push({ccId, itemCode, entryId});
   }
   render();
 }
@@ -6725,7 +6865,8 @@ async function permanentlyDeleteCc(id, label){
 
 /* ============ selection ============ */
 function selectCc(id){
-  state.activeCcId = id; state.activeItemKey=null; state.slipSelection = []; state.itemSearchQuery = ''; render();
+  // ไม่ล้างรายการที่ติ๊กไว้ — ไปติ๊กต่อที่ศูนย์ต้นทุนอื่นแล้วพิมพ์รวมใบเดียวได้ (ล้างเมื่อเปลี่ยนปี/แผนก)
+  state.activeCcId = id; state.activeItemKey=null; state.itemSearchQuery = ''; render();
 }
 function selectItem(code){ state.activeItemKey = code; render(); }
 function backToItemGrid(){ state.activeItemKey = null; render(); }
@@ -9818,7 +9959,7 @@ function renderSlipSelectionBar(){
   const printFn = isWh ? 'printCombinedWhSlip' : (isProject ? 'printCombinedProjectSlip' : 'printCombinedSlip');
   bar.className = 'slip-bar show';
   bar.innerHTML = `
-    <span>เลือกแล้ว ${n}/${MAX_SLIP_SELECTION} รายการ${isWh && new Set(state.whSlipSelection.map(x=>x.fileId)).size > 1 ? ` · จาก ${new Set(state.whSlipSelection.map(x=>x.fileId)).size} แฟ้ม` : ''}</span>
+    <span>เลือกแล้ว ${n}/${MAX_SLIP_SELECTION} รายการ${isWh && new Set(state.whSlipSelection.map(x=>x.fileId)).size > 1 ? ` · จาก ${new Set(state.whSlipSelection.map(x=>x.fileId)).size} แฟ้ม` : ''}${(!isWh && !isProject) && new Set(state.slipSelection.map(slipSelCcId)).size > 1 ? ` · จาก ${new Set(state.slipSelection.map(slipSelCcId)).size} ศูนย์ต้นทุน` : ''}</span>
     <button class="btn btn-outline btn-sm" onclick="${clearFn}()">ล้างการเลือก</button>
     <button class="btn btn-primary btn-sm" onclick="${printFn}()">🖨 พิมพ์ใบตัดงบรวม</button>
   `;
@@ -10734,9 +10875,10 @@ const BLANK_SLIP_ROWS = 5;          // เท่าจำนวนบรรท�
 function blankSlipRowHtml(i){
   return `<tr>
     <td>${i+1}</td>
-    <td><input type="text" id="bsDesc${i}" oninput="recalcBlankSlip()"></td>
-    <td><input type="number" step="0.01" id="bsAmt${i}" oninput="recalcBlankSlip()"></td>
-    <td><input type="number" step="0.01" id="bsTax${i}" oninput="recalcBlankSlip()"></td>
+    <td class="bs-d"><input type="text" id="bsDesc${i}" oninput="recalcBlankSlip()" placeholder="รายการ"></td>
+    <td class="bs-a"><input type="number" step="0.01" id="bsAmt${i}" oninput="recalcBlankSlip()" placeholder="จำนวนเงิน"></td>
+    <td class="bs-t"><input type="number" step="0.01" id="bsTax${i}" oninput="recalcBlankSlip()" placeholder="ภาษี"></td>
+    <td class="bs-vc"><label title="เครดิตภาษีซื้อได้ (ไม่ติ๊ก = ตารางล่างใช้ยอดรวมภาษีของบรรทัดนี้)"><input type="checkbox" id="bsVc${i}" checked onchange="recalcBlankSlip()" aria-label="บรรทัด ${i+1} เครดิตภาษีซื้อได้"><span class="bs-vc-t">เครดิตภาษีซื้อ</span></label></td>
     <td class="bs-sum" id="bsSum${i}">—</td>
   </tr>`;
 }
@@ -10747,7 +10889,7 @@ function openBlankSlipModal(){
   const v = (id, val)=>{ document.getElementById(id).value = val; };
   v('bsOffice', (state.orgSettings && state.orgSettings.officeName) || '');
   v('bsBudget', 'ทำการ');
-  v('bsCcCode', '');
+  v('bsCcCode', ''); v('bsWbsCode', '');
   v('bsDate', todayStr());
   v('bsDocNoOffice', (state.orgSettings && state.orgSettings.slipNoOffice) || ''); v('bsDocNo', (state.orgSettings && state.orgSettings.slipNo) || '');
   v('bsPayer', state.user ? (signerName() || '') : '');
@@ -10781,11 +10923,14 @@ function blankSlipTotal(){
 // ยอดสำหรับ "ตารางล่าง" ต้องเป็นยอดก่อนภาษี เพราะตารางล่างคือยอดที่ไปตัดงบจริง ซึ่งไม่รวม
 // ภาษีซื้อที่ขอเครดิตได้ — ตรงกับ entryLedgerAmount ที่ใบของระบบใช้ และตรงกับหมายเหตุท้ายใบ
 // (ถ้าเป็นกรณีเครดิตภาษีซื้อไม่ได้ ผู้ใช้แก้ตัวเลขในตารางล่างเป็นยอดรวมภาษีเองได้)
+// แต่ละบรรทัดติ๊ก "เครดิตภาษีซื้อ" ได้เอง (ตั้งต้นติ๊กไว้): ไม่ติ๊ก = บรรทัดนั้นตัดงบด้วยยอดรวมภาษี
+// ตามหมายเหตุท้ายใบ และตรงกับ entryLedgerAmount ของรายการในระบบ (vatCreditable === false)
+function bsVatCreditable(i){ const el = document.getElementById('bsVc'+i); return !el || el.checked; }
 function blankSlipLedgerTotal(){
   let t = 0;
   for(let i=0;i<BLANK_SLIP_ROWS;i++){
     const desc = bsVal('bsDesc'+i), a = bsNum('bsAmt'+i), x = bsNum('bsTax'+i);
-    if(desc || a || x) t += a;
+    if(desc || a || x) t += a + (bsVatCreditable(i) ? 0 : x);
   }
   return t;
 }
@@ -10825,6 +10970,16 @@ function syncBlankAutoFields(){
   if(ccOn && leftEl && (!leftEl.value || ('bsCcRowLabel' in bsAuto))){
     leftEl.value = code;
     if(code) bsAuto.bsCcRowLabel = code; else delete bsAuto.bsCcRowLabel;
+  }
+  // หมายเลขงานจากหัวใบ → ช่อง "WBS / PM order" ของตารางหมายเลขงาน (หลายเลขคั่นด้วย , แยกลงทีละช่อง สูงสุด 3)
+  if(document.getElementById('bsUseWbsTable').checked){
+    const ws = bsVal('bsWbsCode').split(',').map(x=> x.trim()).filter(Boolean).slice(0, 3);
+    [0,1,2].forEach(i=>{
+      const id = 'bsWWbs'+i, el = document.getElementById(id);
+      if(!el || !(!el.value || (id in bsAuto))) return;
+      el.value = ws[i] || '';
+      if(ws[i]) bsAuto[id] = el.value; else delete bsAuto[id];
+    });
   }
   // ยอดเงินของตารางล่าง
   const target = blankAutoAmountTarget();
@@ -10881,9 +11036,20 @@ function fitBlankPaper(){
 }
 window.addEventListener('resize', ()=>{ if(!document.getElementById('blankSlipModal').classList.contains('hidden')) fitBlankPaper(); });
 
+// หัวใบตามตารางที่ติ๊ก: ไม่ติ๊ก / ศูนย์ต้นทุน = "หมายเลขศูนย์ต้นทุน" · WBS อย่างเดียว = "หมายเลขงาน" · ติ๊กทั้งคู่ = ขึ้นทั้งสองบรรทัด
+function bsHeaderLines(useCc, useWbs){ return { cc: useCc || !useWbs, wbs: useWbs }; }
+// ช่อง "งบ" เปลี่ยนให้เองตามตารางที่ติ๊ก (WBS อย่างเดียว = หมายเลขงาน / แบบอื่น = ทำการ)
+// เปลี่ยนเฉพาะตอนช่องยังเป็นคำที่ระบบใส่ให้ ถ้าผู้ใช้พิมพ์คำอื่นไว้เอง จะไม่ไปทับ
+const BS_BUDGET_AUTO = ['', 'ทำการ', 'หมายเลขงาน'];
 function syncBlankSlipTables(){
-  document.getElementById('bsCcFields').classList.toggle('hidden', !document.getElementById('bsUseCcTable').checked);
-  document.getElementById('bsWbsFields').classList.toggle('hidden', !document.getElementById('bsUseWbsTable').checked);
+  const useCc = document.getElementById('bsUseCcTable').checked, useWbs = document.getElementById('bsUseWbsTable').checked;
+  document.getElementById('bsCcSheet').classList.toggle('hidden', !useCc);
+  document.getElementById('bsWbsSheet').classList.toggle('hidden', !useWbs);
+  const h = bsHeaderLines(useCc, useWbs);
+  document.getElementById('bsCcCodeField').classList.toggle('hidden', !h.cc);
+  document.getElementById('bsWbsCodeField').classList.toggle('hidden', !h.wbs);
+  const bud = document.getElementById('bsBudget');
+  if(BS_BUDGET_AUTO.includes(bud.value.trim())) bud.value = (useWbs && !useCc) ? 'หมายเลขงาน' : 'ทำการ';
   recalcBlankSlip();
 }
 const bsVal = (id)=>{ const el = document.getElementById(id); return el ? el.value.trim() : ''; };
@@ -10900,7 +11066,7 @@ function blankSlipData(){
     act: p.act ? bsVal(p.act+i) : '', net: p.net ? bsVal(p.net+i) : '',
   }));
   return {
-    office: bsVal('bsOffice'), budget: bsVal('bsBudget'), ccCode: bsVal('bsCcCode'),
+    office: bsVal('bsOffice'), budget: bsVal('bsBudget'), ccCode: bsVal('bsCcCode'), wbsCode: bsVal('bsWbsCode'),
     date: bsVal('bsDate') || todayStr(),
     docNoOffice: bsVal('bsDocNoOffice'), docNo: bsVal('bsDocNo'),
     payer: bsVal('bsPayer'), payerCode: bsVal('bsPayerCode'), payerPos: bsVal('bsPayerPos'),
@@ -10935,7 +11101,7 @@ function recalcBlankSlip(){
   if(warn){
     const off = (d.useCc || d.useWbs) && Math.abs(lower - ledger) > 0.005;
     warn.classList.toggle('hidden', !off);
-    if(off) warn.textContent = `ตารางล่างรวมได้ ${fmt(lower)} แต่ยอดตัดงบของบิลนี้คือ ${fmt(ledger)} (ยอดก่อนภาษี) — ตรวจอีกครั้งก่อนพิมพ์`;
+    if(off) warn.textContent = `ตารางล่างรวมได้ ${fmt(lower)} แต่ยอดตัดงบของบิลนี้คือ ${fmt(ledger)} (ยอดก่อนภาษี บรรทัดที่ไม่ติ๊กเครดิตภาษีซื้อคิดรวมภาษี) — ตรวจอีกครั้งก่อนพิมพ์`;
   }
   paintBlankPaper();
 }
@@ -11081,8 +11247,9 @@ function buildBlankSlipBodyHtml(d){
           <img class="seal-img" src="${ORG_LOGO_BASE64}" alt="ตราหน่วยงาน">
           <div class="hdr-title">แบบขอเบิกจ่ายเงินและตัดงบประมาณ</div>
           <div class="hdr-line">กฟฟ. &nbsp;${escapeHtml(d.office)}</div>
-          <div class="hdr-line">งบ &nbsp;${escapeHtml(d.budget)}</div>
-          <div class="hdr-line">หมายเลขศูนย์ต้นทุน &nbsp;${numEn(escapeHtml(d.ccCode))}</div>
+          <div class="hdr-line">งบ &nbsp;${escapeHtml(d.budget)}</div>${bsHeaderLines(d.useCc, d.useWbs).cc ? `
+          <div class="hdr-line">หมายเลขศูนย์ต้นทุน &nbsp;${numEn(escapeHtml(d.ccCode))}</div>` : ''}${bsHeaderLines(d.useCc, d.useWbs).wbs ? `
+          <div class="hdr-line">หมายเลขงาน &nbsp;${numEn(escapeHtml(d.wbsCode || ''))}</div>` : ''}
         </td>
         <td class="hdr-right">
           <div class="hdr-line">เลขที่ กฟฟ. ${d.docNoOffice ? numEn(escapeHtml(d.docNoOffice)) : ''}</div>
@@ -11126,6 +11293,7 @@ function buildBlankSlipBodyHtml(d){
   </div>`;
 }
 function printBlankSlip(){
+  recalcBlankSlip();                     // ให้ค่าที่ดึงจากหัวใบลงตารางล่างเป็นค่าล่าสุดก่อนพิมพ์
   const d = blankSlipData();
   if(!d.rows.some(r=>r.filled)){
     if(!confirm('ยังไม่ได้กรอกรายการสักบรรทัด จะพิมพ์เป็นใบเปล่าเลยไหม?')) return;
@@ -14677,7 +14845,7 @@ if(window.__fbReady) guardFbWritesWhenOffline(); else window.addEventListener('f
   });
 })();
 /* ============ เครดิตผู้พัฒนา — แก้ข้อความที่นี่ที่เดียว ทุกจุดเปลี่ยนตาม ============ */
-var APP_CREDIT = { name:'BETONG TECH.', unit:'ผปบ.กฟส.เบตง', tel:'14755', year:'2569', version:'2.8.7' };
+var APP_CREDIT = { name:'BETONG TECH.', unit:'ผปบ.กฟส.เบตง', tel:'14755', year:'2569', version:'2.8.8' };
 function appCreditHtml(lines){
   const c = APP_CREDIT;
   const l1 = `พัฒนาโดย <b>${escapeHtml(c.name)}</b> · ${escapeHtml(c.unit)}`;
