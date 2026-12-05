@@ -489,6 +489,10 @@ body{
 .fest-side svg{display:block;width:100%;height:100%;overflow:visible;}
 .fest-side{right:128%;bottom:0;width:94%;height:78%;}
 #authScreen .fest-side{width:82.7%;height:68.6%;}
+.os-fest{display:flex;align-items:flex-start;gap:10px;margin:4px 0 2px;padding:10px 12px;border:1px solid var(--border);border-radius:10px;cursor:pointer;}
+.os-fest input{width:18px;height:18px;margin:2px 0 0;flex-shrink:0;accent-color:var(--amber);}
+.os-fest b{display:block;font-size:13.5px;}
+.os-fest small{display:block;font-size:12px;color:var(--text-muted);line-height:1.5;margin-top:2px;}
 .fest-layer{position:absolute;pointer-events:none;}
 .fest-layer.front{z-index:3;}
 .fest-layer svg{display:block;width:100%;height:100%;overflow:visible;}
@@ -3126,6 +3130,10 @@ body.access-gated #mTabbar, body.access-gated #proxyBar{display:none !important;
         <input type="text" id="osSlipNo" placeholder="เว้นว่างได้">
       </div>
     </div>
+    <label class="os-fest" for="osFestOn">
+      <input type="checkbox" id="osFestOn">
+      <span><b>แสดงกิมมิคเทศกาล</b><small>ของตกแต่งตามเทศกาลที่หน้าเปิดแอปและหน้าเข้าสู่ระบบ ขึ้นเองตามวันที่ (คริสต์มาส ปีใหม่ ตรุษจีน ฯลฯ) — เปลี่ยนแล้วมีผลกับทุกคน ตั้งแต่เปิดแอปครั้งถัดไป</small></span>
+    </label>
 
     <div class="modal-actions">
       <button class="btn btn-outline" onclick="closeModal('orgSettingsModal')">ยกเลิก</button>
@@ -6168,7 +6176,7 @@ async function submitAuth(){
         if(userBlocked()) watchOwnStatus();
         else {
           subscribeActiveDeptData(); watchMembers(); watchDeptAccess();
-          if(!orgUnsub) orgUnsub = window.fb.subscribeOrgSettings((settings)=>{ state.orgSettings = settings || {}; render(); });
+          if(!orgUnsub) orgUnsub = window.fb.subscribeOrgSettings((settings)=>{ state.orgSettings = settings || {}; festSyncSetting(state.orgSettings); render(); });
         }
         render();
       }
@@ -9555,6 +9563,7 @@ function openOrgSettingsModal(){
   document.getElementById('osOfficeName').value = state.orgSettings.officeName || '';
   document.getElementById('osSlipNoOffice').value = state.orgSettings.slipNoOffice || '';
   document.getElementById('osSlipNo').value = state.orgSettings.slipNo || '';
+  document.getElementById('osFestOn').checked = !state.orgSettings.festOff;
   openModal('orgSettingsModal');
 }
 async function submitOrgSettings(){
@@ -9562,11 +9571,14 @@ async function submitOrgSettings(){
   const officeName = document.getElementById('osOfficeName').value.trim();
   const slipNoOffice = document.getElementById('osSlipNoOffice').value.trim();
   const slipNo = document.getElementById('osSlipNo').value.trim();
+  const festOff = !document.getElementById('osFestOn').checked; // ค่าเริ่มต้น (ยังไม่เคยตั้ง) = เปิด
   try{
-    await window.fb.setOrgSettings({ officeName, slipNoOffice, slipNo });
+    await window.fb.setOrgSettings({ officeName, slipNoOffice, slipNo, festOff });
     state.orgSettings.officeName = officeName;
     state.orgSettings.slipNoOffice = slipNoOffice;
     state.orgSettings.slipNo = slipNo;
+    state.orgSettings.festOff = festOff;
+    festSyncSetting(state.orgSettings);
     closeModal('orgSettingsModal');
     flashSaved(false);
     render();
@@ -14189,6 +14201,7 @@ function initAuthListener(){
     watchDeptAccess();
     orgUnsub = window.fb.subscribeOrgSettings((settings)=>{
       state.orgSettings = settings || {};
+      festSyncSetting(state.orgSettings);
       render();
     });
     render();
@@ -14776,7 +14789,7 @@ if(window.visualViewport) window.visualViewport.addEventListener('resize', () =>
   mAfterRender = function(){ orig(); mRenderHome(); mSyncTabs(); };
 })();
 
-/* ---------- กิมมิคเทศกาลบนโลโก้: ขึ้นเองตามวันที่ (ก่อน-หลังวันงาน 3 วัน) ----------
+/* ---------- กิมมิคเทศกาลบนโลโก้: ขึ้นเองตามวันที่ (ก่อน-หลังวันงาน 3 วัน; คริสต์มาส 22–31 ธ.ค. ปีใหม่ 1–10 ม.ค.) ----------
    ใช้วันที่ในเครื่องผู้ใช้ ไม่ส่งข้อมูลไปไหน เทศกาลจันทรคติเก็บเป็นตาราง (ปีที่ไม่มีในตาราง = ไม่ขึ้น ไม่ error)
    ดูตัวอย่างได้โดยเติม ?fest=xmas (newyear / cny / valentine / songkran / halloween / loy / eid) ท้ายลิงก์
    หลังเข้าแอปแล้วจะเอาของตกแต่งออกทั้งหมด — ไม่อ่าน/เขียนฐานข้อมูล ไม่โหลดอะไรจากเน็ต */
@@ -15239,16 +15252,21 @@ function festOf(now){
   const y = now.getFullYear(), t = festDayNum(y, now.getMonth() + 1, now.getDate());
   const ev = [];
   for(const yy of [y - 1, y, y + 1]){
-    const add = (k, md, md2) => { const a = md.split('-').map(Number), s = festDayNum(yy, a[0], a[1]);
-      const b = md2 ? md2.split('-').map(Number) : a; ev.push([k, s, festDayNum(yy, b[0], b[1])]); };
-    add('newyear', '01-01'); add('valentine', '02-14'); add('songkran', '04-13', '04-15'); add('halloween', '10-31'); add('xmas', '12-25');
-    if(FEST_DATES.cny[yy]) add('cny', FEST_DATES.cny[yy]);
-    [].concat(FEST_DATES.eid[yy] || []).forEach(md => add('eid', md));
-    if(FEST_DATES.loy[yy]) add('loy', FEST_DATES.loy[yy]);
+    // [ชื่อ, วันเริ่ม, วันจบ, ขยายก่อน-หลังกี่วัน, วันหลักของงาน]
+    const add = (k, md, md2, pad, main) => { const a = md.split('-').map(Number), s = festDayNum(yy, a[0], a[1]);
+      const b = md2 ? md2.split('-').map(Number) : a, c = (main || md).split('-').map(Number);
+      ev.push([k, s, festDayNum(yy, b[0], b[1]), pad, festDayNum(yy, c[0], c[1])]); };
+    add('newyear', '01-01', '01-10', 0); // ปีใหม่ 1–10 ม.ค. (ช่วงต้นปีที่กลับมาทำงาน)
+    add('valentine', '02-14', null, 3); add('songkran', '04-13', '04-15', 3); add('halloween', '10-31', null, 3);
+    add('xmas', '12-22', '12-31', 0, '12-25'); // คริสต์มาส 22–31 ธ.ค. ต่อกับปีใหม่พอดี
+    if(FEST_DATES.cny[yy]) add('cny', FEST_DATES.cny[yy], null, 3);
+    [].concat(FEST_DATES.eid[yy] || []).forEach(md => add('eid', md, null, 3));
+    if(FEST_DATES.loy[yy]) add('loy', FEST_DATES.loy[yy], null, 3);
   }
-  // ช่วงก่อน-หลัง 3 วัน ถ้าชนกันให้เทศกาลที่ใกล้วันงานที่สุด
-  let best = null, bd = 4;
-  ev.forEach(([k, s, e]) => { const dist = t < s ? s - t : (t > e ? t - e : 0); if(dist < bd){ best = k; bd = dist; } });
+  // อยู่ในช่วงของเทศกาลไหน ถ้าชนกันให้เทศกาลที่ใกล้ช่วงงาน/วันหลักของงานที่สุด
+  let best = null, bd = Infinity, bm = Infinity;
+  ev.forEach(([k, s, e, pad, m]) => { const dist = t < s ? s - t : (t > e ? t - e : 0), md = Math.abs(t - m);
+    if(dist <= pad && (dist < bd || (dist === bd && md < bm))){ best = k; bd = dist; bm = md; } });
   return best;
 }
 // ตั้งเครื่องแบบลดการเคลื่อนไหว → ภาพนิ่ง (ไม่มีไฟกะพริบ/โบกมือ/มังกรเลื้อย)
@@ -15273,12 +15291,24 @@ function festDecorate(k, box, logoEl){
   });
   FEST_GEN.setCalm(false);
 }
+// สวิตช์เปิด/ปิดของแอดมิน (settings/org.festOff) — หน้าก่อนล็อกอินอ่านฐานข้อมูลไม่ได้ จึงจำค่าล่าสุดไว้ในเครื่อง
+// เครื่องที่ยังไม่เคยล็อกอินถือว่าเปิด / ?fest=... (ลิงก์ดูตัวอย่าง) แสดงเสมอ
+const FEST_OFF_KEY = 'kmw-festoff';
+function festDisabled(){ try{ return localStorage.getItem(FEST_OFF_KEY) === '1'; }catch(e){ return false; } }
+function festClearAll(){ document.querySelectorAll('.fest-deco, .fest-side, .fest-layer').forEach(e => e.remove()); }
+let festPreview = false;
+function festSyncSetting(st){
+  const off = !!(st && st.festOff);
+  try{ if(off) localStorage.setItem(FEST_OFF_KEY, '1'); else localStorage.removeItem(FEST_OFF_KEY); }catch(e){}
+  if(off && !festPreview) festClearAll(); // ปิดแล้ว: เอาออกทันทีถ้ายังแสดงอยู่ (เช่น หน้าเปิดแอป)
+}
 function festLoginApply(k){ const hw = document.querySelector('#authScreen .hero-wrap'); if(hw) festDecorate(k, hw, hw.querySelector('.hero-logo')); }
 function festLoginClear(){ document.querySelectorAll('#authScreen .fest-deco, #authScreen .fest-side, #authScreen .fest-layer').forEach(e => e.remove()); }
 (function(){
   try{
     const q = (location.search.match(/[?&]fest=([a-z]+)/) || [])[1];
-    const k = (q && FEST_KEYS.includes(q)) ? q : festOf(new Date());
+    festPreview = !!(q && FEST_KEYS.includes(q));
+    const k = festPreview ? q : (festDisabled() ? null : festOf(new Date()));
     if(!k) return;
     festLoginApply(k);
     const img = document.getElementById('mSplashLogo');
@@ -15287,7 +15317,7 @@ function festLoginClear(){ document.querySelectorAll('#authScreen .fest-deco, #a
     const auth = document.getElementById('authScreen');
     if(auth && window.MutationObserver) new MutationObserver(() => {
       const shown = !auth.classList.contains('hidden'), has = !!auth.querySelector('.fest-deco, .fest-layer');
-      if(!shown && has) festLoginClear(); else if(shown && !has) festLoginApply(k);
+      if(!shown && has) festLoginClear(); else if(shown && !has && (festPreview || !festDisabled())) festLoginApply(k);
     }).observe(auth, { attributes: true, attributeFilter: ['class'] });
   }catch(e){ console.warn('fest', e); }
 })();
