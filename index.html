@@ -479,6 +479,20 @@ body{
   display:flex;flex-direction:column;align-items:flex-start;gap:14px;
   padding:60px 10px;max-width:520px;
 }
+/* ===== กิมมิคเทศกาลบนโลโก้ (หน้าเปิดแอปมือถือ + หน้าเข้าสู่ระบบ) — ขึ้นเองตามวันที่ ±3 วัน ===== */
+.fest-host{position:relative;display:inline-block;line-height:0;margin-bottom:10px;}
+.m-splash .fest-host img{margin-bottom:0;}
+.fest-deco{position:absolute;pointer-events:none;z-index:3;}
+.fest-deco svg{display:block;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 3px 5px rgba(0,0,0,.4));}
+.fest-xmas{left:-60%;top:-60%;width:220%;height:220%;}
+.fest-side{position:absolute;pointer-events:none;z-index:3;}
+.fest-side svg{display:block;width:100%;height:100%;overflow:visible;}
+.fest-side{right:128%;bottom:0;width:94%;height:78%;}
+#authScreen .fest-side{width:82.7%;height:68.6%;}
+.fest-layer{position:absolute;pointer-events:none;}
+.fest-layer.front{z-index:3;}
+.fest-layer svg{display:block;width:100%;height:100%;overflow:visible;}
+@media (prefers-reduced-motion: reduce){.fest-deco svg,.fest-deco svg *{animation:none !important;}}
 /* กำลังโหลดข้อมูลชุดแรก (แทนหน้า "ยังไม่มีข้อมูล" ที่ทำให้เข้าใจผิด) */
 .loading-state{display:flex;align-items:center;justify-content:center;gap:12px;padding:90px 20px;color:var(--text-muted);font-size:14px;font-weight:600;}
 .ls-spin{width:22px;height:22px;border-radius:50%;border:3px solid var(--border);border-top-color:var(--amber);animation:lsSpin .8s linear infinite;flex-shrink:0;}
@@ -14762,6 +14776,521 @@ if(window.visualViewport) window.visualViewport.addEventListener('resize', () =>
   mAfterRender = function(){ orig(); mRenderHome(); mSyncTabs(); };
 })();
 
+/* ---------- กิมมิคเทศกาลบนโลโก้: ขึ้นเองตามวันที่ (ก่อน-หลังวันงาน 3 วัน) ----------
+   ใช้วันที่ในเครื่องผู้ใช้ ไม่ส่งข้อมูลไปไหน เทศกาลจันทรคติเก็บเป็นตาราง (ปีที่ไม่มีในตาราง = ไม่ขึ้น ไม่ error)
+   ดูตัวอย่างได้โดยเติม ?fest=xmas (newyear / cny / valentine / songkran / halloween / loy / eid) ท้ายลิงก์
+   หลังเข้าแอปแล้วจะเอาของตกแต่งออกทั้งหมด — ไม่อ่าน/เขียนฐานข้อมูล ไม่โหลดอะไรจากเน็ต */
+const FEST_DATES = {
+  cny: {2026:'02-17',2027:'02-06',2028:'01-26',2029:'02-13',2030:'02-03',2031:'01-23',2032:'02-11',2033:'01-31',2034:'02-19',2035:'02-08',2036:'01-28'},
+  eid: {2026:['03-20'],2027:['03-09'],2028:['02-26'],2029:['02-14'],2030:['02-04'],2031:['01-24'],2032:['01-14'],2033:['01-03','12-23'],2034:['12-12'],2035:['12-01'],2036:['11-19']},
+  loy: {2026:'11-24',2027:'11-13',2028:'11-01',2029:'11-20',2030:'11-09'}
+};
+const FEST_KEYS = ['xmas', 'newyear', 'cny', 'valentine', 'songkran', 'halloween', 'loy', 'eid'];
+/* คริสต์มาส: พวงสนที่มุมโลโก้ (มีไฟกะพริบ) + ซานต้าโบกมือกับกวางน้อยยืนทางซ้าย — วาดตอนเปิดหน้า (สุ่มแบบคงที่ ได้ภาพเดิมทุกครั้ง) */
+const FEST_XMAS = (function(){
+function R(seed){ let s = seed >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); }
+const f1 = v => Math.round(v * 10) / 10;
+const GREENS = [['#0E3B1E', '#1B5A2C'], ['#14502A', '#2A7A3C'], ['#1E6B35', '#3F9A4E'], ['#2C8442', '#62B865']];
+function sprig(r, x, y, ang, len, tone){
+  const [dark, light] = GREENS[tone], hi = GREENS[Math.min(3, tone + 1)][1];
+  const ca = Math.cos(ang), sa = Math.sin(ang);
+  let dD = '', dL = '', dH = '';
+  const n = Math.round(len / 1.2);
+  for(let i = 1; i <= n; i++){
+    const t = i / n, px = x + ca * len * t, py = y + sa * len * t;
+    const nl = len * (.34 - .2 * t) + r() * 1.1;
+    for(const side of [-1, 1]){
+      const a = ang + side * (.62 + r() * .25), ex = px + Math.cos(a) * nl, ey = py + Math.sin(a) * nl;
+      const seg = `M${f1(px)} ${f1(py)}L${f1(ex)} ${f1(ey)}`;
+      if(r() < .5) dD += seg; else dL += seg;
+      if(r() < .5) dH += `M${f1(px + (ex - px) * .45)} ${f1(py + (ey - py) * .45)}L${f1(ex)} ${f1(ey)}`;
+    }
+  }
+  return `<path d="M${f1(x)} ${f1(y)}l${f1(ca * len)} ${f1(sa * len)}" stroke="#4B3A22" stroke-width="${f1(len * .03 + .4)}" stroke-linecap="round"/>`
+    + `<path d="${dD}" stroke="${dark}" stroke-width=".65" stroke-linecap="round"/><path d="${dL}" stroke="${light}" stroke-width=".65" stroke-linecap="round"/><path d="${dH}" stroke="${hi}" stroke-width=".35" stroke-linecap="round" opacity=".8"/>`;
+}
+// กิ่งสนตามแนวเส้นทาง pts=[ [x,y,ang], ...]
+function garland(seed, pts, scale){
+  const r = R(seed); let back = '', mid = '', front = '';
+  pts.forEach(([x, y, a]) => {
+    for(let k = 0; k < 3; k++){
+      const jitter = (r() - .5) * 1.4, L = (11 + r() * 7) * scale;
+      const s = sprig(r, x + (r() - .5) * 4, y + (r() - .5) * 4, a + jitter, L, k === 0 ? 0 : k === 1 ? 1 + Math.round(r()) : 2 + Math.round(r()));
+      if(k === 0) back += s; else if(k === 1) mid += s; else front += s;
+    }
+  });
+  return `<g filter="url(#fx-ds2)">${back}</g><g filter="url(#fx-ds1)">${mid}</g><g filter="url(#fx-ds1)">${front}</g>`;
+}
+function bauble(x, y, rad, kind, rot){
+  const g = kind === 'gold' ? 'fx-bg' : kind === 'peach' ? 'fx-bp' : 'fx-br';
+  const glitter = kind !== 'peach' ? Array.from({ length: 10 }, (_, i) => { const a = i * 2.39, d = rad * (.25 + (i % 5) * .14); return `<circle cx="${f1(x + Math.cos(a) * d)}" cy="${f1(y + Math.sin(a) * d)}" r=".35" fill="#FFE3D6" opacity=".55"/>`; }).join('') : '';
+  return `<g transform="rotate(${rot || 0} ${x} ${y})"><rect x="${f1(x - rad * .3)}" y="${f1(y - rad * 1.18)}" width="${f1(rad * .6)}" height="${f1(rad * .36)}" rx="${f1(rad * .08)}" fill="url(#fx-cap)"/><circle cx="${x}" cy="${f1(y - rad * 1.26)}" r="${f1(rad * .14)}" fill="none" stroke="#C9952E" stroke-width=".5"/>`
+    + `<circle cx="${x}" cy="${y}" r="${rad}" fill="url(#${g})"/>${glitter}`
+    + `<path d="M${f1(x - rad * .85)} ${f1(y + rad * .2)}A${rad} ${rad} 0 0 0 ${f1(x + rad * .6)} ${f1(y + rad * .78)}" stroke="#fff" stroke-width="${f1(rad * .08)}" fill="none" opacity=".25"/>`
+    + `<ellipse cx="${f1(x - rad * .38)}" cy="${f1(y - rad * .42)}" rx="${f1(rad * .3)}" ry="${f1(rad * .17)}" transform="rotate(-38 ${f1(x - rad * .38)} ${f1(y - rad * .42)})" fill="#fff" opacity=".9"/></g>`;
+}
+function cone(x, y, s, rot){
+  let o = `<g transform="translate(${x} ${y}) rotate(${rot}) scale(${s})"><ellipse cx="0" cy="0" rx="4.6" ry="7.5" fill="#5A3416"/>`;
+  for(let row = 0; row < 6; row++){ const yy = -6 + row * 2.4, w = 4.4 - Math.abs(row - 2.4) * .7; for(let c = -1; c <= 1; c++){ const xx = c * w * .62 + (row % 2) * .9 - .45; o += `<path d="M${f1(xx - 1.5)} ${f1(yy)}Q${f1(xx)} ${f1(yy + 2.6)} ${f1(xx + 1.5)} ${f1(yy)}Z" fill="${row % 2 ? '#B07636' : '#9A622A'}" stroke="#4A2A10" stroke-width=".25"/>`; } }
+  return o + '</g>';
+}
+function holly(x, y, s, rot){
+  const leaf = a => `<path transform="rotate(${a})" d="M0 0C2 -2 2.4 -4 4 -4.6C4 -6 5.4 -7 6.4 -7C6.8 -8.6 8.4 -9.4 9.6 -9.4C10.4 -10.8 12 -11.4 13.4 -11.2C12.6 -9.6 12.6 -8.4 13.2 -7.2C11.8 -6.8 11 -5.6 11 -4.2C9.6 -4 8.4 -3 8.2 -1.6C6.8 -1.6 5.6 -.6 5.2 .6C3.6 .4 1.6 .6 0 0Z" fill="url(#fx-holly)" stroke="#0E3B1E" stroke-width=".3"/><path transform="rotate(${a})" d="M.5 -.3Q7 -4.5 12.6 -10.6" stroke="#8FD18A" stroke-width=".4" fill="none" opacity=".7"/>`;
+  return `<g transform="translate(${x} ${y}) rotate(${rot}) scale(${s})">${leaf(-20)}${leaf(140)}${leaf(60)}`
+    + [[0, 0], [2.2, 1.2], [-1.6, 1.8], [.8, -2], [-2.4, -.8]].map(([a, b]) => `<circle cx="${a}" cy="${b}" r="1.6" fill="url(#fx-berry)"/><circle cx="${a - .5}" cy="${b - .5}" r=".45" fill="#fff" opacity=".8"/>`).join('') + '</g>';
+}
+const DEFS = `<defs>
+<clipPath id="fx-logo"><rect x="0" y="0" width="100" height="100" rx="24"/></clipPath>
+<filter id="fx-ds1" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx=".6" dy="1.2" stdDeviation=".9" flood-color="#000" flood-opacity=".45"/></filter>
+<filter id="fx-ds2" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="1" dy="2" stdDeviation="1.6" flood-color="#000" flood-opacity=".5"/></filter>
+<filter id="fx-b4" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4"/></filter>
+<radialGradient id="fx-br" cx=".36" cy=".3" r=".78"><stop offset="0" stop-color="#FF8A78"/><stop offset=".35" stop-color="#E5322B"/><stop offset=".8" stop-color="#9E0F16"/><stop offset="1" stop-color="#650A10"/></radialGradient>
+<radialGradient id="fx-bg" cx=".36" cy=".3" r=".78"><stop offset="0" stop-color="#FFF3C8"/><stop offset=".35" stop-color="#F2B24A"/><stop offset=".8" stop-color="#B66A1C"/><stop offset="1" stop-color="#7A420E"/></radialGradient>
+<radialGradient id="fx-bp" cx=".36" cy=".3" r=".78"><stop offset="0" stop-color="#FFF4E2"/><stop offset=".4" stop-color="#F7C68A"/><stop offset=".85" stop-color="#D88A3E"/><stop offset="1" stop-color="#9A5A22"/></radialGradient>
+<linearGradient id="fx-cap" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7A4E10"/><stop offset=".5" stop-color="#FFE9A0"/><stop offset="1" stop-color="#7A4E10"/></linearGradient>
+<linearGradient id="fx-holly" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4CAF50"/><stop offset=".6" stop-color="#1E7A34"/><stop offset="1" stop-color="#0F4A20"/></linearGradient>
+<radialGradient id="fx-lg0"><stop offset="0" stop-color="#FFE7A0" stop-opacity=".95"/><stop offset=".35" stop-color="#FFC94A" stop-opacity=".55"/><stop offset="1" stop-color="#FFC94A" stop-opacity="0"/></radialGradient>
+<radialGradient id="fx-lg1"><stop offset="0" stop-color="#FFB0A6" stop-opacity=".95"/><stop offset=".35" stop-color="#FF4A3D" stop-opacity=".55"/><stop offset="1" stop-color="#FF4A3D" stop-opacity="0"/></radialGradient>
+<radialGradient id="fx-lg2"><stop offset="0" stop-color="#B8ECFF" stop-opacity=".95"/><stop offset=".35" stop-color="#4FC3FF" stop-opacity=".55"/><stop offset="1" stop-color="#4FC3FF" stop-opacity="0"/></radialGradient>
+<radialGradient id="fx-lg3"><stop offset="0" stop-color="#CFFFC0" stop-opacity=".95"/><stop offset=".35" stop-color="#7CE05A" stop-opacity=".55"/><stop offset="1" stop-color="#7CE05A" stop-opacity="0"/></radialGradient>
+<radialGradient id="fx-berry" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#FF6B5E"/><stop offset=".6" stop-color="#D0201E"/><stop offset="1" stop-color="#7A0B0E"/></radialGradient>
+</defs>`;
+// จุดตามแนวโค้งรอบมุม (cx,cy) รัศมี rr จากมุม a0..a1 ; กิ่งชี้ไปตามแนวโค้ง สลับสองทิศ
+function outlinePts(step){
+  const out = []; let i = 0;
+  const push = (x, y, tx, ty, nx, ny) => { const tang = Math.atan2(ty, tx), nrm = Math.atan2(ny, nx); out.push([x + nx * 2, y + ny * 2, i % 2 ? tang : tang + Math.PI]); out.push([x, y, nrm + (i % 2 ? .9 : -.9)]); if(i % 3 === 0) out.push([x, y, nrm + Math.PI + (i % 2 ? .5 : -.5)]); i++; };
+  for(let y = 58; y > 24; y -= step) push(0, y, 0, -1, -1, 0);
+  for(let a = Math.PI; a < Math.PI * 1.5; a += step / 24) push(24 + Math.cos(a) * 24, 24 + Math.sin(a) * 24, -Math.sin(a), Math.cos(a), Math.cos(a), Math.sin(a));
+  for(let x = 24; x <= 60; x += step) push(x, 0, 1, 0, 0, -1);
+  return out;
+}
+// ไฟประดับกะพริบ (สลับจังหวะกัน)
+function lights(){
+  const P = [[-7, 58, 0], [-9, 44, 2], [-6, 26, 1], [0, 12, 3], [6, 2, 0], [14, -6, 2], [26, -9, 1], [38, -7, 3], [50, -9, 0], [62, -4, 2], [-12, 34, 3], [20, 3, 1]];
+  const COL = [['#FFF4C2', '#FFC94A'], ['#FFD6D0', '#FF4A3D'], ['#D8F6FF', '#4FC3FF'], ['#E4FFD6', '#7CE05A']];
+  return P.map(([x, y, c], i) => `<g opacity="1"><circle cx="${x}" cy="${y}" r="7.5" fill="url(#fx-lg${c})"/><circle cx="${x}" cy="${y}" r="1.9" fill="${COL[c][0]}"/><animate attributeName="opacity" values="1;.15;1" dur="${(1.1 + (i * 37 % 10) / 10).toFixed(1)}s" begin="${((i * 53 % 17) / 10).toFixed(1)}s" repeatCount="indefinite"/></g>`).join('');
+}
+function cornerA(){
+  const g = garland(11, outlinePts(5.5), .95);
+  const shadow = `<g clip-path="url(#fx-logo)"><path d="M6 66V30A24 24 0 0 1 30 6H66" stroke="#020A10" stroke-width="12" fill="none" opacity=".5" filter="url(#fx-b4)"/></g>`;
+  return `<svg viewBox="-60 -60 220 220">${DEFS}${shadow}${g}`
+    + cone(-5, 40, .85, -12) + cone(44, -6, .8, 75) + cone(-3, 4, .7, 40)
+    + holly(24, -5, .95, -5) + holly(-5, 24, .85, 255)
+    + bauble(8, 9, 6.2, 'red', -8) + bauble(-6, 54, 4.6, 'peach', 10) + bauble(56, -5, 4.4, 'gold', -12) + bauble(34, 2, 3.6, 'red', 6) + bauble(1, 33, 3.4, 'gold', -4)
+    + [[16, -8], [-9, 14], [48, 3], [-3, 46], [27, 6]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.3" fill="url(#fx-berry)"/><circle cx="${x - .4}" cy="${y - .4}" r=".35" fill="#fff" opacity=".8"/>`).join('')
+    + lights() + `</svg>`;
+}
+const CDEFS = `
+<filter id="fx-fluff" x="-25%" y="-25%" width="150%" height="150%">
+  <feTurbulence type="fractalNoise" baseFrequency=".45" numOctaves="2" seed="9" result="n"/>
+  <feDisplacementMap in="SourceGraphic" in2="n" scale="2.6" xChannelSelector="R" yChannelSelector="G" result="f0"/>
+  <feGaussianBlur in="f0" stdDeviation=".25" result="f"/>
+  <feTurbulence type="fractalNoise" baseFrequency="1.6" numOctaves="2" seed="2" result="n2"/>
+  <feColorMatrix in="n2" type="matrix" values="0 0 0 0 .6  0 0 0 0 .64  0 0 0 0 .7  0 0 0 -1 .45" result="s"/>
+  <feComposite in="s" in2="f" operator="in" result="st"/>
+  <feMerge><feMergeNode in="f"/><feMergeNode in="st"/></feMerge></filter>
+<filter id="fx-gb" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="1.6"/></filter>
+<linearGradient id="fx-coat" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F0453B"/><stop offset=".55" stop-color="#C81E26"/><stop offset="1" stop-color="#7E0A12"/></linearGradient>
+<linearGradient id="fx-furw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".6" stop-color="#EEF1F4"/><stop offset="1" stop-color="#B3BCC5"/></linearGradient>
+<radialGradient id="fx-skin" cx=".4" cy=".35" r=".75"><stop offset="0" stop-color="#FFE3CF"/><stop offset=".7" stop-color="#F3BE9C"/><stop offset="1" stop-color="#D99272"/></radialGradient>
+<linearGradient id="fx-boot" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4A4F57"/><stop offset=".5" stop-color="#1D2026"/><stop offset="1" stop-color="#0A0B0E"/></linearGradient>
+<linearGradient id="fx-buckle" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFF0B8"/><stop offset=".5" stop-color="#E2A93B"/><stop offset="1" stop-color="#8A5A12"/></linearGradient>
+<linearGradient id="fx-deer" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C98B52"/><stop offset=".6" stop-color="#9A5E2E"/><stop offset="1" stop-color="#6A3C1A"/></linearGradient>
+<radialGradient id="fx-deerh" cx=".45" cy=".35" r=".75"><stop offset="0" stop-color="#D9A06A"/><stop offset=".7" stop-color="#A5683A"/><stop offset="1" stop-color="#734420"/></radialGradient>
+<linearGradient id="fx-antler" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F3DDB4"/><stop offset="1" stop-color="#B98E58"/></linearGradient>
+<radialGradient id="fx-glove" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".7" stop-color="#E3E7EC"/><stop offset="1" stop-color="#9FA9B4"/></radialGradient>
+<radialGradient id="fx-eye" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#5A4A3E"/><stop offset=".6" stop-color="#1A120C"/><stop offset="1" stop-color="#000"/></radialGradient>`;
+const SANTA = `<g>
+  <ellipse cx="0" cy="0" rx="17" ry="2.6" fill="#000" opacity=".45" filter="url(#fx-gb)"/>
+  <path d="M-9 -15H-1V-4H-9ZM1 -15H9V-4H1Z" fill="url(#fx-coat)"/>
+  <path d="M-11 -5C-11 -8 -8 -9 -5 -9C-2 -9 -1 -7 -1 -4V0H-10.5C-12.5 0 -13 -2 -11 -5ZM11 -5C11 -8 8 -9 5 -9C2 -9 1 -7 1 -4V0H10.5C12.5 0 13 -2 11 -5Z" fill="url(#fx-boot)"/>
+  <path d="M-9.5 -6.6Q-6 -8 -3 -6.8M9.5 -6.6Q6 -8 3 -6.8" stroke="#8B95A1" stroke-width=".7" fill="none" opacity=".7"/>
+  <path d="M-12 -40C-18 -31 -19 -19 -15 -12H15C19 -19 18 -31 12 -40C6 -43 -6 -43 -12 -40Z" fill="url(#fx-coat)"/>
+  <path d="M8 -40C14 -32 15 -20 12 -12H15C19 -19 18 -31 12 -40Z" fill="#5E0710" opacity=".4"/>
+  <path d="M-10 -36C-14 -28 -14 -20 -12 -15" stroke="#FF8A7A" stroke-width="2.4" fill="none" opacity=".45" stroke-linecap="round" filter="url(#fx-gb)"/>
+  <rect x="-17" y="-25" width="34" height="5" rx="1.5" fill="#1A1C20"/><rect x="-17" y="-25" width="34" height="1.4" rx=".7" fill="#4A4F57"/>
+  <rect x="-4" y="-26.2" width="8" height="7.4" rx="1.2" fill="none" stroke="url(#fx-buckle)" stroke-width="1.8"/>
+  <path d="M-12 -38C-17 -34 -20 -28 -20 -22" stroke="#6E0A12" stroke-width="7.6" fill="none" stroke-linecap="round"/><path d="M-12 -38C-17 -34 -20 -28 -20 -22" stroke="url(#fx-coat)" stroke-width="6" fill="none" stroke-linecap="round"/>
+  <g><path d="M12 -38C17 -42 20 -48 21 -54" stroke="#6E0A12" stroke-width="7.6" fill="none" stroke-linecap="round"/><path d="M12 -38C17 -42 20 -48 21 -54" stroke="url(#fx-coat)" stroke-width="6" fill="none" stroke-linecap="round"/><g filter="url(#fx-fluff)"><ellipse cx="20.6" cy="-52" rx="4" ry="2.6" transform="rotate(-20 20.6 -52)" fill="url(#fx-furw)"/></g><path d="M19.2 -56C18 -59 19 -62 21.5 -62.6C22.2 -64.6 24.8 -64.4 25 -62.2C26.4 -61.4 26 -58 24 -56.4Z" fill="url(#fx-glove)"/><circle cx="21.2" cy="-60.4" r=".9" fill="#fff" opacity=".9"/><animateTransform attributeName="transform" type="rotate" values="0 12 -38;-14 12 -38;12 12 -38;-14 12 -38;12 12 -38;-14 12 -38;12 12 -38;0 12 -38" keyTimes="0;.14;.28;.42;.56;.7;.85;1" dur="2.2s" begin=".5s" repeatCount="1" calcMode="spline" keySplines=".45 0 .55 1;.45 0 .55 1;.45 0 .55 1;.45 0 .55 1;.45 0 .55 1;.45 0 .55 1;.45 0 .55 1"/></g>
+  <g filter="url(#fx-fluff)">
+    <rect x="-17" y="-16" width="34" height="5.5" rx="2.75" fill="url(#fx-furw)"/>
+    <rect x="-2.2" y="-40" width="4.4" height="25" rx="2.2" fill="url(#fx-furw)"/>
+    <ellipse cx="-20" cy="-23" rx="4" ry="2.6" fill="url(#fx-furw)"/>
+  </g>
+  <circle cx="-20.5" cy="-19.4" r="3.4" fill="url(#fx-glove)"/><circle cx="-21.6" cy="-20.6" r="1" fill="#fff" opacity=".9"/>
+  <circle cx="0" cy="-49" r="8" fill="url(#fx-skin)"/>
+  <circle cx="-4.4" cy="-46.6" r="1.8" fill="#F08A86" opacity=".55"/><circle cx="4.4" cy="-46.6" r="1.8" fill="#F08A86" opacity=".55"/>
+  <g filter="url(#fx-fluff)">
+    <path d="M-8.4 -47C-9.5 -40 -6 -33 0 -30.5C6 -33 9.5 -40 8.4 -47C6 -44 3 -43 0 -43.5C-3 -43 -6 -44 -8.4 -47Z" fill="url(#fx-furw)"/>
+    <path d="M0 -45C-2 -47 -6.5 -47 -7.5 -44.5C-5 -42.4 -2 -42.8 0 -44C2 -42.8 5 -42.4 7.5 -44.5C6.5 -47 2 -47 0 -45Z" fill="#FFFFFF"/>
+    <path d="M-5.6 -53.4Q-3.6 -54.6 -1.8 -53.4M5.6 -53.4Q3.6 -54.6 1.8 -53.4" stroke="#fff" stroke-width="1.3" fill="none" stroke-linecap="round"/>
+  </g>
+  <path d="M-4.6 -50.6Q-3.4 -49.4 -2.2 -50.6M4.6 -50.6Q3.4 -49.4 2.2 -50.6" stroke="#4A2A1A" stroke-width=".75" fill="none" stroke-linecap="round"/>
+  <circle cx="0" cy="-47.6" r="1.9" fill="#EBA084"/><circle cx="-.6" cy="-48.2" r=".55" fill="#fff" opacity=".7"/>
+  <path d="M-2.2 -42.6Q0 -40.8 2.2 -42.6" stroke="#B5473F" stroke-width="1" fill="none" stroke-linecap="round"/>
+  <path d="M-8 -55C-8 -63 -2 -68 5 -68C11 -68 15 -64 16 -59C14 -60.5 11.5 -61 9.6 -59.8C8 -58.6 8 -56.4 8.4 -55Z" fill="url(#fx-coat)"/>
+  <path d="M5 -68C11 -68 15 -64 16 -59C14 -60.5 11.5 -61 9.6 -59.8C9.8 -63 8 -66 5 -68Z" fill="#5E0710" opacity=".5"/>
+  <g filter="url(#fx-fluff)"><rect x="-9.6" y="-57.6" width="19.2" height="5" rx="2.5" fill="url(#fx-furw)"/><circle cx="16.4" cy="-57.4" r="3.4" fill="url(#fx-furw)"/></g>
+</g>`;
+const DEER = `<g>
+  <ellipse cx="1" cy="0" rx="17" ry="2.4" fill="#000" opacity=".45" filter="url(#fx-gb)"/>
+  <g stroke-linecap="round"><path d="M8 -15L9.5 -1.5M-8 -15L-9.5 -1.5" stroke="#6A3C1A" stroke-width="2.6"/><path d="M11.5 -15L12.5 -1.5M-5 -15L-5.5 -1.5" stroke="url(#fx-deer)" stroke-width="2.8"/></g>
+  <path d="M8.2 -2.4H11.2V0H8ZM-11 -2.4H-8V0H-11.2ZM11 -2.4H14V0H11ZM-7 -2.4H-4V0H-7Z" fill="#2A1A10"/>
+  <ellipse cx="2" cy="-18" rx="13.5" ry="7.4" fill="url(#fx-deer)"/>
+  <ellipse cx="2" cy="-14.6" rx="9" ry="3.4" fill="#F1D7B4" opacity=".85"/>
+  <path d="M-6 -23C-2 -25 6 -25 10 -23" stroke="#E3B07A" stroke-width="1.6" fill="none" opacity=".55" stroke-linecap="round" filter="url(#fx-gb)"/>
+  <g filter="url(#fx-fluff)"><ellipse cx="15.4" cy="-21" rx="2.4" ry="3" fill="url(#fx-furw)"/></g>
+  <path d="M-8 -22C-10 -26 -12 -29 -14 -31L-9.4 -34C-8 -31 -5 -26 -3 -23Z" fill="url(#fx-deer)"/>
+  <path d="M-11 -27.4C-9.4 -26 -7.6 -25.6 -5.6 -26.4" stroke="#C81E26" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+  <circle cx="-8.2" cy="-24.4" r="1.7" fill="url(#fx-buckle)"/><circle cx="-8.6" cy="-24.9" r=".45" fill="#fff" opacity=".85"/>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M-12.4 -38C-12 -42 -10 -45 -7.6 -47M-11.2 -41.6C-9.4 -42 -8 -41.2 -7 -40M-9.6 -44.6C-11 -46 -11.4 -47.4 -11 -49" stroke="#8A6236" stroke-width="2.2"/>
+    <path d="M-12.4 -38C-12 -42 -10 -45 -7.6 -47M-11.2 -41.6C-9.4 -42 -8 -41.2 -7 -40M-9.6 -44.6C-11 -46 -11.4 -47.4 -11 -49" stroke="url(#fx-antler)" stroke-width="1.3"/>
+    <path d="M-16.4 -38.4C-17.6 -42 -19.6 -44 -22 -45.4M-17.6 -41.6C-19.2 -41.4 -20.4 -40.4 -21 -39M-19.6 -43.8C-19 -45.4 -19.2 -47 -20 -48.4" stroke="#8A6236" stroke-width="2.2"/>
+    <path d="M-16.4 -38.4C-17.6 -42 -19.6 -44 -22 -45.4M-17.6 -41.6C-19.2 -41.4 -20.4 -40.4 -21 -39M-19.6 -43.8C-19 -45.4 -19.2 -47 -20 -48.4" stroke="url(#fx-antler)" stroke-width="1.3"/>
+  </g>
+  <path d="M-9.6 -36.4C-7.4 -38.6 -5 -39.4 -3.2 -38.6C-4.6 -36.4 -7 -35.4 -9.4 -35.4Z" fill="url(#fx-deer)"/><path d="M-8.6 -36.6C-7 -37.8 -5.6 -38.2 -4.6 -37.8" stroke="#F1C9A0" stroke-width=".7" fill="none"/>
+  <ellipse cx="-14.4" cy="-34.4" rx="5.6" ry="4.8" fill="url(#fx-deerh)"/>
+  <path d="M-17 -33.6C-19.6 -33.8 -22.4 -32.6 -23.4 -30.6C-22.6 -28.6 -19.6 -28.2 -16.6 -29.6Z" fill="#E2B07C"/>
+  <ellipse cx="-23" cy="-31" rx="1.9" ry="1.6" fill="url(#fx-eye)"/><circle cx="-23.6" cy="-31.6" r=".5" fill="#fff" opacity=".8"/>
+  <ellipse cx="-15.8" cy="-35.6" rx="1.6" ry="1.9" fill="url(#fx-eye)"/><circle cx="-16.3" cy="-36.3" r=".6" fill="#fff"/>
+  <path d="M-17.6 -37.6Q-16.2 -38.6 -14.6 -37.8" stroke="#3A2414" stroke-width=".5" fill="none"/>
+  <circle cx="-12" cy="-33" r="1.4" fill="#F08A86" opacity=".4"/>
+</g>`;
+  return {
+    corner: cornerA,
+    // กวางอยู่หลังซานต้า หันหน้าไปทางโลโก้ (ขวา)
+    side: () => `<svg viewBox="-90 -74 94 78"><defs>${CDEFS}</defs><g transform="translate(-70 0) scale(-1.05 1.05)">${DEER}</g><g transform="translate(-24 0) scale(1.05)">${SANTA}</g></svg>`
+  };
+})();
+/* ปีใหม่ / ตรุษจีน / วาเลนไทน์ / สงกรานต์ / ฮาโลวีน / ลอยกระทง / ฮารีรายอ: วาดเป็นชั้นภาพรอบโลโก้ (พิกัดโลโก้ 0..100) ชั้น back อยู่หลังโลโก้ */
+// เทศกาลอื่น ๆ สไตล์ภาพการ์ด — พิกัด: โลโก้ 0..100 ; แต่ละเทศกาลคืนชั้นภาพ [{vb:[x,y,w,h], svg}]
+const FEST_GEN = (function(){
+let CALM = false; // ตั้งเครื่องแบบลดการเคลื่อนไหว → วาดเป็นภาพนิ่ง
+const f1 = v => Math.round(v * 10) / 10;
+function R(seed){ let s = seed >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); }
+const svgOf = (vb, defs, body) => ({ vb, svg: `<svg viewBox="${vb.join(' ')}"><defs>${defs}</defs>${body}</svg>` });
+const CLIP = '<clipPath id="fx-logo"><rect x="0" y="0" width="100" height="100" rx="24"/></clipPath>';
+const BLUR = (id, d) => `<filter id="fx-${id}" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="${d}"/></filter>`;
+const DS = '<filter id="fx-ds" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx=".6" dy="1.4" stdDeviation="1.2" flood-color="#000" flood-opacity=".45"/></filter>';
+const rg = (id, stops, cx, cy, r) => `<radialGradient id="fx-${id}" cx="${cx || .36}" cy="${cy || .3}" r="${r || .78}">${stops.map(([o, c, a]) => `<stop offset="${o}" stop-color="${c}"${a !== undefined ? ` stop-opacity="${a}"` : ''}/>`).join('')}</radialGradient>`;
+const lg = (id, stops, x2, y2) => `<linearGradient id="fx-${id}" x1="0" y1="0" x2="${x2 === undefined ? 0 : x2}" y2="${y2 === undefined ? 1 : y2}">${stops.map(([o, c, a]) => `<stop offset="${o}" stop-color="${c}"${a !== undefined ? ` stop-opacity="${a}"` : ''}/>`).join('')}</linearGradient>`;
+const shine = (x, y, rx, ry, rot, op) => `<ellipse cx="${f1(x)}" cy="${f1(y)}" rx="${f1(rx)}" ry="${f1(ry)}" transform="rotate(${rot || -35} ${f1(x)} ${f1(y)})" fill="#fff" opacity="${op || .85}"/>`;
+
+// ---------- พลุ ----------
+function burst(x, y, rad, col, begin, dur, seed){
+  const r = R(seed); let rays = '', dots = '';
+  const n = 18;
+  for(let i = 0; i < n; i++){
+    const a = i / n * Math.PI * 2 + r() * .15, l = rad * (.75 + r() * .25);
+    const x1 = Math.cos(a) * l * .25, y1 = Math.sin(a) * l * .25, x2 = Math.cos(a) * l, y2 = Math.sin(a) * l;
+    rays += `M${f1(x1)} ${f1(y1)}L${f1(x2)} ${f1(y2)}`;
+    dots += `<circle cx="${f1(x2 + Math.cos(a) * 1.6)}" cy="${f1(y2 + Math.sin(a) * 1.6)}" r="${f1(.7 + r() * .6)}" fill="${col[1]}"/>`;
+    if(i % 2) dots += `<circle cx="${f1(Math.cos(a + .17) * l * .62)}" cy="${f1(Math.sin(a + .17) * l * .62)}" r=".55" fill="#fff"/>`;
+  }
+  const kt = `keyTimes="0;.12;.55;1"`;
+  if(CALM) return `<g transform="translate(${x} ${y})"><g opacity=".95"><circle r="${f1(rad * 1.1)}" fill="url(#fx-fwglow${col[2]})"/><path d="${rays}" stroke="${col[0]}" stroke-width="1.1" stroke-linecap="round"/>${dots}</g></g>`;
+  return `<g transform="translate(${x} ${y})"><g opacity="0">`
+    + `<circle r="${f1(rad * 1.1)}" fill="url(#fx-fwglow${col[2]})"/>`
+    + `<path d="${rays}" stroke="${col[0]}" stroke-width="1.1" stroke-linecap="round"/>${dots}`
+    + `<animateTransform attributeName="transform" type="scale" values=".15;.8;1;1.1" ${kt} dur="${dur}s" begin="${begin}s" repeatCount="indefinite"/>`
+    + `<animate attributeName="opacity" values="0;1;.9;0" ${kt} dur="${dur}s" begin="${begin}s" repeatCount="indefinite"/></g></g>`;
+}
+const FW_DEFS = rg('fwglow0', [[0, '#FFE9A8', .7], [.5, '#FFC94A', .25], [1, '#FFC94A', 0]], .5, .5, .5)
+  + rg('fwglow1', [[0, '#FFB3C1', .7], [.5, '#FF4D6D', .25], [1, '#FF4D6D', 0]], .5, .5, .5)
+  + rg('fwglow2', [[0, '#B9F3FF', .7], [.5, '#3FC1E8', .25], [1, '#3FC1E8', 0]], .5, .5, .5)
+  + rg('fwglow3', [[0, '#E3C8FF', .7], [.5, '#A86BFF', .25], [1, '#A86BFF', 0]], .5, .5, .5);
+const FW = { gold:['#FFD866', '#FFF2B8', 0], red:['#FF5470', '#FFC2CC', 1], teal:['#4FD6FF', '#D8F7FF', 2], violet:['#B98CFF', '#EBDDFF', 3] };
+function newyear(){
+  const defs = FW_DEFS;
+  const B = [[-62, -8, 24, FW.gold, .2, 2.4, 1], [-22, -34, 17, FW.red, 1.0, 2.6, 2], [52, -40, 19, FW.teal, 1.7, 2.8, 3], [-96, 34, 15, FW.violet, .6, 2.5, 4], [-44, 52, 12, FW.red, 2.0, 2.3, 5], [96, -22, 12, FW.gold, 2.4, 2.9, 6]];
+  return [svgOf([-120, -80, 240, 220], defs, B.map(b => burst(...b)).join(''))];
+}
+
+// ---------- มังกร (ตรุษจีน) ----------
+function head(x, y, a){
+  return `<g transform="translate(${f1(x)} ${f1(y)}) rotate(${f1(a * 180 / Math.PI * .5 - 8)}) scale(1.15)">
+    <path d="M-6 -2C-12 -8 -12 -15 -7 -19C-8 -15 -6 -12 -4 -11C-5 -15 -3 -19 1 -21C0 -17 1 -14 3 -12C3 -15 5 -18 8 -19C7 -16 7 -12 9 -10Z" fill="url(#fx-dfin)"/>
+    <path d="M-6 4C-10 8 -12 12 -10 16C-8 13 -6 11 -3 10Z" fill="url(#fx-dfin)"/>
+    <path d="M-4 -6C0 -9 5 -9 9 -7L17 -5.4C19.4 -4.8 19.8 -2.2 17.8 -1.2L12 .8L17.6 2.4C18.8 3 18.4 4.8 17 5L9 5.6C5 6.4 0 6 -3 4.4C-6.6 2.4 -7 -3.4 -4 -6Z" fill="url(#fx-dbody)"/>
+    <path d="M-2 2.6C3 4.6 9 5 15 3.6L17 5C12 7 4 7.4 -1 5.4Z" fill="url(#fx-dbelly)"/>
+    <path d="M12 .8L17.6 2.4" stroke="#5E0710" stroke-width=".8"/><path d="M13 1.2l.6 1.2.6-1M15 1.6l.5 1 .5-.9" stroke="#fff" stroke-width=".5" fill="none"/>
+    <path d="M14 -6.4C15.8 -8 18.2 -7.8 18.8 -6C17.8 -5.2 15.8 -5.2 14 -6.4Z" fill="url(#fx-dbelly)"/><circle cx="18.2" cy="-4" r=".7" fill="#3A1208"/>
+    <path d="M5 -8.6C6.8 -11 9.6 -11.2 11.2 -9.6C9.4 -8.6 7 -8.2 5 -8.6Z" fill="url(#fx-dbelly)"/>
+    <ellipse cx="8.4" cy="-6.6" rx="2" ry="1.5" fill="#FFF3C4"/><circle cx="8.9" cy="-6.6" r="1.05" fill="#E2A93B"/><circle cx="9.1" cy="-6.6" r=".55" fill="#1A0A04"/><circle cx="8.6" cy="-7" r=".35" fill="#fff"/>
+    <path d="M3 -8.6C1 -12.4 -2.4 -15 -8 -15.6M1.2 -11.6C-1 -11.2 -3 -12 -4 -13.6M-3.6 -14.8C-4.8 -17 -4.6 -18.6 -3.6 -20" stroke="url(#fx-horn)" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+    <path d="M16 -3C20 0 22 5 19 10C17 13 18 16 21 17M14.6 -1.4C15 4 12 8 8 11" stroke="#F6D36B" stroke-width=".6" fill="none" stroke-linecap="round"><animate attributeName="d" values="M16 -3C20 0 22 5 19 10C17 13 18 16 21 17M14.6 -1.4C15 4 12 8 8 11;M16 -3C21 -1 24 3 22 8C20 11 22 14 25 14M14.6 -1.4C16 3 14 7 11 10;M16 -3C20 0 22 5 19 10C17 13 18 16 21 17M14.6 -1.4C15 4 12 8 8 11" dur="2.2s" repeatCount="indefinite"/></path>
+  </g>`;
+}
+const DRAGON_DEFS = rg('dbody', [[0, '#FF6A4D'], [.5, '#D8262C'], [1, '#7A0A12']], .4, .35, .75)
+  + rg('dbelly', [[0, '#FFF2B8'], [.6, '#F2C14E'], [1, '#B9862A']], .4, .35, .8)
+  + lg('dfin', [[0, '#FFE08A'], [.5, '#FF9A2E'], [1, '#E2541A']])
+  + lg('horn', [[0, '#FFF2C8'], [1, '#C9952E']], 1, 0);
+function cloud(x, y, s){
+  return `<g transform="translate(${x} ${y}) scale(${s})" opacity=".9"><path d="M-12 2C-14 -2 -11 -6 -7 -5C-6 -9 0 -10 2 -6C5 -8 10 -6 9 -2C13 -2 14 3 10 4H-10C-12 4 -13 3 -12 2Z" fill="url(#fx-cloud)"/><path d="M-6 0c1 -2 4 -2 4 0c0 1.6 -2 2 -2.6 1M3 0c1 -2 4 -2 4 0" stroke="#E2A93B" stroke-width=".7" fill="none" stroke-linecap="round"/></g>`;
+}
+function cny(){
+  const calm = CALM;
+  // มังกรเลื้อยพันรอบโลโก้: วิ่งไปตามวงรีเอียง ครึ่งบนอ้อมไปหลังโลโก้ ครึ่งล่างผ่านหน้าโลโก้ ไม่หยุด
+  const defs = DRAGON_DEFS + lg('cloud', [[0, '#FFF6DA'], [1, '#F2D08A']]);
+  const CX = 50, CY = 72, RX = 72, RY = 27, ROT = -12, LOOP = 11, N = 30;
+  const ro = ROT * Math.PI / 180, cr = Math.cos(ro), sr = Math.sin(ro);
+  const at = t => { const x = RX * Math.cos(t), y = RY * Math.sin(t); return [CX + x * cr - y * sr, CY + x * sr + y * cr]; };
+  // เส้นทาง: เริ่มขวาสุด → ด้านบน (หลังโลโก้) → ซ้ายสุด → ด้านล่าง (หน้าโลโก้) → กลับขวา
+  const p0 = at(0), p1 = at(Math.PI);
+  const path = `M${f1(p0[0])} ${f1(p0[1])}A${RX} ${RY} ${ROT} 0 0 ${f1(p1[0])} ${f1(p1[1])}A${RX} ${RY} ${ROT} 0 0 ${f1(p0[0])} ${f1(p0[1])}`;
+  // ความยาวตามเส้นทาง (สำหรับท่านิ่ง)
+  const S = []; let acc = 0, prev = at(0); for(let k = 0; k <= 720; k++){ const t = -k / 720 * Math.PI * 2, p = at(t); acc += Math.hypot(p[0] - prev[0], p[1] - prev[1]); S.push([acc, p, t]); prev = p; }
+  const TOT = acc;
+  const posAt = f => { f = ((f % 1) + 1) % 1; const L = f * TOT; let i = S.findIndex(s => s[0] >= L); if(i < 1) i = 1; const [, p] = S[i], [, q] = S[i - 1]; return [p[0], p[1], Math.atan2(p[1] - q[1], p[0] - q[0]), Math.sin(-S[i][2])]; };
+  const W = i => { const t = i / (N - 1); return 1.4 + 4.4 * Math.sin(Math.min(1, t * 1.2) * Math.PI * .5 + .1); };
+  // ระยะห่างข้อ ∝ ขนาดข้อ (หางเล็กก็ยังต่อกันสนิท)
+  const off = [0]; for(let i = 1; i < N; i++) off.push(off[i - 1] + (W(i) + W(i - 1)) * .55);
+  const LEN = off[N - 1] / TOT, PH = .62; // หัวอยู่ที่ตำแหน่ง PH ของรอบ (หน้าซ้ายล่าง)
+  const LEGS = { 7: 1, 9: 0, 20: 1, 22: 0 };
+  const seg = (i, front) => {
+    const w = W(i), f = PH - (off[N - 1] - off[i]) / TOT, beg = -(f * LOOP);
+    let g = '';
+    if(LEGS[i] !== undefined) g += `<path d="M0 ${f1(w * .6)}Q${LEGS[i] ? -2.6 : 2.2} ${f1(w + 2.6)} ${LEGS[i] ? .6 : 3.8} ${f1(w + 4)}" stroke="${LEGS[i] ? '#8E0E15' : 'url(#fx-dbody)'}" stroke-width="2.3" fill="none" stroke-linecap="round"/><path d="M${LEGS[i] ? .6 : 3.8} ${f1(w + 4)}l1.6 -.6M${LEGS[i] ? .6 : 3.8} ${f1(w + 4)}l1.6 .8M${LEGS[i] ? .6 : 3.8} ${f1(w + 4)}l.4 1.6" stroke="#F6D36B" stroke-width=".7" stroke-linecap="round"/>`;
+    if(i === 0) g += `<path d="M1 0c-4 -3 -9 -3 -12 -8c3 1 6 1 8 0c-3 -2 -4 -6 -3 -9c2 3 5 5 8 6c0 -3 1 -6 4 -8c-1 4 0 8 2 11z" fill="url(#fx-dfin)"/><path d="M1 0c-4 3 -9 3 -12 7c3 0 6 -1 8 -1c-2 2 -3 5 -2 8c2 -3 5 -5 7 -6z" fill="url(#fx-dfin)"/>`;
+    if(i % 2 === 0 && i > 1 && i < N - 2) g += `<path d="M-2 ${f1(-w * .7)}Q-1.6 ${f1(-w - 3.6)} .4 ${f1(-w - 4.2)}L1.6 ${f1(-w * .7)}Z" fill="url(#fx-dfin)"/>`;
+    g += `<ellipse rx="${f1(w * 1.12)}" ry="${f1(w)}" fill="url(#fx-dbody)"/>`;
+    g += `<path d="M${f1(-w * .55)} ${f1(w * .25)}A${f1(w * .6)} ${f1(w * .6)} 0 0 1 ${f1(w * .55)} ${f1(w * .25)}" stroke="#FF9C86" stroke-width=".45" fill="none" opacity=".6"/>`;
+    g += `<ellipse cy="${f1(w * .6)}" rx="${f1(w * .72)}" ry="${f1(w * .36)}" fill="url(#fx-dbelly)"/>`;
+    g += `<circle cx="${f1(-w * .2)}" cy="${f1(-w * .4)}" r="${f1(w * .22)}" fill="#fff" opacity=".22"/>`;
+    if(i === N - 1) g += head(0, 0, 0);
+    if(calm){ const [x, y, a, s] = posAt(f), isFront = s > 0; if(isFront !== front) return ''; const sc = 1 + .15 * s;
+      return `<g transform="translate(${f1(x)} ${f1(y)}) rotate(${f1(a * 180 / Math.PI)}) scale(${f1(sc)})">${g}</g>`; }
+    const vis = `<animate attributeName="visibility" values="${front ? 'hidden;visible' : 'visible;hidden'}" keyTimes="0;.5" calcMode="discrete" dur="${LOOP}s" begin="${beg.toFixed(2)}s" repeatCount="indefinite"/>`;
+    const scl = `<animateTransform attributeName="transform" type="scale" values="1;.85;1;1.15;1" keyTimes="0;.25;.5;.75;1" dur="${LOOP}s" begin="${beg.toFixed(2)}s" repeatCount="indefinite"/>`;
+    const wav = `<animateTransform attributeName="transform" type="translate" values="0 0;0 -1.4;0 0;0 1.4;0 0" dur="1.5s" begin="${(-i * .07).toFixed(2)}s" repeatCount="indefinite"/>`;
+    return `<g visibility="${front ? 'hidden' : 'visible'}"><animateMotion path="${path}" dur="${LOOP}s" begin="${beg.toFixed(2)}s" rotate="auto" repeatCount="indefinite"/>${vis}${g}</g>`;
+  };
+  const body = front => { let o = ''; for(let i = 0; i < N; i++) o += seg(i, front); return o; };
+  const clouds = cloud(-80, 96, .8) + cloud(-96, 20, .6) + cloud(-44, 6, .55);
+  const VB = [-40, 20, 180, 120];
+  return [Object.assign(svgOf(VB, defs, body(false)), { back: true }), svgOf(VB, defs, clouds + body(true))];
+}
+
+// ---------- วาเลนไทน์: กุหลาบ + ช็อกโกแลต ----------
+function rose(x, y, r, rot){
+  const ring = (n, dist, rx, ry, off, g) => Array.from({ length: n }, (_, i) => { const a = off + i * 360 / n, ar = a * Math.PI / 180;
+    return `<ellipse cx="${f1(Math.cos(ar) * dist)}" cy="${f1(Math.sin(ar) * dist)}" rx="${rx}" ry="${ry}" transform="rotate(${f1(a + 90)} ${f1(Math.cos(ar) * dist)} ${f1(Math.sin(ar) * dist)})" fill="url(#fx-${g})" stroke="#FF8796" stroke-width=".35" stroke-opacity=".7"/>`; }).join('');
+  return `<g transform="translate(${x} ${y}) rotate(${rot || 0}) scale(${r / 10})">
+    <circle r="10" fill="#6E0A18"/>${ring(5, 5.2, 5.6, 4.4, 0, 'rose0')}${ring(5, 3.4, 4.2, 3.2, 36, 'rose1')}${ring(4, 1.8, 3, 2.3, 10, 'rose2')}
+    <circle r="2.2" fill="#A3102A"/><path d="M-1.6 .4C-1.8 -1.2 -.4 -2 .8 -1.6C1.8 -1.2 1.8 .2 1 .8" stroke="#FF9AA8" stroke-width=".55" fill="none" stroke-linecap="round"/>
+    ${shine(-4.4, -5, 2.2, 1, -30, .35)}</g>`;
+}
+function leaf(x, y, s, rot){
+  return `<g transform="translate(${x} ${y}) rotate(${rot}) scale(${s})"><path d="M0 0C4 -5 11 -6 16 -3C11 2 4 3 0 0Z" fill="url(#fx-leaf)"/><path d="M.6 -.2C6 -2.6 11 -3 15 -3" stroke="#9FD98A" stroke-width=".5" fill="none" opacity=".8"/></g>`;
+}
+function truffle(x, y, r, kind){
+  const g = ['choc0', 'choc1', 'choc2'][kind];
+  return `<g><ellipse cx="${x}" cy="${f1(y + r * .75)}" rx="${f1(r * 1.05)}" ry="${f1(r * .35)}" fill="#2A140A" opacity=".55"/><circle cx="${x}" cy="${y}" r="${r}" fill="url(#fx-${g})"/>`
+    + (kind === 0 ? `<path d="M${f1(x - r * .7)} ${f1(y - r * .2)}q${f1(r * .35)} ${f1(-r * .4)} ${f1(r * .7)} 0t${f1(r * .7)} 0" stroke="#F3E2C8" stroke-width=".7" fill="none"/>` : kind === 1 ? `<circle cx="${x}" cy="${f1(y - r * .2)}" r="${f1(r * .3)}" fill="#E8435A"/>` : `<path d="M${f1(x - r * .6)} ${f1(y - r * .5)}l${f1(r * 1.2)} ${f1(r * .5)}M${f1(x - r * .6)} ${f1(y)}l${f1(r * 1.2)} ${f1(r * .5)}" stroke="#C98B52" stroke-width=".6"/>`)
+    + shine(x - r * .38, y - r * .42, r * .28, r * .15, -35, .7) + '</g>';
+}
+function valentine(){
+  const defs = DS + CLIP + BLUR('b4', 4)
+    + rg('rose0', [[0, '#7A0A18'], [.55, '#C8142B'], [.9, '#F2445A'], [1, '#FF7A8A']], .5, .9, .9) + rg('rose1', [[0, '#8A0C1E'], [.6, '#D41C34'], [1, '#FF6678']], .5, .9, .9) + rg('rose2', [[0, '#9A0E22'], [.6, '#E02A42'], [1, '#FF8291']], .5, .9, .9)
+    + lg('leaf', [[0, '#6CC46A'], [.6, '#2E8B3E'], [1, '#14532A']])
+    + rg('choc0', [[0, '#8A5A3A'], [.6, '#4A2614'], [1, '#22100A']]) + rg('choc1', [[0, '#F7E6CF'], [.6, '#D9BC96'], [1, '#9A7A54']]) + rg('choc2', [[0, '#B27448'], [.6, '#6E3A1C'], [1, '#341A0C']])
+    + rg('box', [[0, '#FF6B7D'], [.6, '#D11A30'], [1, '#7A0A18']], .4, .3, .8) + lg('gold', [[0, '#FFF0B8'], [.5, '#E2A93B'], [1, '#8A5A12']], 1, 1)
+    + rg('heart', [[0, '#FF9AAE'], [.5, '#F23A57'], [1, '#A30F2B']]);
+  const shadow = `<g clip-path="url(#fx-logo)"><path d="M6 56V30A24 24 0 0 1 30 6H56" stroke="#020A10" stroke-width="12" fill="none" opacity=".5" filter="url(#fx-b4)"/></g>`;
+  const bouquet = leaf(-6, 30, 1, 150) + leaf(-2, 46, .8, 200) + leaf(30, -6, 1, -70) + leaf(46, -2, .8, -20) + leaf(8, 14, .9, -150)
+    + rose(-2, 22, 8, 20) + rose(22, -2, 8, -30) + rose(6, 6, 10.5, 0) + rose(-6, 40, 6, 40) + rose(40, -6, 6, -10)
+    + [[16, 14], [-10, 10], [12, -12], [30, 8], [-4, 54], [54, -4]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.3" fill="#fff"/><circle cx="${x + 1.6}" cy="${y + 1}" r=".9" fill="#FCE4EC"/>`).join('');
+  // กล่องช็อกโกแลตรูปหัวใจ ทางซ้าย
+  const HP = (s) => `M0 ${f1(9 * s)}C${f1(-14 * s)} ${f1(0)} ${f1(-16 * s)} ${f1(-9 * s)} ${f1(-9 * s)} ${f1(-12 * s)}C${f1(-5 * s)} ${f1(-14 * s)} ${f1(-1 * s)} ${f1(-12 * s)} 0 ${f1(-9 * s)}C${f1(1 * s)} ${f1(-12 * s)} ${f1(5 * s)} ${f1(-14 * s)} ${f1(9 * s)} ${f1(-12 * s)}C${f1(16 * s)} ${f1(-9 * s)} ${f1(14 * s)} 0 0 ${f1(9 * s)}Z`;
+  const box = `<g transform="translate(-58 78)"><ellipse cx="0" cy="12" rx="22" ry="3.4" fill="#000" opacity=".45" filter="url(#fx-b4)"/>`
+    + `<g transform="translate(14 -14) rotate(28)"><path d="${HP(1.5)}" fill="url(#fx-box)"/><path d="${HP(1.5)}" fill="none" stroke="url(#fx-gold)" stroke-width="1.2"/><path d="M-4 -12l4 3 4 -3-2 6h-4z" fill="url(#fx-gold)"/>${shine(-10, -10, 4, 2, -30, .4)}</g>`
+    + `<path d="${HP(1.5)}" fill="#5C0712"/><path d="${HP(1.32)}" fill="#3A1208"/><path d="${HP(1.5)}" fill="none" stroke="url(#fx-gold)" stroke-width="1.4"/>`
+    + truffle(-9, -6, 3.6, 0) + truffle(0, -5, 3.6, 1) + truffle(9, -6, 3.6, 2) + truffle(-4.5, 2, 3.4, 2) + truffle(4.5, 2, 3.4, 0) + `</g>`
+    + `<g transform="translate(-28 92) rotate(-12)"><rect x="-9" y="-3.6" width="18" height="7.2" rx="1" fill="#4A2614"/><rect x="-9" y="-3.6" width="10" height="7.2" rx="1" fill="url(#fx-gold)"/><rect x="-2" y="-3.6" width="3" height="7.2" fill="#C81E26"/><path d="M1.6 -3.6v7.2M5 -3.6v7.2" stroke="#2A140A" stroke-width=".5"/>${shine(-6, -1.6, 2.6, .9, -10, .6)}</g>`;
+  // หัวใจลอยขึ้นจากกล่อง
+  const hearts = CALM ? [[-68, 46, 3], [-54, 34, 2.4]].map(([x, y, s]) => `<g transform="translate(${x} ${y})"><path d="${HP(s / 9)}" fill="url(#fx-heart)"/></g>`).join('') : [[-66, 60, 0, 3.2], [-52, 62, 1.3, 2.6], [-60, 58, 2.6, 2.2]].map(([x, y, b, s]) => `<g transform="translate(${x} ${y})" opacity="0"><path d="${HP(s / 9)}" fill="url(#fx-heart)"/><animateTransform attributeName="transform" type="translate" values="${x} ${y};${x - 4} ${y - 22};${x + 3} ${y - 44}" dur="3.6s" begin="${b}s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.15;.7;1" dur="3.6s" begin="${b}s" repeatCount="indefinite"/></g>`).join('');
+  return [svgOf([-110, -60, 270, 220], defs, shadow + `<g filter="url(#fx-ds)">${bouquet}${box}</g>${hearts}`)];
+}
+
+// ---------- สงกรานต์: ปืนฉีดน้ำ ----------
+function songkran(){
+  const defs = DS + CLIP + BLUR('b2', 2) + BLUR('b4', 4)
+    + lg('gunA', [[0, '#FFB36B'], [.5, '#FF7A1A'], [1, '#B84A08']]) + lg('gunB', [[0, '#7FE3FF'], [.5, '#1FA8E0'], [1, '#0B5F8A']]) + lg('gunC', [[0, '#FFE36B'], [1, '#E0A21A']])
+    + lg('tank', [[0, '#D9F6FF', .55], [1, '#7FD3F5', .35]]) + lg('tankw', [[0, '#6FD0F7', .85], [1, '#1E86C6', .9]])
+    + lg('stream', [[0, '#E6FAFF'], [.5, '#8FDcF7'], [1, '#3FB0E6']], 1, 0)
+    + rg('drop', [[0, '#F2FCFF'], [.45, '#8FDcF7'], [1, '#2386C6']], .35, .35, .7) + BLUR('b1', 1) + lg('trailw', [[0, '#E6FAFF', .2], [1, '#9FE0FA', .75]]);
+  const drop = (x, y, r, op) => `<g opacity="${op || 1}"><path d="M${x} ${f1(y - r * 1.7)}C${f1(x - r * .5)} ${f1(y - r)} ${f1(x - r)} ${f1(y - r * .2)} ${f1(x - r)} ${f1(y + r * .3)}A${r} ${r} 0 0 0 ${f1(x + r)} ${f1(y + r * .3)}C${f1(x + r)} ${f1(y - r * .2)} ${f1(x + r * .5)} ${f1(y - r)} ${x} ${f1(y - r * 1.7)}Z" fill="url(#fx-drop)"/><circle cx="${f1(x - r * .35)}" cy="${f1(y)}" r="${f1(r * .28)}" fill="#fff" opacity=".9"/></g>`;
+  // ปืนหันขวา ปลายกระบอกที่ (-30,58)
+  // เล็งปืนให้แนวกระบอกชี้ตรงไปที่จุดกลางโลโก้ แล้วฉีดน้ำเป็นเส้นตรง
+  const GX = -62, GY = 66, HX = 30, HY = 30;
+  let th = -20; for(let k = 0; k < 40; k++){ const r = th * Math.PI / 180, nx = GX + 38.4 * Math.cos(r) + Math.sin(r), ny = GY + 38.4 * Math.sin(r) - Math.cos(r); th = Math.atan2(HY - ny, HX - nx) * 180 / Math.PI; }
+  const thr = th * Math.PI / 180, NX = f1(GX + 38.4 * Math.cos(thr) + Math.sin(thr)), NY = f1(GY + 38.4 * Math.sin(thr) - Math.cos(thr));
+  const gun = `<g transform="translate(${GX} ${GY}) rotate(${f1(th)})">
+    
+    <path d="M-8 4L-2 4L2 22C2.6 25 0 27 -3 26.4L-6 25.6C-8.6 25 -9.6 22.6 -9 20Z" fill="url(#fx-gunA)"/>
+    <path d="M-1 8C2 8 3 12 1.6 14" stroke="#7A3206" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+    <path d="M-20 -2C-20 -6 -17 -8 -13 -8H22C26 -8 28 -6 28 -3V3C28 6 26 7 22 7H-12C-17 7 -20 5 -20 1Z" fill="url(#fx-gunB)"/>
+    <path d="M-16 -5H24" stroke="#C9F2FF" stroke-width="1.6" stroke-linecap="round" opacity=".8"/>
+    <rect x="28" y="-4" width="7" height="6" rx="1.5" fill="url(#fx-gunC)"/><rect x="35" y="-2.4" width="3.4" height="2.8" rx="1" fill="url(#fx-gunA)"/>
+    <rect x="-14" y="-24" width="24" height="17" rx="6" fill="url(#fx-tank)" stroke="#BFEFFF" stroke-width=".8"/>
+    <path d="M-13 -15C-6 -17 2 -13 9 -15V-12C9 -9 7 -7.6 4 -7.6H-8C-11 -7.6 -13 -9 -13 -12Z" fill="url(#fx-tankw)"/>
+    <rect x="-4" y="-28" width="6" height="5" rx="1.4" fill="url(#fx-gunC)"/>
+    <path d="M-11 -21C-9 -22.6 -5 -23 -2 -22.6" stroke="#fff" stroke-width="1.2" fill="none" opacity=".85" stroke-linecap="round"/>
+    <circle cx="16" cy="0" r="2.4" fill="url(#fx-gunC)"/><circle cx="-14" cy="2" r="1.6" fill="#FF7A1A"/>
+  </g>`;
+  // สายน้ำพุ่งจากปากกระบอกเข้ากลางโลโก้ → โลโก้เปียก: หยดน้ำเกาะทั่ว ม่านน้ำเงาวาว น้ำไหลเป็นทาง หยดจากขอบล่าง
+  const SP = `M${NX} ${NY}L${HX} ${HY}`;
+  const stream = `<path d="${SP}" stroke="#1E86C6" stroke-width="4.6" fill="none" stroke-linecap="round" opacity=".35"/><path d="${SP}" stroke="url(#fx-stream)" stroke-width="3.4" fill="none" stroke-linecap="round" opacity=".95"/>`
+    + `<path d="${SP}" stroke="#fff" stroke-width="1.2" fill="none" stroke-linecap="round" stroke-dasharray="3 4" opacity=".95"><animate attributeName="stroke-dashoffset" values="0;-14" dur=".35s" repeatCount="indefinite"/></path>`;
+  const splash = `<g transform="translate(${HX} ${HY})"><circle r="7" fill="#E6FAFF" opacity=".45" filter="url(#fx-b2)"/>${Array.from({ length: 9 }, (_, i) => { const a = -Math.PI + i * Math.PI / 8 - .2, dx = Math.cos(a) * 12, dy = Math.sin(a) * 10 - 2; return `<g>${drop(0, 0, 1.2 + (i % 3) * .3)}<animateTransform attributeName="transform" type="translate" values="0 0;${f1(dx)} ${f1(dy)};${f1(dx * 1.4)} ${f1(dy + 10)}" dur=".8s" begin="${(i * .09).toFixed(2)}s" repeatCount="indefinite"/><animate attributeName="opacity" values="1;1;0" dur=".8s" begin="${(i * .09).toFixed(2)}s" repeatCount="indefinite"/></g>`; }).join('')}</g>`;
+  const r = R(31), beads = [];
+  for(let k = 0; k < 26; k++){ const near = k < 12, x = near ? HX + (r() - .5) * 40 : 6 + r() * 88, y = near ? HY + (r() - .3) * 40 : 6 + r() * 88; beads.push(drop(f1(x), f1(y), f1(.8 + r() * (near ? 2 : 1.4)), .92)); }
+  const trails = [[22, 1.6, 0], [36, 1.4, .9], [44, 1.2, 1.7], [28, 1.3, 2.4]].map(([x, w, b]) => `<path d="M${x} ${HY + 4}V96" stroke="url(#fx-trailw)" stroke-width="${w}" stroke-linecap="round" stroke-dasharray="0 80" opacity=".9"><animate attributeName="stroke-dasharray" values="0 80;${96 - HY - 4} 80" dur="2.6s" begin="${b}s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;.9;.9;0" keyTimes="0;.1;.8;1" dur="2.6s" begin="${b}s" repeatCount="indefinite"/></path>`
+    + `<g opacity="0">${drop(x, HY + 4, w + .6)}<animateTransform attributeName="transform" type="translate" values="0 0;0 ${96 - HY - 6}" dur="2.6s" begin="${b}s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.1;.8;1" dur="2.6s" begin="${b}s" repeatCount="indefinite"/></g>`).join('');
+  const film = `<path d="M-4 40C20 30 40 14 60 -4L80 -4C56 20 30 40 -4 56Z" fill="#E6FAFF" opacity=".16"/><path d="M6 64C30 52 54 32 74 10" stroke="#fff" stroke-width="2" fill="none" opacity=".35" stroke-linecap="round" filter="url(#fx-b1)"/><rect x="0" y="0" width="100" height="100" fill="#7FD3F5" opacity=".08"/>`;
+  const wet = `<g clip-path="url(#fx-logo)">${film}${beads.join('')}${trails}</g>`;
+  const fall = [[34, 0], [60, 1.2], [18, 2.1]].map(([x, b]) => `<g opacity="0">${drop(x, 99, 1.6)}<animateTransform attributeName="transform" type="translate" values="0 0;0 0;0 22" keyTimes="0;.45;1" dur="1.8s" begin="${b}s" repeatCount="indefinite" calcMode="spline" keySplines="0 0 1 1;.5 0 1 1"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.2;.85;1" dur="1.8s" begin="${b}s" repeatCount="indefinite"/></g>`).join('');
+  return [svgOf([-110, -60, 270, 220], defs, `${wet}${fall}<ellipse cx="-50" cy="98" rx="22" ry="3" fill="#000" opacity=".35" filter="url(#fx-b4)"/><g filter="url(#fx-ds)">${gun}</g>${stream}${splash}`)];
+}
+
+// ---------- ฮาโลวีน: หมวกฟักทอง + ผี ----------
+function halloween(){
+  const defs = DS + CLIP + BLUR('b4', 4) + BLUR('b2', 2)
+    + lg('pump', [[0, '#FFB347'], [.55, '#F07A12'], [1, '#A84A06]']]) .replace('#A84A06]', '#A84A06')
+    + rg('pumpR', [[0, '#FFC46B'], [.6, '#F07A12'], [1, '#9A4006']], .4, .3, .8)
+    + rg('pumpD', [[0, '#F58A1E'], [.7, '#C65A0A'], [1, '#7A3204']], .4, .35, .8) + rg('pumpL', [[0, '#FFB050'], [.6, '#E8740E'], [1, '#9A4006']], .35, .3, .85) + rg('pumpM', [[0, '#FFBE62'], [.6, '#F08218'], [1, '#A84A06']], .4, .3, .85) + rg('pumpC', [[0, '#FFD08A'], [.55, '#F79030'], [1, '#B85008']], .45, .3, .85) + rg('flesh', [[0, '#FFE9A8'], [.7, '#FFC85A'], [1, '#F2A23A']], .5, .5, .7) + BLUR('b1', 1.2)
+    + lg('stem', [[0, '#8FB04A'], [1, '#4A6420']]) + lg('leaf', [[0, '#7CC46A'], [1, '#2E6B2A']])
+    + rg('glow', [[0, '#FFF2A8'], [.5, '#FFB12E'], [1, '#FF6A00', 0]], .5, .5, .5) + rg('pglow', [[0, '#FFB347', .7], [1, '#FF8A1F', 0]], .5, .5, .5)
+    + rg('ghost', [[0, '#FFFFFF', .98], [.7, '#EEF3F8', .95], [1, '#BFCBD8', .9]], .4, .3, .8)
+    + rg('gglow', [[0, '#DFF3FF', .55], [1, '#DFF3FF', 0]], .5, .5, .5);
+  // กองฟักทองตั้งอยู่ทางซ้ายของโลโก้ (พื้นเดียวกับขอบล่างโลโก้) ลูกหน้าแกะสลักมีไฟวับ ๆ
+  const pumpkin = (x, y, s, rot, face) => { const lobes = [[0, 30, 24, 'pumpD'], [-15, 16, 22.5, 'pumpL'], [15, 16, 22.5, 'pumpL'], [-6, 11, 23.5, 'pumpM'], [6, 11, 23.5, 'pumpM'], [0, 9, 24, 'pumpC']];
+    return `<g transform="translate(${x} ${y}) rotate(${rot}) scale(${s})">
+      ${lobes.map(([lx, rx, ry, g]) => `<ellipse cx="${lx}" cy="0" rx="${rx}" ry="${ry}" fill="url(#fx-${g})"/>`).join('')}
+      <path d="M-9 -23C-12 -10 -12 10 -9 23M9 -23C12 -10 12 10 9 23M-20 -17C-26 -6 -26 8 -20 18M20 -17C26 -6 26 8 20 18" stroke="#B84E08" stroke-width="1.1" fill="none" opacity=".7"/>
+      <path d="M-22 -8C-24 -2 -24 4 -22 9" stroke="#FFD08A" stroke-width="2.4" fill="none" opacity=".5" stroke-linecap="round" filter="url(#fx-b1)"/>
+      <path d="M-4 -18C-2 -21 3 -21 5 -18" stroke="#FFE0A0" stroke-width="1.6" fill="none" opacity=".6" stroke-linecap="round"/>
+      ${face ? `<path d="M-14 -5L-8 -13L-3 -5ZM3 -5L8 -13L14 -5ZM-2 -1L0 -4L2 -1Z M-15 3C-10 9 10 9 15 3L12.4 4L10.6 6.8L7.8 5L5 7.6L2 6L-1 7.6L-4 6L-7 7.6L-10 5L-12.6 6Z" fill="#3A1402"/>
+      <path d="M-13 -5.6L-8 -12L-4 -5.6ZM4 -5.6L8 -12L13 -5.6Z M-13.6 4C-9 8.4 9 8.4 13.6 4L12 4.8L10.4 6.8L7.8 5.4L5 7.4L2 6.2L-1 7.4L-4 6.2L-7 7.4L-10 5.4L-12 6Z" fill="url(#fx-glow)"><animate attributeName="opacity" values="1;.55;.95;.6;1" dur="1.6s" repeatCount="indefinite"/></path>` : ''}
+      <path d="M-3 -22C-3.6 -27 -2 -31 2 -33C3.6 -32 4.2 -30 3 -28C2.4 -26 2.8 -24 3 -22Z" fill="url(#fx-stem)"/>
+      <path d="M2 -29C6 -33 11 -31 10 -27C9 -24 5 -25 7 -28" stroke="#6E8E2E" stroke-width="1" fill="none" stroke-linecap="round"/>
+      ${face ? '' : `<path d="M-2 -27C-8 -32 -16 -30 -17 -24C-13 -22 -6 -23 -2 -27Z" fill="url(#fx-leaf)"/>`}</g>`; };
+  const pile = `<ellipse cx="-52" cy="100" rx="40" ry="5" fill="#000" opacity=".5" filter="url(#fx-b4)"/>
+    <g filter="url(#fx-ds)">${pumpkin(-74, 86, .5, -8, false)}${pumpkin(-30, 88, .46, 10, false)}${pumpkin(-56, 62, .42, -4, false)}${pumpkin(-50, 84, .66, 0, true)}</g>
+    <circle cx="-50" cy="84" r="22" fill="url(#fx-pglow)" opacity=".5"><animate attributeName="opacity" values=".5;.25;.45;.3;.5" dur="1.6s" repeatCount="indefinite"/></circle>`;
+  const ghost = `<g transform="translate(-62 14) scale(.9)"><g>
+    <circle r="26" fill="url(#fx-gglow)"/>
+    <path d="M-13 14C-14 0 -13 -16 0 -18C13 -16 14 0 13 14C11 12 9 16 6.6 13.4C4.4 16.4 2 12.6 0 15.6C-2 12.6 -4.4 16.4 -6.6 13.4C-9 16 -11 12 -13 14Z" fill="url(#fx-ghost)"><animate attributeName="d" values="M-13 14C-14 0 -13 -16 0 -18C13 -16 14 0 13 14C11 12 9 16 6.6 13.4C4.4 16.4 2 12.6 0 15.6C-2 12.6 -4.4 16.4 -6.6 13.4C-9 16 -11 12 -13 14Z;M-13 14C-14 0 -13 -16 0 -18C13 -16 14 0 13 14C11 16 9 12 6.6 15.4C4.4 12.4 2 16.6 0 13.6C-2 16.6 -4.4 12.4 -6.6 15.4C-9 12 -11 16 -13 14Z;M-13 14C-14 0 -13 -16 0 -18C13 -16 14 0 13 14C11 12 9 16 6.6 13.4C4.4 16.4 2 12.6 0 15.6C-2 12.6 -4.4 16.4 -6.6 13.4C-9 16 -11 12 -13 14Z" dur="1.4s" repeatCount="indefinite"/></path>
+    <path d="M-13 2C-17 0 -19 -4 -18 -7C-15 -6 -13 -3 -12 -1ZM13 2C17 0 19 -4 18 -7C15 -6 13 -3 12 -1Z" fill="url(#fx-ghost)"/>
+    <ellipse cx="-4.4" cy="-5" rx="2.4" ry="3.2" fill="#1A1F2E"/><ellipse cx="4.4" cy="-5" rx="2.4" ry="3.2" fill="#1A1F2E"/><circle cx="-5" cy="-6" r=".8" fill="#fff"/><circle cx="3.8" cy="-6" r=".8" fill="#fff"/>
+    <ellipse cx="0" cy="2" rx="2.2" ry="2.8" fill="#1A1F2E"/><ellipse cx="-8" cy="0" rx="2" ry="1.2" fill="#FF9AAE" opacity=".5"/><ellipse cx="8" cy="0" rx="2" ry="1.2" fill="#FF9AAE" opacity=".5"/>
+    ${shine(-7, -12, 3.4, 1.6, -30, .7)}
+    <animateTransform attributeName="transform" type="translate" values="0 0;-2 -5;0 0;2 -3;0 0" dur="4s" repeatCount="indefinite"/></g></g>`;
+  const bat = (x, y, s, b) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M0 0C-2 -3 -5 -4 -9 -3C-7 -2 -7 0 -8 1C-6 0 -4 1 -3 2C-2 1 -1 1 0 2C1 1 2 1 3 2C4 1 6 0 8 1C7 0 7 -2 9 -3C5 -4 2 -3 0 0Z" fill="#5B4A7A" stroke="#9C8AC4" stroke-width=".4"><animateTransform attributeName="transform" type="scale" values="1 1;1 .45;1 1" dur=".5s" begin="${b}s" repeatCount="indefinite"/></path><circle cy="-.2" r="1.6" fill="#5B4A7A"/><circle cx="-.6" cy="-.6" r=".3" fill="#FFD24A"/><circle cx=".6" cy="-.6" r=".3" fill="#FFD24A"/></g>`;
+  return [svgOf([-110, -60, 270, 220], defs, `${ghost}${pile}${bat(-92, -2, .9, 0)}${bat(-26, -8, .7, .2)}`)];
+}
+
+// ---------- ลอยกระทง: กระทง + พลุ ----------
+function loy(){
+  const defs = DS + BLUR('b4', 4) + BLUR('b2', 2) + FW_DEFS
+    + rg('flame', [[0, '#FFFDE8'], [.35, '#FFD54A'], [.75, '#FF8A1F'], [1, '#E2541A', 0]], .5, .7, .6)
+    + rg('cglow', [[0, '#FFD27A', .6], [1, '#FFD27A', 0]], .5, .5, .5)
+    + lg('leafK', [[0, '#8FD47A'], [.5, '#3A9A4E'], [1, '#1F6635']]) + lg('petal', [[0, '#FFE3EC'], [.5, '#F58BAE'], [1, '#D2477A']])
+    + lg('base', [[0, '#E4EFC6'], [1, '#9DBB75']]) + lg('candle', [[0, '#D9D2C0'], [.5, '#FFFDF5'], [1, '#CFC6B0']], 1, 0)
+    + rg('water', [[0, '#3E8FC8', .55], [1, '#123A5E', 0]], .5, .5, .5) + rg('mari', [[0, '#FFD45A'], [1, '#E07A10']], .4, .35, .7);
+  const K = `<g transform="translate(-60 86) scale(.62)">
+    <ellipse cx="0" cy="14" rx="62" ry="12" fill="url(#fx-water)"/>
+    ${[0, 1].map(i => `<ellipse cx="0" cy="12" rx="40" ry="6" fill="none" stroke="#BFE6FA" stroke-width="1"><animate attributeName="rx" values="34;64" dur="2.6s" begin="${i * 1.3}s" repeatCount="indefinite"/><animate attributeName="ry" values="5;11" dur="2.6s" begin="${i * 1.3}s" repeatCount="indefinite"/><animate attributeName="opacity" values=".6;0" dur="2.6s" begin="${i * 1.3}s" repeatCount="indefinite"/></ellipse>`).join('')}
+    <g><circle cx="0" cy="-44" r="26" fill="url(#fx-cglow)"/>
+    <path d="M-44 4C-38 18 -22 22 0 22S38 18 44 4Z" fill="url(#fx-base)"/>
+    <g fill="url(#fx-leafK)" stroke="#1B5A2E" stroke-width=".6">${[[-40, 2, -40], [-28, -2, -24], [-14, -5, -10], [14, -5, 10], [28, -2, 24], [40, 2, 40]].map(([x, y, a]) => `<path d="M${x - 9} ${y + 6}L${x} ${y - 18}L${x + 9} ${y + 6}Z" transform="rotate(${a} ${x} ${y})"/>`).join('')}</g>
+    <g fill="url(#fx-petal)">${[[-16, -6, -28], [-6, -10, -10], [6, -10, 10], [16, -6, 28], [0, -12, 0]].map(([x, y, a]) => `<path d="M${x} ${y - 20}C${x + 9} ${y - 9} ${x + 8} ${y + 2} ${x} ${y + 7}C${x - 8} ${y + 2} ${x - 9} ${y - 9} ${x} ${y - 20}Z" transform="rotate(${a} ${x} ${y + 7})"/>`).join('')}</g>
+    ${[[-32, 8], [-18, 11], [18, 11], [32, 8]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="5" fill="url(#fx-mari)"/><circle cx="${x - 1.4}" cy="${y - 1.4}" r="1.6" fill="#FFF0A0" opacity=".8"/>`).join('')}
+    <path d="M-10 -12L-16 -46M10 -12L16 -46" stroke="#7A2E1C" stroke-width="1.6" stroke-linecap="round"/><circle cx="-16" cy="-46" r="1.6" fill="#FF6A2A"/><circle cx="16" cy="-46" r="1.6" fill="#FF6A2A"/>
+    <rect x="-4" y="-40" width="8" height="30" rx="2" fill="url(#fx-candle)"/>
+    <g transform="translate(0 -42)"><path d="M0 -26C-6 -16 -7 -10 -7 -7A7 7 0 0 0 7 -7C7 -10 6 -16 0 -26Z" fill="url(#fx-flame)"><animateTransform attributeName="transform" type="scale" values="1 1;.92 1.1;1.05 .9;1 1" dur=".9s" repeatCount="indefinite"/></path><path d="M0 -16C-2 -12 -2.5 -9 -2.5 -7A2.5 2.5 0 0 0 2.5 -7C2.5 -9 2 -12 0 -16Z" fill="#FFFFF2"/></g>
+    <animateTransform attributeName="transform" type="translate" values="0 0;0 -3;0 0" dur="3s" repeatCount="indefinite"/></g></g>`;
+  const B = [[-66, -14, 18, FW.gold, .3, 2.6, 7], [-24, -40, 14, FW.red, 1.2, 2.8, 8], [-100, 22, 12, FW.teal, 2.0, 2.5, 9], [40, -42, 13, FW.violet, 1.7, 3.0, 10]];
+  return [svgOf([-120, -80, 250, 220], defs, B.map(b => burst(...b)).join('') + `<g filter="url(#fx-ds)">${K}</g>`)];
+}
+
+// ---------- ฮารีรายอ: จันทร์เสี้ยว ----------
+function eid(){
+  const defs = BLUR('b3', 3) + DS + '<filter id="fx-mg" x="-40%" y="-40%" width="180%" height="180%"><feDropShadow dx="0" dy="0" stdDeviation="3.2" flood-color="#FFD866" flood-opacity=".55"/></filter>'
+    + lg('moon', [[0, '#FFF4C8'], [.35, '#F6CF62'], [.75, '#D49A2A'], [1, '#8A5A12']], 1, 1)
+    + rg('mglow', [[0, '#FFE08A', .55], [1, '#FFE08A', 0]], .5, .5, .5)
+    + rg('star', [[0, '#FFFFFF'], [.5, '#FFE9A0'], [1, '#E2A93B']], .5, .45, .6);
+  const star = (x, y, s, b, d) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M0 -6l1.6 4.4 4.4 1.6-4.4 1.6L0 8l-1.6-4.4L-6 2l4.4-1.6z" fill="url(#fx-star)"/><animateTransform attributeName="transform" type="scale" additive="sum" values="1;.45;1" dur="${d}s" begin="${b}s" repeatCount="indefinite"/></g>`;
+  const moon = `<g transform="translate(-6 -8) scale(.82)">
+    <g filter="url(#fx-mg)"><path d="M10.6 -15.6A27 27 0 1 0 33.4 23A21.5 21.5 0 1 1 10.6 -15.6Z" fill="url(#fx-moon)"/></g>
+    <path d="M10.6 -15.6A21.5 21.5 0 0 0 33.4 23" fill="none" stroke="#FFF7D6" stroke-width="1" opacity=".7"/>
+    ${[[-8, 4, 2.2], [-4, 18, 1.6], [2, 28, 1.3], [-10, 16, 1]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#C48A26" opacity=".45"/><circle cx="${x - .4}" cy="${y - .4}" r="${f1(r * .6)}" fill="#FFE9A8" opacity=".35"/>`).join('')}
+    <path d="M-12 -4A22 22 0 0 0 -14 20" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" opacity=".45"/>
+    ${star(26, -6, 1.3, 0, 2.4)}</g>`;
+  const stars = [[-30, -20, .6, .4, 1.8], [-56, 6, .5, 1.1, 2.2], [46, -26, .55, .7, 2], [-44, 40, .45, 1.6, 2.6], [-80, -8, .4, .2, 2.1]].map(s => star(...s)).join('');
+  return [svgOf([-100, -60, 260, 220], defs, stars + moon)];
+}
+return { newyear, cny, valentine, songkran, halloween, loy, eid, setCalm: v => { CALM = !!v; } };
+})();
+
+function festDayNum(y, m, d){ return Math.round(Date.UTC(y, m - 1, d) / 864e5); }
+function festOf(now){
+  const y = now.getFullYear(), t = festDayNum(y, now.getMonth() + 1, now.getDate());
+  const ev = [];
+  for(const yy of [y - 1, y, y + 1]){
+    const add = (k, md, md2) => { const a = md.split('-').map(Number), s = festDayNum(yy, a[0], a[1]);
+      const b = md2 ? md2.split('-').map(Number) : a; ev.push([k, s, festDayNum(yy, b[0], b[1])]); };
+    add('newyear', '01-01'); add('valentine', '02-14'); add('songkran', '04-13', '04-15'); add('halloween', '10-31'); add('xmas', '12-25');
+    if(FEST_DATES.cny[yy]) add('cny', FEST_DATES.cny[yy]);
+    [].concat(FEST_DATES.eid[yy] || []).forEach(md => add('eid', md));
+    if(FEST_DATES.loy[yy]) add('loy', FEST_DATES.loy[yy]);
+  }
+  // ช่วงก่อน-หลัง 3 วัน ถ้าชนกันให้เทศกาลที่ใกล้วันงานที่สุด
+  let best = null, bd = 4;
+  ev.forEach(([k, s, e]) => { const dist = t < s ? s - t : (t > e ? t - e : 0); if(dist < bd){ best = k; bd = dist; } });
+  return best;
+}
+// ตั้งเครื่องแบบลดการเคลื่อนไหว → ภาพนิ่ง (ไม่มีไฟกะพริบ/โบกมือ/มังกรเลื้อย)
+function festCalm(){ return !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches); }
+let festSeq = 0; // id ไล่เฉดสีต้องไม่ซ้ำกันระหว่างหน้าเปิดแอปกับหน้าเข้าสู่ระบบ
+function festHtml(h, calm){ h = h.replace(/fx-/g, 'fx' + (++festSeq) + '-'); return calm ? h.replace(/<animate[^>]*\/>/g, '') : h; }
+// ใส่ของตกแต่งรอบโลโก้หนึ่งตัว: box = กล่องโลโก้ (position:relative), logoEl = ตัวโลโก้ (ชั้นหลังต้องอยู่ก่อนมัน)
+function festDecorate(k, box, logoEl){
+  const calm = festCalm();
+  if(k === 'xmas'){
+    const c = document.createElement('span'); c.className = 'fest-deco fest-xmas'; c.setAttribute('aria-hidden', 'true'); c.innerHTML = festHtml(FEST_XMAS.corner(), calm); box.appendChild(c);
+    // ซานต้ากับกวางยืนทางซ้ายของโลโก้ (วางลอยไว้ ไม่ดันโลโก้หรือชื่อแอปให้เลื่อน)
+    const sd = document.createElement('span'); sd.className = 'fest-side'; sd.setAttribute('aria-hidden', 'true'); sd.innerHTML = festHtml(FEST_XMAS.side(), calm); box.appendChild(sd);
+    return;
+  }
+  FEST_GEN.setCalm(calm);
+  FEST_GEN[k]().forEach(L => {
+    const s = document.createElement('span'); s.className = 'fest-layer ' + (L.back ? 'back' : 'front'); s.setAttribute('aria-hidden', 'true');
+    s.style.left = L.vb[0] + '%'; s.style.top = L.vb[1] + '%'; s.style.width = L.vb[2] + '%'; s.style.height = L.vb[3] + '%';
+    s.innerHTML = festHtml(L.svg, calm);
+    if(L.back){ logoEl.style.position = 'relative'; box.insertBefore(s, logoEl); } else box.appendChild(s);
+  });
+  FEST_GEN.setCalm(false);
+}
+function festLoginApply(k){ const hw = document.querySelector('#authScreen .hero-wrap'); if(hw) festDecorate(k, hw, hw.querySelector('.hero-logo')); }
+function festLoginClear(){ document.querySelectorAll('#authScreen .fest-deco, #authScreen .fest-side, #authScreen .fest-layer').forEach(e => e.remove()); }
+(function(){
+  try{
+    const q = (location.search.match(/[?&]fest=([a-z]+)/) || [])[1];
+    const k = (q && FEST_KEYS.includes(q)) ? q : festOf(new Date());
+    if(!k) return;
+    festLoginApply(k);
+    const img = document.getElementById('mSplashLogo');
+    if(img && img.parentNode && mOn()){ const host = document.createElement('span'); host.className = 'fest-host'; img.parentNode.insertBefore(host, img); host.appendChild(img); festDecorate(k, host, img); }
+    // เข้าแอปแล้ว (หน้าเข้าสู่ระบบถูกซ่อน) → เอาของตกแต่งออก ระหว่างใช้งานไม่มีภาระเลย / ออกจากระบบกลับมา → ใส่กลับ
+    const auth = document.getElementById('authScreen');
+    if(auth && window.MutationObserver) new MutationObserver(() => {
+      const shown = !auth.classList.contains('hidden'), has = !!auth.querySelector('.fest-deco, .fest-layer');
+      if(!shown && has) festLoginClear(); else if(shown && !has) festLoginApply(k);
+    }).observe(auth, { attributes: true, attributeFilter: ['class'] });
+  }catch(e){ console.warn('fest', e); }
+})();
 /* ---------- หน้าเปิดแอป: โลโก้ระหว่างรอระบบเช็กการล็อกอิน ---------- */
 (function(){
   const sp = document.getElementById('mSplash');
@@ -14845,7 +15374,7 @@ if(window.__fbReady) guardFbWritesWhenOffline(); else window.addEventListener('f
   });
 })();
 /* ============ เครดิตผู้พัฒนา — แก้ข้อความที่นี่ที่เดียว ทุกจุดเปลี่ยนตาม ============ */
-var APP_CREDIT = { name:'BETONG TECH.', unit:'ผปบ.กฟส.เบตง', tel:'14755', year:'2569', version:'2.8.8' };
+var APP_CREDIT = { name:'BETONG TECH.', unit:'ผปบ.กฟส.เบตง', tel:'14755', year:'2569', version:'2.8.9' };
 function appCreditHtml(lines){
   const c = APP_CREDIT;
   const l1 = `พัฒนาโดย <b>${escapeHtml(c.name)}</b> · ${escapeHtml(c.unit)}`;
