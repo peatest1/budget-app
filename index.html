@@ -489,6 +489,46 @@ body{
 .fest-side svg{display:block;width:100%;height:100%;overflow:visible;}
 .fest-side{right:128%;bottom:0;width:94%;height:78%;}
 #authScreen .fest-side{width:82.7%;height:68.6%;}
+.bn{max-width:450px;}
+.bn-ic{width:46px;height:46px;border-radius:14px;background:#FFF3E0;display:grid;place-items:center;font-size:24px;margin-bottom:10px;}
+.bn h2{margin:0 0 6px;}
+.bn .bn-lead{font-size:14px;line-height:1.65;margin:0 0 12px;}
+.bn .bn-lead b{color:#C2410C;}
+.bn .bn-meta{font-size:12.5px;color:var(--text-muted);background:var(--bg-soft,#F5F7F8);border-radius:10px;padding:9px 12px;line-height:1.6;margin-bottom:6px;}
+.bn table{width:100%;border-collapse:collapse;font-size:12.5px;margin:4px 0 6px;}
+.bn td{padding:6px 4px;border-bottom:1px solid var(--border);}
+.bn tr:last-child td{border-bottom:none;}
+.bn td:last-child{text-align:right;white-space:nowrap;}
+.bn .ok{color:#15803D;font-weight:600;}.bn .late{color:#C2410C;font-weight:600;}.bn .never{color:#B91C1C;font-weight:600;}
+/* ป๊อปอัปเตือนแผนก: กล่องกระจกฝ้า + ภาพลายเส้น (ป๊อปอัปแอดมินไม่ใช้คลาส bn-glass จึงคงหน้าตาเดิม) */
+#backupNagModal.bn-glass.modal-overlay{background:rgba(22,33,43,.32);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);}
+#backupNagModal.bn-glass > .modal.bn{position:relative;max-width:360px;padding:22px 22px 18px;border-radius:26px;
+  background:linear-gradient(155deg,rgba(255,255,255,.86) 0%,rgba(255,255,255,.66) 55%,rgba(236,246,243,.72) 100%);
+  -webkit-backdrop-filter:blur(22px) saturate(170%);backdrop-filter:blur(22px) saturate(170%);
+  border:1px solid rgba(255,255,255,.75);
+  box-shadow:0 30px 70px -20px rgba(10,20,30,.55),inset 0 1px 0 rgba(255,255,255,.95),inset 0 -1px 0 rgba(255,255,255,.35);}
+/* เครื่องที่ไม่รองรับการเบลอฉากหลัง: ใช้พื้นขาวทึบแทน ตัวหนังสือจะได้อ่านชัด */
+@supports not ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))){
+  #backupNagModal.bn-glass.modal-overlay{background:rgba(22,33,43,.55);}
+  #backupNagModal.bn-glass > .modal.bn{background:#fff;}
+}
+.bny-x{position:absolute;top:12px;right:12px;width:34px;height:34px;border:1px solid rgba(255,255,255,.7);background:rgba(255,255,255,.45);border-radius:50%;font-size:15px;line-height:1;color:var(--text);cursor:pointer;}
+.bny-x:focus-visible{outline:2px solid var(--amber-dark);outline-offset:2px;}
+.bny{text-align:center;}
+.bny-stage{position:relative;margin:2px auto 8px;max-width:270px;}
+.bny-stage::before{content:"";position:absolute;left:44%;top:6%;width:62%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,rgba(47,122,110,.16),rgba(47,122,110,0) 70%);}
+.bny-art{position:relative;display:block;width:100%;height:auto;}
+.bny h2{font-family:'Noto Sans Thai',sans-serif;font-size:19px;font-weight:700;margin:0 0 8px;color:var(--ink);}
+.bny-line{font-size:15px;margin:0 0 2px;color:var(--text);}
+.bny-line b{color:var(--rust);font-size:17px;}
+.bny-sub{font-size:12.5px;color:var(--text-muted);margin:0;}
+.bny-act{display:flex;justify-content:flex-end;gap:8px;margin-top:20px;}
+.bny-ghost{background:rgba(255,255,255,.5);border:1px solid rgba(255,255,255,.85);color:var(--text);}
+@media (max-width:760px), (max-width:1000px) and (pointer:coarse){
+  #backupNagModal.bn-glass.modal-overlay{align-items:center;padding:20px;}
+  #backupNagModal.bn-glass.modal-overlay::before{display:none;}
+  #backupNagModal.bn-glass > .modal.bn{min-height:0 !important;width:100%;max-width:360px !important;margin:auto;border-radius:26px;padding:22px 20px 18px;}
+}
 .os-fest{display:flex;align-items:flex-start;gap:10px;margin:4px 0 2px;padding:10px 12px;border:1px solid var(--border);border-radius:10px;cursor:pointer;}
 .os-fest input{width:18px;height:18px;margin:2px 0 0;flex-shrink:0;accent-color:var(--amber);}
 .os-fest b{display:block;font-size:13.5px;}
@@ -3140,6 +3180,11 @@ body.access-gated #mTabbar, body.access-gated #proxyBar{display:none !important;
       <button class="btn btn-primary" onclick="submitOrgSettings()">บันทึก</button>
     </div>
   </div>
+</div>
+
+<!-- เตือนสำรองข้อมูล: คนในแผนก (ยังไม่มีใครส่งออก Excel ปีนี้เกิน 14 วัน) / แอดมิน (ยังไม่ได้สำรองข้อมูลทั้งหมดเกิน 14 วัน) -->
+<div class="modal-overlay hidden" id="backupNagModal">
+  <div class="modal bn" id="backupNagBody"></div>
 </div>
 
 <!-- Trash (soft-deleted cost centers / WBS project files) modal -->
@@ -6176,7 +6221,7 @@ async function submitAuth(){
         if(userBlocked()) watchOwnStatus();
         else {
           subscribeActiveDeptData(); watchMembers(); watchDeptAccess();
-          if(!orgUnsub) orgUnsub = window.fb.subscribeOrgSettings((settings)=>{ state.orgSettings = settings || {}; festSyncSetting(state.orgSettings); render(); });
+          if(!orgUnsub) orgUnsub = window.fb.subscribeOrgSettings((settings)=>{ state.orgSettings = settings || {}; state.orgLoaded = true; festSyncSetting(state.orgSettings); render(); });
         }
         render();
       }
@@ -7482,9 +7527,10 @@ function isProjectModeAllowed(deptKey){ return WBS_ALLOWED_DEPTS.includes(deptKe
    reuse the budget mode's year picker (state.activeYear), so "ปีงบประมาณ" means one thing app-wide. */
 const WAREHOUSE_DEPT = (DEPARTMENTS.find(d=>d.warehouse) || {}).key || null; // the one department flagged warehouse:true (none → mode hidden)
 function isWarehouseModeAllowed(deptKey){ return !!WAREHOUSE_DEPT && deptKey === WAREHOUSE_DEPT; }
-function whFilesForYear(){
+function whFilesForYear(year){
+  const y = year === undefined ? state.activeYear : year;
   return state.whFiles
-    .filter(f=> f.deptKey===WAREHOUSE_DEPT && !f.deletedAt && Number(f.year)===Number(state.activeYear))
+    .filter(f=> f.deptKey===WAREHOUSE_DEPT && !f.deletedAt && Number(f.year)===Number(y))
     .sort((a,b)=> String(a.wbs||'').localeCompare(String(b.wbs||'')));
 }
 function trashedWhFiles(){ return state.whFiles.filter(f=> f.deptKey===WAREHOUSE_DEPT && f.deletedAt); }
@@ -8067,6 +8113,8 @@ function projectYearOptions(){
   ys.add(Number(state.activeYear));
   return [...ys].filter(y=>!!y).sort((a,b)=>b-a);
 }
+// แฟ้มงานของปีงบที่ระบุ (แฟ้มที่ยังไม่มีปี นับรวมด้วย เหมือนตัวกรองปีในแถบข้าง)
+function projectInYear(p, year){ const y = projectYearOf(p); return y == null || y === Number(year); }
 function projectMatchesYear(p){
   const f = projYearFilter();
   if(f === 'all') return true;
@@ -8864,6 +8912,7 @@ function render(){
   }
   authScreen.classList.add('hidden');
   appShell.classList.remove('hidden');
+  scheduleBackupNag();
   recomputeYears();
   syncActiveCcEntriesSubscription();
   syncActiveProjectEntriesSubscription();
@@ -8944,7 +8993,7 @@ function sysToolItems(){
   if(canApproveDeptAccess()){ const n = pendingDeptAccessCount(); t.push({ e:'🔁', i:'swap', l:'สิทธิ์ข้ามแผนก', f:'openDeptAccessAdmin()', count:n, sub: n ? 'รออนุมัติ ' + n + ' คำขอ' : '' }); }
   if(canManageDept(state.activeDept)) t.push({ e:'🗑', i:'trash', l:'ถังขยะ', f:'openTrashModal()' });
   if(canExportDept(state.activeDept)) t.push({ e:'📊', i:'sheet', l: exportInFlight ? 'กำลังส่งออก...' : 'ส่งออก Excel', f:'exportYearToExcel()', id:'exportXlsxBtn', disabled: exportInFlight });
-  if(isAdmin()){ const od = isBackupOverdue(); t.push({ e:'💾', i:'save', l:'สำรองข้อมูล', f:'downloadBackup()', warn: od, sub: od ? 'ยังไม่ได้สำรองเกิน 30 วัน' : '' }); }
+  if(isAdmin()){ const od = isBackupOverdue(); t.push({ e:'💾', i:'save', l:'สำรองข้อมูล', f:'downloadBackup()', warn: od, sub: od ? 'ยังไม่ได้สำรองเกิน 14 วัน' : '' }); }
   if(isAdmin()) t.push({ e:'🏢', i:'gear', l:'ตั้งค่าหน่วยงาน', f:'openOrgSettingsModal()' });
   return t;
 }
@@ -8973,14 +9022,14 @@ function renderRoleBadge(){
   const exportBtn = canExportDept(state.activeDept)
     // render() runs on every Firestore snapshot, so this must redraw the in-progress state too —
     // otherwise a colleague saving anything mid-export makes the button look idle again.
-    ? `<button id="exportXlsxBtn" onclick="exportYearToExcel()" ${exportInFlight ? 'disabled' : ''} title="ส่งออกข้อมูลของแผนกนี้ในปีงบประมาณที่เลือก เป็นไฟล์ Excel (.xlsx) แยกชีตละแฟ้ม" style="background:none;border:1px solid rgba(255,255,255,.22);border-radius:6px;padding:3px 9px;font-size:11px;font-weight:600;color:#B7C2C6;cursor:pointer;font-family:'Noto Sans Thai',sans-serif;">${exportInFlight ? '⏳ กำลังส่งออก...' : '📊 ส่งออก Excel'}</button>`
+    ? `<button id="exportXlsxBtn" onclick="exportYearToExcel()" ${exportInFlight ? 'disabled' : ''} title="ส่งออกทุกงบของแผนกนี้ (งบทำการ + งบงาน WBS${isWarehouseModeAllowed(state.activeDept) ? ' + งบซื้อของ' : ''}) ในปีงบประมาณที่เลือก เป็นไฟล์ Excel ไฟล์เดียว แยกชีตละแฟ้ม" style="background:none;border:1px solid rgba(255,255,255,.22);border-radius:6px;padding:3px 9px;font-size:11px;font-weight:600;color:#B7C2C6;cursor:pointer;font-family:'Noto Sans Thai',sans-serif;">${exportInFlight ? '⏳ กำลังส่งออก...' : '📊 ส่งออก Excel'}</button>`
     : '';
   let backupBtn = '';
   if(isAdmin()){
     const overdue = isBackupOverdue();
     const backupBorder = overdue ? 'rgba(230,126,90,.7)' : 'rgba(255,255,255,.22)';
     const backupColor = overdue ? '#F2B8A2' : '#B7C2C6';
-    const title = overdue ? 'ยังไม่ได้สำรองข้อมูลเกิน 30 วันแล้ว — แนะนำให้ดาวน์โหลดสำรองไว้' : 'ดาวน์โหลดข้อมูลทั้งหมดเป็นไฟล์สำรอง (.json)';
+    const title = overdue ? 'ยังไม่ได้สำรองข้อมูลเกิน 14 วันแล้ว — แนะนำให้ดาวน์โหลดสำรองไว้' : 'ดาวน์โหลดข้อมูลทั้งหมดเป็นไฟล์สำรอง (.json)';
     backupBtn = `<button onclick="downloadBackup()" title="${title}" style="background:none;border:1px solid ${backupBorder};border-radius:6px;padding:3px 9px;font-size:11px;font-weight:600;color:${backupColor};cursor:pointer;font-family:'Noto Sans Thai',sans-serif;">💾 สำรองข้อมูล${overdue ? ' ⚠' : ''}</button>`;
   }
   const nPend = canApproveMembers() ? pendingMembersCount() : 0;
@@ -8997,7 +9046,7 @@ function renderRoleBadge(){
   el.innerHTML = `<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">${badgeHtml}
     <div class="head-menu-wrap sys-wrap">
       <button type="button" class="sys-btn ${nPend || overdue ? 'has' : ''}" onclick="if(mOn()){ mOpenSysSheet(); } else toggleHeadMenu(this)" aria-haspopup="true" aria-expanded="false"
-        title="${[nPend ? 'มีผู้สมัครรออนุมัติ ' + nPend + ' คน' : '', overdue ? 'ยังไม่ได้สำรองข้อมูลเกิน 30 วัน' : ''].filter(Boolean).join(' · ') || 'งานดูแลระบบ'}">
+        title="${[nPend ? 'มีผู้สมัครรออนุมัติ ' + nPend + ' คน' : '', overdue ? 'ยังไม่ได้สำรองข้อมูลเกิน 14 วัน' : ''].filter(Boolean).join(' · ') || 'งานดูแลระบบ'}">
         ⚙ จัดการระบบ${nPend ? `<b>${nPend}</b>` : ''}${overdue ? '<i>⚠</i>' : ''}<span class="caret">▾</span></button>
       <div class="head-menu sys-menu" role="menu">${sys.map(x => `<button type="button" role="menuitem" ${x.id ? `id="${x.id}"` : ''} ${x.disabled ? 'disabled' : ''} onclick="closeHeadMenus();${x.f}">
           <span class="sm-ico">${x.e}</span><span class="sm-l">${x.l}${x.sub ? `<small>${x.sub}</small>` : ''}</span>${x.count ? `<b class="sm-badge">${x.count}</b>` : ''}${x.warn ? '<i class="sm-warn">⚠</i>' : ''}</button>`).join('')}</div>
@@ -9587,6 +9636,83 @@ async function submitOrgSettings(){
   }
 }
 
+/* ============ เตือนสำรองข้อมูล ============
+   - คนในแผนก: ถ้าแผนกมีข้อมูลปีงบปัจจุบัน แต่ยังไม่มีใครในแผนกส่งออก Excel ของปีนี้มา DEPT_EXPORT_DAYS วัน
+     → ป๊อปอัพเตือนเฉพาะคนในแผนกนั้น (ใครส่งออกแล้ว ทั้งแผนกหยุดเตือน)
+   - แอดมิน: เตือนภาพรวม เมื่อไม่ได้กด "สำรองข้อมูล" ทั้งหมดเกิน 14 วัน (isBackupOverdue) พร้อมสถานะแต่ละแผนก
+   - กด "ไว้ทีหลัง" = ไม่ขึ้นอีกจนพรุ่งนี้ (จำในเครื่อง แยกตามบัญชี)
+   บันทึกการส่งออกไว้ที่ settings/org ฟิลด์ deptExp_<แผนก> = { at, year, by } (เขียนได้ตามกฎเดิม ไม่อ่านฐานข้อมูลเพิ่ม) */
+const DEPT_EXPORT_DAYS = 14;
+var backupNagShown = false, backupNagTimer = null; // var: render() อาจถูกเรียกก่อนบรรทัดนี้
+function recordDeptExport(deptKey, year){
+  if(!deptKey || Number(year) !== currentBudgetYear()) return; // นับเฉพาะการส่งออกปีงบปัจจุบัน
+  const rec = { at: Date.now(), year: Number(year), by: (state.user && state.user.displayName) || '' };
+  state.orgSettings = Object.assign({}, state.orgSettings, { ['deptExp_' + deptKey]: rec });
+  try{ window.fb.setOrgSettings({ ['deptExp_' + deptKey]: rec }).catch(e => console.warn('บันทึกเวลาส่งออกไม่สำเร็จ', e)); }catch(e){ console.warn(e); }
+}
+// ส่งออกปีปัจจุบันล่าสุดของแผนก: { at, by, days } หรือ null (ปีนี้ยังไม่มีใครส่งออก)
+function deptExportInfo(deptKey){
+  const r = state.orgSettings && state.orgSettings['deptExp_' + deptKey];
+  if(!r || !r.at || Number(r.year) !== currentBudgetYear()) return null;
+  return { at: r.at, by: r.by || '', days: Math.max(0, Math.floor((Date.now() - r.at) / 864e5)) };
+}
+function deptExportOverdue(deptKey){ const i = deptExportInfo(deptKey); return !i || i.days >= DEPT_EXPORT_DAYS; }
+// แผนก (ที่กำลังดูอยู่) มีข้อมูลปีปัจจุบันให้สำรองไหม — ไม่มีอะไรให้ส่งออก ก็ไม่ต้องเตือน
+function activeDeptHasCurrentYearData(){
+  const y = currentBudgetYear();
+  return ccsForYear(y).length > 0 || projectsForDept().some(p => projectInYear(p, y)) || (isWarehouseModeAllowed(state.activeDept) && whFilesForYear(y).length > 0);
+}
+function backupNagKey(){ return 'kmw-bnag:' + (state.user ? state.user.uid : ''); }
+function backupNagToday(){ const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
+function backupNagSnoozed(){ try{ return localStorage.getItem(backupNagKey()) === backupNagToday(); }catch(e){ return false; } }
+function snoozeBackupNag(){ try{ localStorage.setItem(backupNagKey(), backupNagToday()); }catch(e){} closeModal('backupNagModal'); }
+// ผู้ใช้กำลังทำอะไรค้างอยู่ (หน้าต่าง/เมนู/แผ่นเมนูมือถือเปิดอยู่) → ยังไม่ขึ้นป๊อปอัพ รอรอบหน้า
+function anyModalOpen(){ return [...document.querySelectorAll('.modal-overlay, .m-sheet-ov')].some(m => !m.classList.contains('hidden')) || !!document.querySelector('.head-menu.show') || document.body.classList.contains('m-drawer-open'); }
+// เรียกจาก render() — รอจนข้อมูลชุดแรกโหลดครบแล้วค่อยตัดสินใจ (ครั้งเดียวต่อการเปิดแอป)
+function scheduleBackupNag(){
+  if(backupNagShown || backupNagTimer || !state.user) return;
+  backupNagTimer = setTimeout(() => { backupNagTimer = null; try{ maybeShowBackupNag(); }catch(e){ console.warn('backup nag', e); } }, 1500);
+}
+function backupNagWhich(){
+  if(!state.user || !state.orgLoaded || userBlocked() || isCompanyRep()) return null;
+  if(state.ccPending || state.projPending || state.whPending) return 'wait';
+  if(isAdmin()) return isBackupOverdue() ? 'admin' : null;
+  const dk = state.userDept;
+  if(!dk || state.activeDept !== dk || !canExportDept(dk)) return null;
+  return deptExportOverdue(dk) && activeDeptHasCurrentYearData() ? 'dept' : null;
+}
+function maybeShowBackupNag(){
+  if(backupNagShown) return;
+  const w = backupNagWhich();
+  if(w === 'wait' || (w && anyModalOpen())){ scheduleBackupNag(); return; } // ยังโหลดไม่ครบ/มีหน้าต่างอื่นเปิดอยู่ → รอรอบหน้า
+  backupNagShown = true; // ตัดสินแล้วสำหรับการเปิดแอปครั้งนี้
+  if(!w || backupNagSnoozed()) return;
+  document.getElementById('backupNagBody').innerHTML = w === 'admin' ? backupNagAdminHtml() : backupNagDeptHtml();
+  document.getElementById('backupNagModal').classList.toggle('bn-glass', w === 'dept');
+  openModal('backupNagModal');
+}
+// ภาพลายเส้นช่างหมวกเหลืองชูนิ้ว + ไอคอนไฟล์ Excel ลงเครื่อง (SVG ในตัว ไม่ต้องโหลดรูป)
+const BN_ART_SVG = '<svg class="bny-art" viewBox="0 0 260 200" aria-hidden="true"><g fill="none" stroke="#1C2B33" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><g stroke-width="2.2"><path d="M40 22h18l10 10v26M40 22c-3 0-5 2-5 5v31"/><path d="M58 22v10h10"/><g stroke="#1F8A4C"><rect x="41" y="34" width="20" height="16" rx="1.5"/><path d="M41 42h20M51 34v16"/></g><path d="M51 56v18M44 67l7 7 7-7" stroke="#1F8A4C"/><path d="M28 66v8a4 4 0 0 0 4 4h38a4 4 0 0 0 4-4v-8"/></g><g stroke="#E8A33D" stroke-width="3"><path d="M97 78l-5-8M108 72l1-10M120 78l7-6"/></g><defs><clipPath id="bnc-hat"><path d="M126 90c-3-28 12-52 34-54 12 0 16 12 13 26-3 16-18 26-47 28z"/></clipPath><pattern id="bnh-hat" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(-35)"><path d="M0 2.5h5" stroke="#F2B632" stroke-width="2.4" stroke-linecap="butt"/></pattern><clipPath id="bnc-band"><path d="M112 160c10-10 30-6 36 8l4 32h-40zM178 196c-2-20 6-46 22-50 12-3 16 20 14 54z"/></clipPath><pattern id="bnh-band" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(-35)"><path d="M0 2.5h5" stroke="#B5D334" stroke-width="2.4" stroke-linecap="butt"/></pattern><clipPath id="bnc-sleeve"><path d="M72 200c-3-22 2-44 16-52 12-6 22 4 21 20-1 16-12 28-37 32z"/></clipPath><pattern id="bnh-sleeve" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(-35)"><path d="M0 2.5h5" stroke="#D8C6A2" stroke-width="2.4" stroke-linecap="butt"/></pattern><clipPath id="bnc-shirt"><path d="M100 200c-2-26 10-48 30-56 18-6 30 4 28 22-2 20-20 34-58 34zM196 150c20-6 44 8 46 50h-34c-10-14-16-34-12-50zM82 150l26-2 2 20-30 2z"/></clipPath><pattern id="bnh-shirt" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(-35)"><path d="M0 2.5h5" stroke="#D8C6A2" stroke-width="2.4" stroke-linecap="butt"/></pattern></defs><g clip-path="url(#bnc-hat)"><path d="M136 78c0-27 13-42 29-42s29 15 29 42zM127 81c2-3 6-4 10-4h56c4 0 8 1 10 4 1 3-1 5-4 5h-68c-3 0-5-2-4-5z" fill="#F2B632" stroke="none" opacity=".9" transform="translate(3 2.5)"/></g><g clip-path="url(#bnc-band)"><path d="M134 142l14 8-4 50h-25zM196 142l-14 8 4 50h25z" fill="#B5D334" stroke="none" opacity=".9" transform="translate(3 2.5)"/></g><g clip-path="url(#bnc-sleeve)"><path d="M84.7 131.5h17.6l4 68.5H78.7z" fill="#D8C6A2" stroke="none" opacity=".9" transform="translate(3 2.5)"/></g><g clip-path="url(#bnc-shirt)"><path d="M142 140l-8 2-15 58h-13v-28c0-8 1-14 4-18 6-6 17-11 32-14zM188 140c22 4 37 10 45 21 6 10 8 25 8 39h-30l-15-58zM148 150h34l4 50h-42zM84 156l20-2 1 10-22 2z" fill="#D8C6A2" stroke="none" opacity=".9" transform="translate(3 2.5)"/></g><g><path d="M136 78c0-27 13-42 29-42s29 15 29 42"/><path d="M159 37c-3 12-3 26-3 39M171 37c3 12 3 26 3 39" stroke-width="1.8"/><path d="M127 81c2-3 6-4 10-4h56c4 0 8 1 10 4 1 3-1 5-4 5h-68c-3 0-5-2-4-5z"/><path d="M143 87c0 22 9 37 22 37s22-15 22-37"/><path d="M143 95c-4-1-7 2-6 6s4 5 7 4M187 95c4-1 7 2 6 6s-4 5-7 4"/><path d="M154 94l6-2M170 92l6 2"/><circle cx="157" cy="101" r="1.9" fill="#1C2B33"/><circle cx="173" cy="101" r="1.9" fill="#1C2B33"/><path d="M165 104c-2 4-2 7 1 8"/><ellipse cx="164" cy="116" rx="2.3" ry="2.8"/><path d="M156 123v9M174 123v9"/><path d="M156 132l9 10 9-10"/><path d="M156 131l-14 12 16 7 7-7M174 131l14 12-16 7-7-7"/><path d="M142 140c-15 3-26 8-32 14-3 4-4 10-4 18"/><path d="M188 140c22 4 37 10 45 21 6 10 8 25 8 39"/><path d="M134 142l-15 58M148 150l-4 50M196 142l15 58M182 150l4 50"/><path d="M205 147l12 53"/><path d="M165 150v50" stroke-width="1.6"/><text x="138" y="165" transform="rotate(-12 138 165)" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="14" stroke-width="1.2">P</text><text x="134" y="181" transform="rotate(-12 134 181)" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="14" stroke-width="1.2">E</text><text x="130" y="197" transform="rotate(-12 130 197)" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="14" stroke-width="1.2">A</text><text x="192" y="165" transform="rotate(12 192 165)" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="14" stroke-width="1.2">P</text><text x="196" y="181" transform="rotate(12 196 181)" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="14" stroke-width="1.2">E</text><text x="200" y="197" transform="rotate(12 200 197)" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="14" stroke-width="1.2">A</text><path d="M84.7 131l-6 69M102.3 131l4 69M84.7 131.5h17.6"/><path d="M84 156l20-2M83 166l22-2"/><g transform="translate(93.5 131) scale(0.9) translate(-78 -121)" stroke-width="2.55"><path d="M70 120.5C68.5 114 67.5 108 67.5 101V91.25a3.75 3.75 0 0 1 7.5 0V100.5"/><path d="M67.5 101.2c2.5.3 5 .1 7.5-.7"/><path d="M75 92V87.5a4 4 0 0 1 8 0V98M75 98.6c2.7.2 5.4-.1 8-.9"/><path d="M83 86V82.75a3.75 3.75 0 0 1 7.5 0V93"/><path d="M90.5 92V72a3.9 3.9 0 0 1 7.8 0V89"/><path d="M98.3 89C101 92 102.5 96 101 99.5L86 121"/><path d="M90.5 89l1.6 7c-5.6 3-10 9-11.4 16.5"/></g></g></g></svg>';
+function backupNagDeptHtml(){
+  const dk = state.userDept, d = deptByKey(dk), abbr = escapeHtml(d ? (d.abbr || d.name) : dk), i = deptExportInfo(dk), y = currentBudgetYear();
+  const line = i ? `แผนก ${abbr} ไม่ได้สำรองมา <b>${i.days} วัน</b>` : `แผนก ${abbr} ยังไม่ได้สำรองข้อมูลปี ${y}`;
+  const sub = i ? `ล่าสุดโดย ${escapeHtml(i.by || 'ไม่ทราบชื่อ')} · ${thaiDateLabel(i.at)}` : 'ยังไม่มีใครในแผนกสำรองของปีนี้';
+  return `<button type="button" class="bny-x" onclick="snoozeBackupNag()" aria-label="ปิด (ไว้คราวหน้า)">✕</button>
+    <div class="bny"><div class="bny-stage">${BN_ART_SVG}</div><h2>ถึงเวลาสำรองข้อมูลแล้วนะครับ</h2><p class="bny-line">${line}</p><p class="bny-sub">${sub}</p></div>
+    <div class="bny-act"><button type="button" class="btn bny-ghost" onclick="snoozeBackupNag()">ไว้คราวหน้า</button><button type="button" class="btn btn-primary" onclick="closeModal('backupNagModal'); exportYearToExcel(${y})">ส่งออกตอนนี้</button></div>`;
+}
+function backupNagAdminHtml(){
+  const last = state.orgSettings && state.orgSettings.lastBackupAt;
+  const days = last ? Math.floor((Date.now() - last) / 864e5) : null;
+  const lead = last ? `สำรองข้อมูลทั้งหมดครั้งล่าสุด <b>${days} วัน</b> ที่แล้ว (${thaiDateLabel(last)})` : `ยังไม่เคยสำรองข้อมูลทั้งหมดเลย`;
+  const rows = DEPARTMENTS.map(d => { const i = deptExportInfo(d.key);
+    const st = !i ? '<td class="never">ปีนี้ยังไม่เคย</td>' : `<td class="${i.days >= DEPT_EXPORT_DAYS ? 'late' : 'ok'}">${i.days ? i.days + ' วันก่อน' : 'วันนี้'}</td>`;
+    return `<tr><td>${escapeHtml((d.abbr ? d.abbr + ' ' : '') + d.name)}</td>${st}</tr>`; }).join('');
+  return `<div class="bn-ic">🗄️</div><h2>ยังไม่ได้สำรองข้อมูลทั้ง ${escapeHtml(OFFICE_NAME ? 'กฟส.' + OFFICE_NAME : 'หน่วยงาน')}</h2><p class="bn-lead">${lead}</p>
+    <div class="bn-meta" style="padding:6px 12px 2px">การส่งออก Excel ของแต่ละแผนก (ปีงบ ${currentBudgetYear()})<table>${rows}</table></div>
+    <div class="modal-actions"><button class="btn btn-outline" onclick="snoozeBackupNag()">ไว้ทีหลัง</button><button class="btn btn-primary" onclick="closeModal('backupNagModal'); downloadBackup()">💾 สำรองข้อมูลทั้งหมด</button></div>`;
+}
+
 /* ============ backup export (admin) ============ */
 // A full export of everything in Firestore (all cost centers + WBS project files + org settings),
 // downloaded straight to the admin's own computer as a dated JSON file. This is separate from the
@@ -9595,11 +9721,11 @@ async function submitOrgSettings(){
 // backups can be assumed to cover. state.orgSettings.lastBackupAt is shared across every admin (it
 // lives in settings/org, not localStorage), so the "overdue" reminder reflects whether ANYONE on
 // the team has backed up recently, not just the browser currently open.
-const BACKUP_REMINDER_DAYS = 30;
+const BACKUP_REMINDER_DAYS = 14; // เท่ากับเกณฑ์เตือนแผนก (DEPT_EXPORT_DAYS)
 function isBackupOverdue(){
   const last = state.orgSettings && state.orgSettings.lastBackupAt;
   if(!last) return true;
-  return (Date.now() - last) > BACKUP_REMINDER_DAYS * 24 * 60 * 60 * 1000;
+  return (Date.now() - last) >= BACKUP_REMINDER_DAYS * 24 * 60 * 60 * 1000;
 }
 async function downloadBackup(){
   if(!isAdmin()){ alert('เฉพาะแอดมินเท่านั้นที่สำรองข้อมูลทั้งหมดได้'); return; }
@@ -9668,6 +9794,90 @@ async function downloadBackup(){
   }catch(e){
     console.error('บันทึกเวลาสำรองข้อมูลล่าสุดไม่สำเร็จ', e);
   }
+  // คู่กับ JSON: Excel รวมทุกแผนก (ปีงบปัจจุบัน) ไว้ให้คนอ่าน — ใช้ข้อมูลชุดเดียวกับที่เพิ่งดึงมา ไม่อ่านฐานข้อมูลซ้ำ
+  try{
+    const ExcelJS = await loadExcelLib();
+    const built = buildAdminBackupWorkbook(ExcelJS, { costCenters, constructionProjects, warehouseFiles }, currentBudgetYear());
+    await downloadWorkbook(built.wb, built.filename);
+  }catch(e){
+    console.error(e);
+    alert('สำรองไฟล์ JSON เรียบร้อยแล้ว แต่สร้างไฟล์ Excel รวมทุกแผนกไม่สำเร็จ: ' + e.message);
+  }
+}
+
+/* ---- Excel รวมทุกแผนก (แอดมิน, คู่กับไฟล์สำรอง JSON): ตารางเดียวต่อเรื่อง มีคอลัมน์แผนก กรองใน Excel ได้ ----
+   ตัวเลขคิดแบบเดียวกับไฟล์ส่งออกของแผนก: ไม่นับรายการ/แฟ้มที่อยู่ในถังขยะ, ยอดตัดงบ = entryLedgerAmount */
+function buildAdminBackupWorkbook(ExcelJS, data, year){
+  const Y = Number(year);
+  const deptName = k => { const d = deptByKey(k); return d ? ((d.abbr ? d.abbr + ' ' : '') + d.name) : (k || '—'); };
+  const order = k => { const i = DEPARTMENTS.findIndex(d => d.key === k); return i < 0 ? 999 : i; };
+  const byDept = (a, b) => order(a.deptKey) - order(b.deptKey);
+  const who = e => (e.addedByName || '') + (e.addedByRealName ? ' (บันทึกโดย ' + e.addedByRealName + ')' : '');
+  const ccs = (data.costCenters || []).filter(c => !c.deletedAt && Number(c.year) === Y).sort((a, b) => byDept(a, b) || String(a.code || '').localeCompare(String(b.code || '')));
+  const projs = (data.constructionProjects || []).filter(p => !p.deletedAt && projectInYear(p, Y)).sort((a, b) => byDept(a, b) || String(a.wbs || '').localeCompare(String(b.wbs || '')));
+  const files = (data.warehouseFiles || []).filter(f => !f.deletedAt && Number(f.year) === Y).sort((a, b) => byDept(a, b) || String(a.wbs || '').localeCompare(String(b.wbs || '')));
+  const wtName = k => (WORK_TYPES.find(w => w.key === k) || {}).name || k;
+  // ต่อแผนก: books = งบแต่ละศูนย์ต้นทุน/แฟ้ม, rows = รายการจ่ายทุกงบ (คอลัมน์เดียวกัน มีคอลัมน์ประเภทงบไว้กรอง)
+  const D = {}, dept = k => D[k] || (D[k] = { books: [], rows: [] });
+  ccs.forEach(cc => {
+    const items = cc.items || [], codes = new Set(items.map(i => i.code)), label = {};
+    items.forEach(i => { label[i.code] = i.label || ''; });
+    const rows = sortEntriesForExport(cc.entries || []);
+    const budget = items.reduce((t, i) => t + (Number(i.budget) || 0), 0);
+    const paid = rows.filter(e => codes.has(e.itemCode)).reduce((t, e) => t + entryLedgerAmount(e), 0);
+    dept(cc.deptKey).books.push(['งบทำการ', cc.code || '', cc.name || '', budget, paid, budget - paid, '']);
+    rows.forEach(e => dept(cc.deptKey).rows.push(['งบทำการ', cc.code || '', cc.name || '', (e.itemCode || '') + ' ' + (codes.has(e.itemCode) ? label[e.itemCode] : '(รายการบัญชีถูกลบ)'), e.date || '', xlDescText(e), Number(e.amount) || 0, Number(e.tax) || 0, entryLedgerAmount(e), who(e)]));
+  });
+  projs.forEach(p => {
+    const live = {}; let amount100 = 0;
+    Object.entries(p.departments || {}).filter(([, wt]) => !wt.deletedAt).forEach(([wk, wt]) => Object.entries(wt.budgets || {}).forEach(([ck, cat]) => { live[wk + '|' + ck] = cat.label || ck; amount100 += Number(cat.amount100) || 0; }));
+    const rows = sortEntriesForExport(p.entries || []);
+    const fundInfo = projFundInfo(p), fundAlloc = projFundAlloc(p, fundInfo);
+    const usable = fundAlloc ? fundInfo.R : money(amount100 * USABLE_RATIO);
+    const paid = rows.filter(e => (e.workTypeKey + '|' + e.catKey) in live).reduce((t, e) => t + entryLedgerAmount(e), 0);
+    dept(p.deptKey).books.push(['งบงาน WBS', p.wbs || '', p.name || '', usable, paid, usable - paid, p.closed ? 'ปิดงานแล้ว' : 'กำลังดำเนินการ']);
+    rows.forEach(e => dept(p.deptKey).rows.push(['งบงาน WBS', p.wbs || '', p.name || '', wtName(e.workTypeKey) + ' · ' + (live[e.workTypeKey + '|' + e.catKey] || '(หมวดถูกลบ)'), e.date || '', xlDescText(e), Number(e.amount) || 0, Number(e.tax) || 0, entryLedgerAmount(e), who(e)]));
+  });
+  files.forEach(f => {
+    const rows = sortEntriesForExport(f.entries || []);
+    const budget = Number(f.budget) || 0, paid = rows.reduce((t, e) => t + entryLedgerAmount(e), 0);
+    dept(f.deptKey).books.push(['งบซื้อของ', f.wbs || '', f.name || '', budget, paid, budget - paid, f.closed ? 'ปิดงานแล้ว' : 'กำลังดำเนินการ']);
+    rows.forEach(e => dept(f.deptKey).rows.push(['งบซื้อของ', f.wbs || '', f.name || '', '', e.date || '', xlDescText(e), Number(e.amount) || 0, Number(e.tax) || 0, entryLedgerAmount(e), who(e)]));
+  });
+  const keys = Object.keys(D).sort((a, b) => order(a) - order(b) || String(a).localeCompare(String(b)));
+  // ชีตสรุป: แผนก × ประเภทงบ
+  const TYPES = ['งบทำการ', 'งบงาน WBS', 'งบซื้อของ'], sumRows = [];
+  keys.forEach(k => TYPES.forEach(t => { const bs = D[k].books.filter(b => b[0] === t); if(!bs.length) return;
+    const bud = bs.reduce((s, b) => s + b[3], 0), paid = bs.reduce((s, b) => s + b[4], 0);
+    sumRows.push([deptName(k), t, bs.length, money(bud), money(paid), money(bud - paid), bud ? paid / bud : 0]); }));
+  const wb = new ExcelJS.Workbook();
+  xlSummarySheet(ExcelJS, wb, `สรุปงบทุกแผนก · ${OFFICE_NAME ? 'กฟส.' + OFFICE_NAME : ''} · ปีงบประมาณ ${Y}`,
+    ['แผนก', 'ประเภทงบ', 'จำนวนศูนย์ต้นทุน/แฟ้ม', 'งบประมาณ (ใช้ได้)', 'ใช้ไปแล้ว', 'คงเหลือ', '% ที่ใช้ไป'], [40, 14, 22, 30, 18, 18, 18, 14], sumRows, 3, 6, 'สรุปทุกแผนก');
+  // ใต้ตารางสรุป: งบแต่ละศูนย์ต้นทุน / แฟ้มงาน ของทุกแผนก
+  const sws = wb.getWorksheet('สรุปทุกแผนก');
+  let r = 4 + sumRows.length + 2;
+  sws.getCell(r, 1).value = 'งบแต่ละศูนย์ต้นทุน / แฟ้มงาน';
+  sws.getCell(r, 1).font = { bold: true, size: 12, color: { argb: XL.ink } };
+  r++;
+  xlTableHead(sws, r, ['แผนก', 'ประเภทงบ', 'รหัส / หมายเลขงาน', 'ชื่อศูนย์ต้นทุน / งาน', 'งบประมาณ (ใช้ได้)', 'ใช้ไปแล้ว', 'คงเหลือ', 'สถานะ'], 4, 6);
+  r++;
+  keys.forEach(k => D[k].books.forEach(b => { xlDataRow(sws, r, [deptName(k), ...b.slice(0, 3), money(b[3]), money(b[4]), money(b[5]), b[6]], 4, 6); r++; }));
+  // ชีตละแผนก: รายการจ่ายทุกงบของแผนกนั้น หัวตารางตรึงไว้ มีตัวกรองทุกคอลัมน์
+  const used = new Set(['สรุปทุกแผนก']);
+  const HEAD = ['ประเภทงบ', 'รหัส / หมายเลขงาน', 'ชื่อศูนย์ต้นทุน / งาน', 'บัญชี / หมวดงบ', 'วันที่', 'รายการ', 'จำนวนเงิน', 'ภาษี', 'ยอดตัดงบ', 'ผู้บันทึก'];
+  keys.forEach(k => {
+    const d = deptByKey(k), // ชื่อแท็บใช้ชื่อย่อแผนก (ชื่อเต็มยาวเกิน 31 ตัวที่ Excel รับ จะโดนตัดกลางคำ) ชื่อเต็มอยู่แถวบนสุดของชีต
+    ws = wb.addWorksheet(safeSheetName(d ? (d.abbr || d.name) : k, used));
+    ws.columns = [12, 22, 32, 30, 12, 46, 14, 12, 14, 26].map(w => ({ width: w }));
+    ws.getCell(1, 1).value = `${deptName(k)} · ปีงบประมาณ ${Y} · ${D[k].rows.length} รายการ`;
+    ws.getCell(1, 1).font = { bold: true, size: 14, color: { argb: XL.ink } };
+    ws.mergeCells(1, 1, 1, HEAD.length);
+    xlTableHead(ws, 3, HEAD, 6, 8);
+    D[k].rows.forEach((row, i) => xlDataRow(ws, 4 + i, row, 6, 8));
+    ws.autoFilter = { from: { row: 3, column: 1 }, to: { row: 3, column: HEAD.length } };
+    ws.views = [{ state: 'frozen', ySplit: 3 }];
+  });
+  return { wb, filename: `budget-backup_${todayStr()}_ทุกแผนก_${Y}.xlsx` };
 }
 
 /* ============ trash (soft-deleted cost centers / WBS project files) ============ */
@@ -10176,8 +10386,8 @@ function xlTotalsBlock(ws, r, labels, values){
   });
   return r + 3; // +1 ค่า, +1 เว้นบรรทัดก่อนขึ้นกลุ่มแรก
 }
-function xlSummarySheet(ExcelJS, wb, title, header, widths, rows, moneyFrom, pctCol){
-  const ws = wb.addWorksheet('สรุปรวม');
+function xlSummarySheet(ExcelJS, wb, title, header, widths, rows, moneyFrom, pctCol, sheetName){
+  const ws = wb.addWorksheet(sheetName || 'สรุปรวม');
   ws.columns = widths.map(w=>({width:w}));
   ws.getCell(1,1).value = title;
   ws.getCell(1,1).font = {bold:true, size:14, color:{argb:XL.ink}};
@@ -10245,7 +10455,9 @@ async function downloadWorkbook(wb, filename){
 // mid-export whenever a colleague saves anything. Look it up fresh each time instead of holding a
 // detached node, and refuse a second run while one is still fetching.
 let exportInFlight = false;
-async function exportYearToExcel(){
+// ส่งออก Excel ทีเดียวได้ทุกงบของแผนก (งบทำการ + งบงาน WBS + งบซื้อของ ถ้าแผนกมี) เป็นไฟล์เดียว แยกชีต
+// ปีงบ = ปีที่เลือกอยู่ (ป๊อปอัพเตือนสำรองส่ง year = ปีปัจจุบันมาเอง)
+async function exportYearToExcel(yearArg){
   if(exportInFlight) return;
   exportInFlight = true;
   const label = '📊 ส่งออก Excel';
@@ -10255,22 +10467,21 @@ async function exportYearToExcel(){
     busy('⏳ กำลังโหลด...');
     const ExcelJS = await loadExcelLib();
     busy('⏳ กำลังรวบรวม...');
-    const dept = deptByKey(state.activeDept);
-    const deptLabel = dept ? dept.abbr+' '+dept.name : state.activeDept;
-    // Project mode has its own year filter in the sidebar (state.projYear, which can be 'all') —
-    // the global year picker only drives budget and warehouse mode. Export what the user is actually
-    // looking at, and name the file after that same year so the two can never disagree.
-    const projFilter = projYearFilter();
-    const yearLabel = state.appMode === 'project'
-      ? (projFilter === 'all' ? 'ทุกปี' : String(projFilter))
-      : String(state.activeYear);
-    let built;
-    if(state.appMode === 'project')        built = await buildProjectWorkbook(ExcelJS, deptLabel, yearLabel);
-    else if(state.appMode === 'warehouse') built = await buildWarehouseWorkbook(ExcelJS, deptLabel, yearLabel);
-    else                                   built = await buildBudgetWorkbook(ExcelJS, deptLabel, yearLabel);
-    if(!built){ alert('ปีงบประมาณ '+yearLabel+' ของแผนกนี้ยังไม่มีข้อมูลให้ส่งออก'); done(); return; }
+    const deptKey = state.activeDept;
+    const dept = deptByKey(deptKey);
+    const deptLabel = dept ? dept.abbr+' '+dept.name : deptKey;
+    const year = Number(yearArg || state.activeYear);
+    const yearLabel = String(year);
+    const wb = new ExcelJS.Workbook();
+    const used = new Set(['สรุปงบทำการ', 'สรุปงบงาน WBS', 'สรุปงบซื้อของ']);
+    let n = 0;
+    if(await buildBudgetWorkbook(ExcelJS, deptLabel, yearLabel, { wb, used, year, summaryName:'สรุปงบทำการ' })) n++;
+    if(await buildProjectWorkbook(ExcelJS, deptLabel, yearLabel, { wb, used, year, summaryName:'สรุปงบงาน WBS' })) n++;
+    if(isWarehouseModeAllowed(deptKey) && await buildWarehouseWorkbook(ExcelJS, deptLabel, yearLabel, { wb, used, year, summaryName:'สรุปงบซื้อของ' })) n++;
+    if(!n){ alert('ปีงบประมาณ '+yearLabel+' ของแผนกนี้ยังไม่มีข้อมูลให้ส่งออก'); done(); return; }
     busy('⏳ กำลังสร้างไฟล์...');
-    await downloadWorkbook(built.wb, built.filename);
+    await downloadWorkbook(wb, `คุมไม่ไหว_${deptLabel}_${yearLabel}.xlsx`);
+    recordDeptExport(deptKey, year);
   }catch(e){
     console.error(e);
     alert('ส่งออกไม่สำเร็จ: ' + e.message + '\n\nถ้าขึ้นว่าโหลดไม่สำเร็จ แปลว่าเครือข่ายของที่ทำงานบล็อกแหล่งดาวน์โหลดไลบรารีไว้ ลองใหม่อีกครั้งหรือแจ้งฝ่ายไอที');
@@ -10279,15 +10490,16 @@ async function exportYearToExcel(){
 }
 
 /* ---- โหมดคุมงบทั่วไป: ชีตละศูนย์ต้นทุน แบ่งกลุ่มตามรายการบัญชี ---- */
-async function buildBudgetWorkbook(ExcelJS, deptLabel, year){
+async function buildBudgetWorkbook(ExcelJS, deptLabel, year, into){
   // `year` is a display label (a string) used only for the filename — ccsForYear compares with ===
   // against the numeric cc.year, so it must get state.activeYear itself, not the label.
-  const ccs = ccsForYear(state.activeYear);
+  // into = { wb, used, summaryName, year }: เขียนต่อลงสมุดงานรวม (ส่งออกทีเดียวทุกงบของแผนก)
+  const ccs = ccsForYear(into ? into.year : state.activeYear);
   if(!ccs.length) return null;
   const COLS = 9;
   const WIDTHS = [13, 46, 14, 12, 14, 14, 15, 22, 26];
-  const wb = new ExcelJS.Workbook();
-  const used = new Set(['สรุปรวม']);
+  const wb = into ? into.wb : new ExcelJS.Workbook();
+  const used = into ? into.used : new Set(['สรุปรวม']);
   const summary = [];
   const sheets = [];
   const failed = [];
@@ -10318,7 +10530,7 @@ async function buildBudgetWorkbook(ExcelJS, deptLabel, year){
 
   xlSummarySheet(ExcelJS, wb, `คุมงบทั่วไป · ${deptLabel} · ปีงบประมาณ ${year}`,
     ['รหัสศูนย์ต้นทุน','ชื่อศูนย์ต้นทุน','ปีงบ','งบประมาณ','ใช้ไปแล้ว','คงเหลือ','% ที่ใช้ไป'],
-    [20, 44, 9, 16, 16, 16, 12], summary, 3, 6);
+    [20, 44, 9, 16, 16, 16, 12], summary, 3, 6, into && into.summaryName);
 
   for(const s of sheets){
     const ws = wb.addWorksheet(safeSheetName(s.cc.code || s.cc.name, used));
@@ -10358,13 +10570,13 @@ async function buildBudgetWorkbook(ExcelJS, deptLabel, year){
 }
 
 /* ---- โหมด WBS: ชีตละแฟ้มงาน แบ่งตามประเภทงาน แล้วแบ่งย่อยตามหมวดงบประมาณ ---- */
-async function buildProjectWorkbook(ExcelJS, deptLabel, year){
-  const projects = projectsForDept().filter(p=>projectMatchesYear(p));
+async function buildProjectWorkbook(ExcelJS, deptLabel, year, into){
+  const projects = projectsForDept().filter(p=> into ? projectInYear(p, into.year) : projectMatchesYear(p));
   if(!projects.length) return null;
   const COLS = 9;
   const WIDTHS = [13, 46, 14, 12, 14, 14, 15, 22, 26];
-  const wb = new ExcelJS.Workbook();
-  const used = new Set(['สรุปรวม']);
+  const wb = into ? into.wb : new ExcelJS.Workbook();
+  const used = into ? into.used : new Set(['สรุปรวม']);
   const summary = [];
   const sheets = [];
   const failed = [];
@@ -10406,7 +10618,7 @@ async function buildProjectWorkbook(ExcelJS, deptLabel, year){
 
   xlSummarySheet(ExcelJS, wb, `คุมงบโครงการก่อสร้าง · ${deptLabel} · ปีงบประมาณ ${year}`,
     ['หมายเลขงาน (WBS)','ชื่องาน','ปีงบ','งบ 100%','งบใช้ได้ 80%','ใช้ไปแล้ว','คงเหลือ','สถานะ'],
-    [30, 42, 9, 15, 15, 15, 15, 17], summary, 3);
+    [30, 42, 9, 15, 15, 15, 15, 17], summary, 3, undefined, into && into.summaryName);
 
   for(const s of sheets){
     const ws = wb.addWorksheet(safeSheetName(s.p.wbs || s.p.name, used));
@@ -10453,13 +10665,13 @@ async function buildProjectWorkbook(ExcelJS, deptLabel, year){
 }
 
 /* ---- โหมดคลังพัสดุ: ชีตละแฟ้มงบซื้อของ (งบก้อนเดียว ไม่มีหมวด) ---- */
-async function buildWarehouseWorkbook(ExcelJS, deptLabel, year){
-  const files = whFilesForYear();
+async function buildWarehouseWorkbook(ExcelJS, deptLabel, year, into){
+  const files = whFilesForYear(into ? into.year : undefined);
   if(!files.length) return null;
   const COLS = 7;
   const WIDTHS = [13, 50, 15, 15, 15, 22, 26];
-  const wb = new ExcelJS.Workbook();
-  const used = new Set(['สรุปรวม']);
+  const wb = into ? into.wb : new ExcelJS.Workbook();
+  const used = into ? into.used : new Set(['สรุปรวม']);
   const summary = [];
   const sheets = [];
   const failed = [];
@@ -10479,7 +10691,7 @@ async function buildWarehouseWorkbook(ExcelJS, deptLabel, year){
 
   xlSummarySheet(ExcelJS, wb, `คุมงบซื้อของ (WBS) · ${deptLabel} · ปีงบประมาณ ${year}`,
     ['หมายเลขงาน (WBS)','ชื่องาน','ปีงบ','งบประมาณ','ซื้อไปแล้ว','คงเหลือ','สถานะ'],
-    [30, 44, 9, 16, 16, 16, 17], summary, 3);
+    [30, 44, 9, 16, 16, 16, 17], summary, 3, undefined, into && into.summaryName);
 
   for(const s of sheets){
     const ws = wb.addWorksheet(safeSheetName(s.f.wbs || s.f.name, used));
@@ -14169,7 +14381,7 @@ function initAuthListener(){
     if(!user){
       state.user = null; state.userRole = 'member'; state.userStatus = 'approved';
       state.costCenters = []; state.activeCcId = null; state.activeItemKey = null; state.slipSelection = [];
-      state.orgSettings = {};
+      state.orgSettings = {}; state.orgLoaded = false; backupNagShown = false;
       state.projects = []; state.activeProjectId = null; state.activeWorkTypeKey = null; state.activeProjectCatKey = null; state.projectSlipSelection = [];
       state.whFiles = []; state.activeWhFileId = null; state.activeWhEntries = []; state.whSlipSelection = [];
       render();
@@ -14201,6 +14413,7 @@ function initAuthListener(){
     watchDeptAccess();
     orgUnsub = window.fb.subscribeOrgSettings((settings)=>{
       state.orgSettings = settings || {};
+      state.orgLoaded = true;
       festSyncSetting(state.orgSettings);
       render();
     });
@@ -14755,7 +14968,7 @@ function mOpenMore(){
     <div class="m-group">${modes.map(m => row(m.i, m.l, `mRun('switchAppMode(\\'${m.k}\\')')`, '', state.appMode === m.k ? 'on' : '')).join('')}
       ${row('swap', 'เปลี่ยนแผนก / ปีงบประมาณ', 'mCloseSheet();mOpenDrawer()', 'อยู่ในเมนูรายการงบ')}</div>
     <div class="m-group-h">เครื่องมือ</div>
-    <div class="m-group">${mTools().map(x => row(x.i, x.l, `mRun('${x.f.replace(/'/g, "\\'")}')`, x.dot ? 'ยังไม่ได้สำรองเกิน 30 วัน' : '')).join('')}</div>
+    <div class="m-group">${mTools().map(x => row(x.i, x.l, `mRun('${x.f.replace(/'/g, "\\'")}')`, x.dot ? 'ยังไม่ได้สำรองเกิน 14 วัน' : '')).join('')}</div>
     ${(() => { const sys = sysToolItems(); return sys.length > 1 ? `<div class="m-group-h">จัดการระบบ</div>
     <div class="m-group">${sys.map(x => `<button type="button" class="m-row" onclick="mRun('${x.f.replace(/'/g, "\\'")}')"><i>${mIco(x.i, 19)}</i><span>${x.l}${x.sub ? `<small>${x.sub}</small>` : ''}</span><b class="chev">${x.count ? `<em class="m-cnt">${x.count}</em>` : '›'}</b></button>`).join('')}</div>` : ''; })()}
     <div class="m-group-h">บัญชีของฉัน</div>
@@ -15404,7 +15617,7 @@ if(window.__fbReady) guardFbWritesWhenOffline(); else window.addEventListener('f
   });
 })();
 /* ============ เครดิตผู้พัฒนา — แก้ข้อความที่นี่ที่เดียว ทุกจุดเปลี่ยนตาม ============ */
-var APP_CREDIT = { name:'BETONG TECH.', unit:'ผปบ.กฟส.เบตง', tel:'14755', year:'2569', version:'2.8.9' };
+var APP_CREDIT = { name:'BETONG TECH.', unit:'ผปบ.กฟส.เบตง', tel:'14755', year:'2569', version:'2.9.0' };
 function appCreditHtml(lines){
   const c = APP_CREDIT;
   const l1 = `พัฒนาโดย <b>${escapeHtml(c.name)}</b> · ${escapeHtml(c.unit)}`;
