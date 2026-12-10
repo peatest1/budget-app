@@ -1268,6 +1268,19 @@ table.ledger .del-x:hover{color:var(--rust);}
 .tr-sheet .tr-letter{width:672px;}
 .tr-item{display:flex;align-items:center;gap:12px;border:1px solid var(--border-soft);border-radius:10px;padding:12px 14px;margin-bottom:9px;}
 .tr-item .main{flex:1;min-width:0;}
+/* v2.9.2: ช่องเลขที่ในรายการใบขอโอนใช้ชื่อคลาส main ซ้ำกับพื้นที่หลักของแอป จึงโดนระยะขอบ 28/40/60px และเส้นทองตกแต่งของหน้าหลักติดมาด้วย → ล้างออกเฉพาะในรายการนี้ */
+.tr-item > .main{padding:0;max-width:none;}
+/* v2.9.2: งบนอกหน้าคุมงบของแฟ้ม */
+.extra-note{margin:-6px 0 14px;font-size:12.5px;color:var(--text-muted);line-height:1.6;}
+.extra-note b{color:var(--text);font-weight:600;}
+.extra-help{font-size:12.5px;color:var(--text-muted);margin:-4px 0 12px;line-height:1.6;}
+.extra-tbl{width:100%;border-collapse:collapse;}
+.extra-tbl th{font-size:12px;font-weight:600;color:var(--text-muted);text-align:left;padding:0 6px 6px;}
+.extra-tbl td{padding:4px 6px;font-size:14px;}
+.extra-tbl td:first-child{white-space:nowrap;font-weight:600;padding-left:0;}
+.extra-tbl td.u{width:1%;color:var(--text-muted);font-size:13px;padding-right:0;}
+.extra-tbl input{width:100%;box-sizing:border-box;font-family:'JetBrains Mono',monospace;font-size:15px;text-align:right;padding:8px 10px;border:1px solid var(--border);border-radius:7px;background:#fff;color:var(--text);}
+.tr-item > .main::before{display:none;}
 .tr-item .no{font-weight:700;font-size:14px;}
 .tr-item .meta{font-size:12px;color:var(--text-muted);margin-top:2px;}
 .tr-item .amt{font-family:'JetBrains Mono';font-weight:700;color:var(--amber-dark);white-space:nowrap;}
@@ -1517,6 +1530,13 @@ table.ledger .del-x:hover{color:var(--rust);}
   .tr-grid > *, .tr-card, .tr-sheet-wrap{min-width:0;}
   .tr-head h2{flex:1 1 auto;font-size:18px;}
   .tr-head .spacer{display:none;}
+  /* รายการใบขอโอนงบบนมือถือ (v2.9.2): เดิมเรียงแถวเดียว ช่องเลขที่/วันที่ถูกบีบจนตัดคำทีละพยางค์
+     → เลขที่+วันที่เต็มบรรทัด / โอนรวม / ปุ่มเรียงเต็มความกว้างอีกบรรทัด */
+  .tr-item{flex-wrap:wrap;align-items:center;gap:8px 12px;}
+  .tr-item > .main{flex:1 1 100%;}
+  .tr-item > .amt{flex:1 1 100%;}
+  .tr-item > div:last-child{flex:1 1 100%;}
+  .tr-item > div:last-child > .btn{flex:1 1 0;white-space:nowrap;justify-content:center;}
   /* ตารางยอดในใบขอโอน: ชื่อหมวดตัดบรรทัดได้ เหลือที่ให้ช่องตัวเลขเห็นครบ */
   .tr-tbl td:first-child{white-space:normal;width:26%;}
   .tr-tbl input{padding:6px 4px;}
@@ -3024,6 +3044,24 @@ body.access-gated #mTabbar, body.access-gated #proxyBar{display:none !important;
     <div class="modal-actions">
       <button class="btn btn-outline" type="button" onclick="closeModal('fundModal')">ยกเลิก</button>
       <button class="btn btn-primary" type="button" onclick="saveFund()">บันทึก</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay hidden" id="extraModal">
+  <div class="modal" style="max-width:440px;">
+    <h2>ค่าพัสดุเข้างาน / ค่าดำเนินการ</h2>
+    <p class="modal-desc" id="extraDesc"></p>
+    <p class="extra-help">ยอดที่ใช้ได้เลย (ไม่คิด 80%) · รวมในการ์ดยอดของแฟ้ม และใบขอโอนงบดึงไปใช้เอง · เว้นว่าง = 0</p>
+    <table class="extra-tbl">
+      <tbody>
+        <tr><td>ค่าพัสดุเข้างาน</td><td><input type="text" inputmode="decimal" id="ex_material" placeholder="0.00" aria-label="ค่าพัสดุเข้างาน (บาท)"></td><td class="u">บาท</td></tr>
+        <tr><td>ค่าดำเนินการ</td><td><input type="text" inputmode="decimal" id="ex_operation" placeholder="0.00" aria-label="ค่าดำเนินการ (บาท)"></td><td class="u">บาท</td></tr>
+      </tbody>
+    </table>
+    <div class="modal-actions">
+      <button class="btn btn-outline" type="button" onclick="closeModal('extraModal')">ยกเลิก</button>
+      <button class="btn btn-primary" type="button" onclick="saveExtras()">บันทึก</button>
     </div>
   </div>
 </div>
@@ -5696,6 +5734,8 @@ function trAmountsFromProject(p){
     });
   });
   TR_ORDER.forEach(k=>{ out[k].approved = Math.round(out[k].approved*100)/100; out[k].actual = Math.round(out[k].actual*100)/100; });
+  // v2.9.2: ค่าพัสดุเข้างาน/ค่าดำเนินการที่กรอกไว้ในแฟ้ม → ใบขอโอนดึงไปเอง (แฟ้มที่ไม่ได้กรอก = 0 เหมือนเดิม)
+  const ex = projExtras(p); if(ex) TR_EXTRA_KEYS.forEach(k=> out[k] = {approved: ex[k].approved, actual: 0});
   return out;
 }
 function trNegCount(p){
@@ -5948,7 +5988,10 @@ function trRefreshAmounts(){
   const p = getProject(state.activeProjectId); if(!p || !state.trCur) return;
   const keep = {}; TR_EXTRA_KEYS.forEach(k=> keep[k] = (state.trCur.amounts || {})[k] || {approved:0, actual:0});
   state.trCur.amounts = trAmountsFromProject(p);
-  TR_EXTRA_KEYS.forEach(k=> state.trCur.amounts[k] = keep[k]);
+  // แฟ้มที่กรอกค่าพัสดุ/ค่าดำเนินการไว้ → ยอดอนุมัติใช้ตัวเลขล่าสุดจากแฟ้ม · ยอดใช้จริงกรอกในใบเสมอ (คงค่าเดิมของใบไว้)
+  // แฟ้มที่ยังไม่กรอก → คงค่าที่กรอกในใบนี้ไว้ทั้งสองช่อง
+  const ex = projExtras(p);
+  TR_EXTRA_KEYS.forEach(k=> state.trCur.amounts[k] = ex ? {approved: ex[k].approved, actual: keep[k].actual} : keep[k]);
   state.trCur.wbs = p.wbs; state.trCur.job = p.name;
   trApplyFundPct(state.trCur, p);
   trRender();
@@ -6041,7 +6084,7 @@ function trEditorHtml(p){
         <div class="tr-card">
           <h3>งบรวมทุกแผนกในแฟ้ม (บาท)</h3>
           <table class="tr-tbl"><thead><tr><th>หมวด</th><th>อนุมัติ ${t.approvedPct !== undefined ? fundPctText(t.approvedPct) : '80'}%</th><th>ใช้จริง</th></tr></thead><tbody>${amountRows}</tbody></table>${t.approvedPct !== undefined ? `<div class="tr-note" style="color:var(--teal);">แฟ้มนี้โอนงบจริงมาแล้ว ${fundPctText(t.approvedPct)}% — ช่องอนุมัติใช้ยอดที่โอนมาจริงของแต่ละหมวด</div>` : ''}
-          <div class="tr-note">สี่หมวดแรกดึงจากแฟ้มงานอัตโนมัติ · ค่าพัสดุเข้างานและค่าดำเนินการเป็นงบนอกหน้าคุมงบ กรอกเฉพาะในใบนี้ (เว้น 0 = ไม่แสดงแถวในรายงาน)</div>
+          <div class="tr-note">สี่หมวดแรกดึงจากแฟ้มงานอัตโนมัติ · ค่าพัสดุเข้างานและค่าดำเนินการ: ยอดอนุมัติดึงจากแฟ้ม (จัดการ → ค่าพัสดุเข้างาน / ค่าดำเนินการ) ยอดใช้จริงกรอกในใบนี้ (เว้น 0 = ไม่แสดงแถวในรายงาน)</div>
           <button class="btn btn-outline btn-sm" style="margin-top:9px" onclick="trRefreshAmounts()">↺ อัปเดตตัวเลขจากแฟ้มล่าสุด</button>
         </div>
         <div class="tr-card">
@@ -8314,6 +8357,46 @@ function projTotals(project){
 // (mirrors ccTotals's role in budget mode). Only reads the totalPaid field already precomputed on
 // each budget category, never the entries subcollection, so listing every project's % used costs
 // exactly the same as it does today — it doesn't scale with how many ledger entries exist.
+// v2.9.2: งบนอกหน้าคุมงบของแฟ้ม (ค่าพัสดุเข้างาน / ค่าดำเนินการ) — กรอกแค่ยอดเงิน (ยอดใช้ได้เลย ไม่คิด 80%) ไม่มียอดใช้จริง
+// เก็บที่ p.extraBudgets = { material:{approved}, operation:{approved} } · ไม่มีหรือเป็น 0 ทั้งหมด = null
+function projExtras(p){
+  const x = p && p.extraBudgets; if(!x || typeof x !== 'object') return null;
+  const out = {}; let any = false;
+  TR_EXTRA_KEYS.forEach(k=>{ const v = x[k] || {}; const a = money(Number(v.approved)||0); out[k] = {approved:a}; if(a) any = true; });
+  return any ? out : null;
+}
+// การ์ดยอดบนหน้าแฟ้มเท่านั้นที่รวมงบนอกหน้าคุมงบ (รายชื่อแฟ้ม / Excel / ยอดอื่นใช้ projTotals เดิม)
+function projCardTotals(p, totals){
+  const ex = projExtras(p); if(!ex) return totals;
+  const a = money(TR_EXTRA_KEYS.reduce((s,k)=> s + ex[k].approved, 0));
+  const usable80 = money(totals.usable80 + a);
+  return {...totals, amount100: money(totals.amount100 + a), usable80, remaining: money(usable80 - totals.totalPaid), extras: ex};
+}
+function extraNoteHtml(p, canManage){
+  const ex = projExtras(p); if(!ex) return '';
+  return `<div class="extra-note">รวม${TR_EXTRA_KEYS.filter(k=> ex[k].approved).map(k=> `${TR_CATS[k]} <b class="mono">${fmt(ex[k].approved)}</b> บาท`).join(' · ')}</div>`;
+}
+function openExtraModal(){
+  const p = getProject(state.activeProjectId); if(!p) return;
+  if(!canManageDept(p.deptKey)){ alert('เฉพาะผู้ดูแลแผนกและแอดมินเท่านั้นที่แก้ค่าพัสดุเข้างาน / ค่าดำเนินการของแฟ้มได้'); return; }
+  document.getElementById('extraDesc').textContent = `${p.wbs} — ${p.name}`;
+  const ex = projExtras(p) || {};
+  TR_EXTRA_KEYS.forEach(k=>{ const v = ex[k] ? ex[k].approved : 0; document.getElementById(`ex_${k}`).value = v ? String(v) : ''; });
+  openModal('extraModal');
+}
+function saveExtras(){
+  const p = getProject(state.activeProjectId); if(!p) return;
+  const out = {}; let any = false;
+  for(const k of TR_EXTRA_KEYS){
+    const raw = document.getElementById(`ex_${k}`).value.trim();
+    const n = raw === '' ? 0 : Number(raw.replace(/,/g, ''));
+    if(!(isFinite(n) && n >= 0)){ alert(`กรุณากรอก${TR_CATS[k]}เป็นตัวเลขตั้งแต่ 0 ขึ้นไป`); return; }
+    out[k] = {approved: money(n)}; if(n) any = true;
+  }
+  if(any) p.extraBudgets = out; else delete p.extraBudgets;
+  closeModal('extraModal');
+  saveProject(p); render();
+}
 function projTotalsCheap(project){
   let amount100=0, totalPaid=0;
   Object.values(project.departments||{}).filter(dept=>!dept.deletedAt).forEach(dept=>{
@@ -14102,7 +14185,7 @@ function renderProjectMain(){
     return;
   }
 
-  const totals = projTotals(p);
+  const totals = projCardTotals(p, projTotals(p));
   const remainCls = totals.remaining<0?'neg':'pos';
   const canManage = canManageDept(p.deptKey);
   // how many pooled categories are overspent right now — shown on the ขอโอนงบ button
@@ -14131,6 +14214,7 @@ function renderProjectMain(){
           { icon:'pen', label:'แก้ไขชื่อ / เลข WBS', fn:'openEditProjectModal()' },
           { icon:'plus', label:'เพิ่มประเภทงาน', fn:'openAddWorkTypeModal()' },
           { icon:'coin', label:'งบโอนจริงภายหลัง', fn:'openFundModal()' },
+          { icon:'coin', label:'ค่าพัสดุเข้างาน / ค่าดำเนินการ', fn:'openExtraModal()' },
           { icon:'lock', label:p.closed ? 'ยกเลิกปิดงาน' : 'ปิดงาน', fn:'toggleProjectClosed()' },
           { sep:true },
           { icon:'trash', label:'ลบแฟ้มงาน', fn:'deleteProject()', danger:true },
@@ -14146,7 +14230,7 @@ function renderProjectMain(){
       <div class="stat-box"><div class="label">${totals.fund && !totals.fund.waiting ? `งบโอนมาจริง (${fundPctText(totals.fund.pct)}%)` : 'งบใช้ได้ (80%)'}</div><div class="value">${fmt(totals.usable80)}</div></div>
       ${paidStatBoxHtml(totals)}
       <div class="stat-box remain"><div class="label">คงเหลือ</div><div class="value ${remainCls}">${fmt(totals.remaining)}</div></div>
-    </div>
+    </div>${extraNoteHtml(p, canManage)}
 
     <div class="dept-tabs">
   `;
@@ -14625,10 +14709,14 @@ function mCards(){
       .filter(p => projectMatchesYear(p) && (!p.closed || isProjectRecentlyClosed(p) || p.id === act))
       .sort((a,b) => String(a.wbs||'').localeCompare(String(b.wbs||'')))
       .forEach(p => {
-        const t = projTotalsCheap(p), paid = money(t.totalPaid);
+        const t = projTotalsCheap(p);
         const fu = projFundInfo(p), got = fu && !fu.waiting;
-        const usable = got ? fu.R : money(t.amount100 * USABLE_RATIO);
-        const pct = got ? wbsUsedPct({funded: true, usable80: fu.R, totalPaid: paid}) : (t.amount100 > 0 ? paid / t.amount100 * 100 : 0);
+        // v2.9.2: การ์ดรวมค่าพัสดุเข้างาน/ค่าดำเนินการของแฟ้ม (ยอดอนุมัติ = ยอดใช้ได้เลย) — แฟ้มที่ไม่ได้กรอกคิดเหมือนเดิมทุกตัว
+        const ex = projExtras(p), exA = ex ? money(TR_EXTRA_KEYS.reduce((s,k)=> s + ex[k].approved, 0)) : 0;
+        const paid = money(t.totalPaid);
+        const usable = money((got ? fu.R : money(t.amount100 * USABLE_RATIO)) + exA);
+        const pct = ex ? (usable > 0 ? paid / usable * 80 : (paid > 0 ? 100 : 0))
+          : (got ? wbsUsedPct({funded: true, usable80: fu.R, totalPaid: paid}) : (t.amount100 > 0 ? paid / t.amount100 * 100 : 0));
         out.push({ id:p.id, kind:'งบโครงการ (WBS)', code:p.wbs, name:p.name, remain:money(usable - paid), paid, of:usable,
           ofLabel: got ? `งบโอนมาจริง ${fundPctText(fu.pct)}%` : 'งบใช้ได้ 80%', pct, cls:wbsGaugeClass(pct), mark80:true, closed:!!p.closed });
       });
@@ -14738,6 +14826,7 @@ function mManageItems(){
     return [
       { l:'แก้ไขชื่อ / เลข WBS', i:'pen', f:'openEditProjectModal()' },
       { l:'เพิ่มประเภทงาน', i:'addlist', f:'openAddWorkTypeModal()' },
+      { l:'ค่าพัสดุเข้างาน / ค่าดำเนินการ', i:'box', f:'openExtraModal()', sub:'รวมในการ์ดยอด และใบขอโอนดึงไปเอง' },
       { l:p.closed ? 'ยกเลิกปิดงาน' : 'ปิดงาน', i:'lock', f:'toggleProjectClosed()', sub:p.closed ? 'เปิดให้เพิ่มรายการได้อีกครั้ง' : 'ล็อกแฟ้ม ไม่ให้เพิ่มรายการจ่าย' },
       { l:'ลบแฟ้มงาน', i:'trash', f:'deleteProject()', danger:true, sub:'ย้ายไปถังขยะ กู้คืนได้ภายใน 30 วัน' },
     ];
@@ -15624,7 +15713,7 @@ if(window.__fbReady) guardFbWritesWhenOffline(); else window.addEventListener('f
   });
 })();
 /* ============ เครดิตผู้พัฒนา — แก้ข้อความที่นี่ที่เดียว ทุกจุดเปลี่ยนตาม ============ */
-var APP_CREDIT = { name:'BETONG TECH.', unit:'ผปบ.กฟส.เบตง', tel:'14755', year:'2569', version:'2.9.1' };
+var APP_CREDIT = { name:'BETONG TECH.', unit:'ผปบ.กฟส.เบตง', tel:'14755', year:'2569', version:'2.9.2' };
 function appCreditHtml(lines){
   const c = APP_CREDIT;
   const l1 = `พัฒนาโดย <b>${escapeHtml(c.name)}</b> · ${escapeHtml(c.unit)}`;
