@@ -1818,8 +1818,10 @@ table.ledger .del-x:hover{color:var(--rust);}
   /* ---------- หน้าเปิดแอป ---------- */
   .m-splash{
     display:flex;position:fixed;inset:0;z-index:200;align-items:center;justify-content:center;
+    /* v2.9.4: ขอบบนค่อยๆ ไล่เป็นสีเข้มเรียบ (#16212B) ให้กลืนกับแถบเวลาของ iPhone ไม่เห็นรอยต่อ · แสงทองเลื่อนลงมาเล็กน้อยให้ยังเห็นชัด */
     background:
-      radial-gradient(circle at 85% 12%, rgba(232,163,61,.35), rgba(232,163,61,0) 40%),
+      linear-gradient(to bottom, var(--ink) 0, rgba(22,33,43,.94) 36px, rgba(22,33,43,.72) 90px, rgba(22,33,43,.36) 160px, rgba(22,33,43,0) 240px),
+      radial-gradient(circle at 85% 20%, rgba(232,163,61,.35), rgba(232,163,61,0) 40%),
       radial-gradient(circle at 10% 92%, rgba(47,122,110,.5), rgba(47,122,110,0) 45%),
       radial-gradient(circle at 1.4px 1.4px, rgba(237,240,239,.07) 1.4px, transparent 0) 0 0/26px 26px,
       var(--ink);
