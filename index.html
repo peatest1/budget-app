@@ -15707,8 +15707,9 @@ function festLoginClear(){ document.querySelectorAll('#authScreen .fest-deco, #a
   const img = document.getElementById('mSplashLogo');
   if(src && img) img.setAttribute('src', src.getAttribute('src'));
   // v2.9.4: คอมก็มีหน้าเปิดแอป (เดิมมีแค่มือถือ) · โชว์อย่างน้อย 1.5 วินาทีทุกกรณี (ให้ทันเห็นโลโก้/ของตกแต่งเทศกาล)
-  // ล็อกอินค้างอยู่ → ปิดเมื่อเข้าแอปแล้ว / ยังไม่ล็อกอิน → ปิดเมื่อเช็กการล็อกอินเสร็จ · กันค้าง: ปิดเองไม่เกิน 3 วินาที
-  const SPLASH_MIN = 1500, SPLASH_MAX = 3000;
+  // ล็อกอินค้างอยู่ → ปิดเมื่อเข้าแอปแล้ว / ยังไม่ล็อกอิน → ปิดเมื่อเช็กการล็อกอินเสร็จ
+  // เน็ตช้า: รอจนรู้ผลจริง (เดิมปิดที่ 3 วินาที → คนที่ล็อกอินค้างไว้เห็นหน้าเข้าสู่ระบบแวบก่อนเข้าแอป) · กันค้างจริงๆ: ปิดเองที่ 15 วินาที
+  const SPLASH_MIN = 1500, SPLASH_MAX = 15000;
   const desk = !mOn();
   if(desk) sp.classList.add('d-on');
   const now = () => (window.performance && performance.now) ? performance.now() : Date.now();
