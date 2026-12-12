@@ -1889,6 +1889,29 @@ table.ledger .del-x:hover{color:var(--rust);}
 /* แถบข้าง: บรรทัดที่ 2 (ติดต่อ … เลขเวอร์ชัน) อยู่บรรทัดเดียวเสมอ — ยาวเกินกรอบไม่กี่ px ก็ไม่ปัดเลขเวอร์ชันลงบรรทัด 3 */
 .side-credit .cl2{white-space:nowrap;}
 .splash-credit{display:none;}
+/* v2.9.4: หน้าเปิดแอปบนคอม — หน้าตาเดียวกับมือถือ (กฎของมือถืออยู่ใน @media ด้านบน จึงเขียนซ้ำเฉพาะคลาส d-on) */
+.m-splash.d-on{
+  display:flex;position:fixed;inset:0;z-index:200;align-items:center;justify-content:center;
+  background:
+    radial-gradient(circle at 85% 12%, rgba(232,163,61,.35), rgba(232,163,61,0) 40%),
+    radial-gradient(circle at 10% 92%, rgba(47,122,110,.5), rgba(47,122,110,0) 45%),
+    radial-gradient(circle at 1.4px 1.4px, rgba(237,240,239,.07) 1.4px, transparent 0) 0 0/26px 26px,
+    var(--ink);
+  transition:opacity .35s ease, visibility 0s linear .35s;
+}
+.m-splash.d-on.out{opacity:0;visibility:hidden;}
+.m-splash.d-on .m-splash-in{display:flex;flex-direction:column;align-items:center;gap:6px;color:#fff;animation:mPop .5s cubic-bezier(.2,.8,.2,1);zoom:1.25;}
+.m-splash.d-on img{width:92px;height:92px;border-radius:24px;box-shadow:0 18px 40px -14px rgba(0,0,0,.6);margin-bottom:10px;}
+.m-splash.d-on .fest-host img{margin-bottom:0;}
+.m-splash.d-on img:not([src]){visibility:hidden;}
+.m-splash.d-on .t{font:700 22px 'Noto Sans Thai',sans-serif;}
+.m-splash.d-on .s{font:500 12px 'Space Grotesk',sans-serif;color:#93A3AA;letter-spacing:.12em;}
+.m-splash.d-on .m-load{display:flex;gap:6px;margin-top:22px;}
+.m-splash.d-on .m-load i{width:7px;height:7px;border-radius:50%;background:var(--amber);animation:mBlink 1s infinite ease-in-out;}
+.m-splash.d-on .m-load i:nth-child(2){animation-delay:.15s;} .m-splash.d-on .m-load i:nth-child(3){animation-delay:.3s;}
+.m-splash.d-on .splash-credit{display:block;position:absolute;left:0;right:0;bottom:28px;text-align:center;color:#7C8B91;}
+.m-splash.d-on .splash-credit b{color:#C9D3D6;}
+@media (prefers-reduced-motion: reduce){ .m-splash.d-on .m-splash-in, .m-splash.d-on .m-load i{animation:none !important;} }
 @media (max-width:760px), (max-width:1000px) and (pointer:coarse){
   .splash-credit{display:block;position:absolute;left:0;right:0;bottom:calc(26px + env(safe-area-inset-bottom));text-align:center;color:#7C8B91;}
   .splash-credit b{color:#C9D3D6;}
@@ -14509,6 +14532,7 @@ function renderProjectCatDetail(p, workTypeKey, wtName, networkNo, catKey, cat, 
 /* ============ init ============ */
 function initAuthListener(){
   window.fb.onAuthChange(async (user)=>{
+    window.__authKnown = true;   // v2.9.4: หน้าเปิดแอปบนคอมรู้ว่าเช็กการล็อกอินเสร็จแล้ว
     if(ccUnsub){ ccUnsub(); ccUnsub = null; }
     if(orgUnsub){ orgUnsub(); orgUnsub = null; }
     if(projectsUnsub){ projectsUnsub(); projectsUnsub = null; }
@@ -15666,7 +15690,7 @@ function festLoginClear(){ document.querySelectorAll('#authScreen .fest-deco, #a
     if(!k) return;
     festLoginApply(k);
     const img = document.getElementById('mSplashLogo');
-    if(img && img.parentNode && mOn()){ const host = document.createElement('span'); host.className = 'fest-host'; img.parentNode.insertBefore(host, img); host.appendChild(img); festDecorate(k, host, img); }
+    if(img && img.parentNode){ const host = document.createElement('span'); host.className = 'fest-host'; img.parentNode.insertBefore(host, img); host.appendChild(img); festDecorate(k, host, img); }
     // เข้าแอปแล้ว (หน้าเข้าสู่ระบบถูกซ่อน) → เอาของตกแต่งออก ระหว่างใช้งานไม่มีภาระเลย / ออกจากระบบกลับมา → ใส่กลับ
     const auth = document.getElementById('authScreen');
     if(auth && window.MutationObserver) new MutationObserver(() => {
@@ -15682,15 +15706,18 @@ function festLoginClear(){ document.querySelectorAll('#authScreen .fest-deco, #a
   const src = document.querySelector('.sidebar .brand-mark img');
   const img = document.getElementById('mSplashLogo');
   if(src && img) img.setAttribute('src', src.getAttribute('src'));
-  if(!mOn()){ sp.remove(); return; }
+  // v2.9.4: คอมก็มีหน้าเปิดแอป (เดิมมีแค่มือถือ) · โชว์อย่างน้อย 1.5 วินาทีทุกกรณี (ให้ทันเห็นโลโก้/ของตกแต่งเทศกาล)
+  // ล็อกอินค้างอยู่ → ปิดเมื่อเข้าแอปแล้ว / ยังไม่ล็อกอิน → ปิดเมื่อเช็กการล็อกอินเสร็จ · กันค้าง: ปิดเองไม่เกิน 3 วินาที
+  const SPLASH_MIN = 1500, SPLASH_MAX = 3000;
+  const desk = !mOn();
+  if(desk) sp.classList.add('d-on');
   const now = () => (window.performance && performance.now) ? performance.now() : Date.now();
   const t0 = now();
   const done = () => { sp.classList.add('out'); setTimeout(() => sp.remove(), 450); };
   const iv = setInterval(() => {
     const shell = document.getElementById('appShell');
-    const ready = shell && !shell.classList.contains('hidden');
-    // ล็อกอินค้างอยู่ → รอจนเข้าแอป / ยังไม่ล็อกอิน → ไม่มีอะไรมาบอก จึงปล่อยหน้าเข้าสู่ระบบหลังรอพอสมควร
-    if((ready && now() - t0 > 650) || now() - t0 > 2200){ clearInterval(iv); done(); }
+    const ready = (shell && !shell.classList.contains('hidden')) || (window.__authKnown && !state.user);
+    if((ready && now() - t0 > SPLASH_MIN) || now() - t0 > SPLASH_MAX){ clearInterval(iv); done(); }
   }, 80);
 })();
 /* ============ เน็ตหลุด: ป้ายเตือน + กันการบันทึก ============
@@ -15758,7 +15785,7 @@ if(window.__fbReady) guardFbWritesWhenOffline(); else window.addEventListener('f
   });
 })();
 /* ============ เครดิตผู้พัฒนา — แก้ข้อความที่นี่ที่เดียว ทุกจุดเปลี่ยนตาม ============ */
-var APP_CREDIT = { name:'BETONG TECH.', unit:'ผปบ.กฟส.เบตง', tel:'14755', year:'2569', version:'2.9.3' };
+var APP_CREDIT = { name:'BETONG TECH.', unit:'ผปบ.กฟส.เบตง', tel:'14755', year:'2569', version:'2.9.4' };
 function appCreditHtml(lines){
   const c = APP_CREDIT;
   const l1 = `พัฒนาโดย <b>${escapeHtml(c.name)}</b> · ${escapeHtml(c.unit)}`;
