@@ -3739,21 +3739,26 @@ body.access-gated #mTabbar, body.access-gated #proxyBar{display:none !important;
         noyear: query(col, where('deptKey', '==', deptKey), where('year', '==', null)),
         trash: query(col, where('deletedAt', '>', 0)),
       };
-      const parts = {}; let failed = false; const unsubs = [];
+      // v2.9.8: Firestore อาจส่งผลรอบแรกจากที่จำไว้ในเครื่อง (fromCache) ซึ่งยังไม่ครบ — เช่น ชุด "ปีนี้" ได้แค่แฟ้มที่ชุด
+      // "ยังไม่ปิดงาน" เพิ่งโหลดมา แฟ้มที่ปิดงานแล้วของปีนี้เลยหายไปตอนเปิดหน้าแรก → ครั้งแรกรอให้ทุกชุดได้ผลจากเซิร์ฟเวอร์ก่อน
+      // (เน็ตหลุด/ช้าเกิน 8 วินาที: แสดงเท่าที่มีไปก่อน แล้วอัปเดตเองเมื่อข้อมูลมาครบ)
+      const parts = {}, synced = {}; let failed = false, shown = false; const unsubs = [];
+      const giveUp = setTimeout(() => { shown = true; emit(); }, 8000);
       const emit = () => {
         if(failed || Object.keys(parts).length < Object.keys(qs).length) return;
+        if(!shown){ if(Object.keys(synced).length < Object.keys(qs).length) return; shown = true; clearTimeout(giveUp); }
         const byId = new Map();
         Object.values(parts).forEach(list => list.forEach(d => { if(d && d.deptKey === deptKey && d.id) byId.set(d.id, d); }));
         cb([...byId.values()]);
       };
       Object.entries(qs).forEach(([k, q]) => {
-        unsubs.push(onSnapshot(q, (snap) => { parts[k] = snap.docs.map(d => d.data()); emit(); }, (err) => {
+        unsubs.push(onSnapshot(q, (snap) => { parts[k] = snap.docs.map(d => d.data()); if(!(snap.metadata && snap.metadata.fromCache)) synced[k] = true; emit(); }, (err) => {
           console.error('subscribeProjectsScoped error', k, err);
-          if(failed) return; failed = true; unsubs.forEach(u => { try{ u(); }catch(e){} });
+          if(failed) return; failed = true; clearTimeout(giveUp); unsubs.forEach(u => { try{ u(); }catch(e){} });
           if(onFail) onFail(err);
         }));
       });
-      return () => { failed = true; unsubs.forEach(u => { try{ u(); }catch(e){} }); };
+      return () => { failed = true; clearTimeout(giveUp); unsubs.forEach(u => { try{ u(); }catch(e){} }); };
     },
     // v2.9.7: เติมช่องที่ขาดในแฟ้ม WBS เดิม (ครั้งเดียว) — อ่านในทรานแซกชันก่อน แล้วเติมเฉพาะช่องที่ยังไม่มี
     // makePatch(data) คืนช่องที่ต้องเติม (หรือ null) จึงไม่ทับค่าที่มีคนเพิ่งแก้ เช่น เพิ่งกดปิดงาน
@@ -15966,7 +15971,7 @@ if(window.__fbReady) guardFbWritesWhenOffline(); else window.addEventListener('f
   });
 })();
 /* ============ เครดิตผู้พัฒนา — แก้ข้อความที่นี่ที่เดียว ทุกจุดเปลี่ยนตาม ============ */
-var APP_CREDIT = { name:'BETONG TECH.', unit:'ผปบ.กฟส.เบตง', tel:'14755', year:'2569', version:'2.9.7' };
+var APP_CREDIT = { name:'BETONG TECH.', unit:'ผปบ.กฟส.เบตง', tel:'14755', year:'2569', version:'2.9.8' };
 function appCreditHtml(lines){
   const c = APP_CREDIT;
   const l1 = `พัฒนาโดย <b>${escapeHtml(c.name)}</b> · ${escapeHtml(c.unit)}`;
