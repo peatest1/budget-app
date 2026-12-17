@@ -3728,6 +3728,49 @@ body.access-gated #mTabbar, body.access-gated #proxyBar{display:none !important;
         console.error('subscribeProjects error', err);
       });
     },
+    // v2.9.7: โหลดแฟ้ม WBS เฉพาะที่ต้องใช้ แทนทุกปี — (1) ปีที่เลือกดู (หรือทุกปีถ้าเลือก "ทั้งหมด")
+    // (2) แฟ้มที่ยังไม่ปิดงานของทุกปี (3) แฟ้มไม่มีปี (4) แฟ้มในถังขยะ — รวมกันแล้วส่งให้แอปทีเดียว
+    // ส่งครั้งแรกเมื่อทุกชุดตอบกลับแล้ว (ไม่ให้รายการกระพริบ) · ชุดไหนพัง (เช่น ไม่มีดัชนี) → แจ้ง onFail ให้แอปกลับไปโหลดแบบเดิม
+    subscribeProjectsScoped: (deptKey, year, cb, onFail) => {
+      const col = collection(db, 'constructionProjects');
+      const qs = {
+        year: year === 'all' ? query(col, where('deptKey', '==', deptKey)) : query(col, where('deptKey', '==', deptKey), where('year', '==', Number(year))),
+        open: query(col, where('deptKey', '==', deptKey), where('closed', '==', false)),
+        noyear: query(col, where('deptKey', '==', deptKey), where('year', '==', null)),
+        trash: query(col, where('deletedAt', '>', 0)),
+      };
+      const parts = {}; let failed = false; const unsubs = [];
+      const emit = () => {
+        if(failed || Object.keys(parts).length < Object.keys(qs).length) return;
+        const byId = new Map();
+        Object.values(parts).forEach(list => list.forEach(d => { if(d && d.deptKey === deptKey && d.id) byId.set(d.id, d); }));
+        cb([...byId.values()]);
+      };
+      Object.entries(qs).forEach(([k, q]) => {
+        unsubs.push(onSnapshot(q, (snap) => { parts[k] = snap.docs.map(d => d.data()); emit(); }, (err) => {
+          console.error('subscribeProjectsScoped error', k, err);
+          if(failed) return; failed = true; unsubs.forEach(u => { try{ u(); }catch(e){} });
+          if(onFail) onFail(err);
+        }));
+      });
+      return () => { failed = true; unsubs.forEach(u => { try{ u(); }catch(e){} }); };
+    },
+    // v2.9.7: เติมช่องที่ขาดในแฟ้ม WBS เดิม (ครั้งเดียว) — อ่านในทรานแซกชันก่อน แล้วเติมเฉพาะช่องที่ยังไม่มี
+    // makePatch(data) คืนช่องที่ต้องเติม (หรือ null) จึงไม่ทับค่าที่มีคนเพิ่งแก้ เช่น เพิ่งกดปิดงาน
+    patchProjectMissingFields: (projectId, makePatch) => runTransaction(db, async (tx) => {
+      const ref = doc(db, 'constructionProjects', projectId);
+      const snap = await tx.get(ref);
+      if(!snap.exists()) return false;
+      const patch = makePatch(snap.data());
+      if(!patch || !Object.keys(patch).length) return false;
+      tx.update(ref, patch);
+      return true;
+    }),
+    // v2.9.7: หาแฟ้มที่หมายเลข WBS ซ้ำจากฐานข้อมูล (ทุกปี) ด้วยช่อง wbsKey (หมายเลขแบบมาตรฐาน)
+    findProjectsByWbsKey: async (deptKey, wbsKey) => {
+      const snap = await getDocs(query(collection(db, 'constructionProjects'), where('deptKey', '==', deptKey), where('wbsKey', '==', wbsKey)));
+      return snap.docs.map(d => d.data());
+    },
     // One-time, unfiltered read across every department — used only for the admin "backup" export.
     getAllProjectsOnce: async () => {
       const snap = await getDocs(collection(db, 'constructionProjects'));
@@ -8262,6 +8305,8 @@ function projectYearOptions(){
   projectsForDept().forEach(p=>{ const y = projectYearOf(p); if(y != null) ys.add(y); });
   (state.years || []).forEach(y=>ys.add(Number(y)));
   ys.add(Number(state.activeYear));
+  // v2.9.7: โหลดแฟ้มไม่ครบทุกปีแล้ว จึงไม่รู้ว่ามีแฟ้มปีไหนบ้าง → ให้เลือกย้อนหลังได้คงที่ 5 ปี (บางปีอาจไม่มีแฟ้ม)
+  if(projSubMode === 'scoped'){ const cur = currentBudgetYear(); for(let y = cur - 4; y <= cur; y++) ys.add(y); }
   return [...ys].filter(y=>!!y).sort((a,b)=>b-a);
 }
 // แฟ้มงานของปีงบที่ระบุ (แฟ้มที่ยังไม่มีปี นับรวมด้วย เหมือนตัวกรองปีในแถบข้าง)
@@ -8679,12 +8724,34 @@ function wbsDupLine(p){
 function showWbsDupHint(inputId, hintId, exceptId){
   const el = document.getElementById(hintId);
   if(!el) return;
-  const dups = findDuplicateWbs(document.getElementById(inputId).value, exceptId);
-  el.textContent = dups.length ? '⚠ หมายเลขงานนี้ซ้ำกับแฟ้ม ' + dups.map(wbsDupLine).join(', ') : '';
-  el.classList.toggle('show', dups.length > 0);
+  const val = document.getElementById(inputId).value;
+  const show = (dups) => { el.textContent = dups.length ? '⚠ หมายเลขงานนี้ซ้ำกับแฟ้ม ' + dups.map(wbsDupLine).join(', ') : ''; el.classList.toggle('show', dups.length > 0); };
+  show(findDuplicateWbs(val, exceptId));
+  // แฟ้มปีอื่นที่ไม่ได้โหลด: ถามฐานข้อมูลหลังหยุดพิมพ์ครู่หนึ่ง
+  clearTimeout(wbsHintTimer);
+  if(projSubMode === 'scoped' && normWbs(val)){
+    wbsHintTimer = setTimeout(async () => { const d = await findDuplicateWbsAll(val, exceptId); if(document.getElementById(inputId).value === val) show(d); }, 450);
+  }
 }
+// v2.9.7: โหลดแฟ้มไม่ครบทุกปีแล้ว → เช็กซ้ำกับฐานข้อมูลด้วย (ทุกปี รวมถังขยะ) ผ่านช่อง wbsKey
+async function findDuplicateWbsAll(wbs, exceptId){
+  const list = findDuplicateWbs(wbs, exceptId);
+  const k = normWbs(wbs);
+  if(projSubMode !== 'scoped' || !k) return list;
+  try{
+    const ids = new Set(list.map(p => p.id));
+    (await window.fb.findProjectsByWbsKey(state.activeDept, k)).forEach(p => { if(p && p.id !== exceptId && !ids.has(p.id)){ ids.add(p.id); list.push(p); } });
+  }catch(e){ console.error('findDuplicateWbsAll', e); }
+  return list.sort((a,b)=> (a.deletedAt ? 1 : 0) - (b.deletedAt ? 1 : 0));
+}
+async function confirmDuplicateWbsAsync(wbs, exceptId, doing){
+  return confirmDuplicateWbsList(wbs, await findDuplicateWbsAll(wbs, exceptId), doing);
+}
+let wbsHintTimer = null;
 function confirmDuplicateWbs(wbs, exceptId, doing){
-  const dups = findDuplicateWbs(wbs, exceptId);
+  return confirmDuplicateWbsList(wbs, findDuplicateWbs(wbs, exceptId), doing);
+}
+function confirmDuplicateWbsList(wbs, dups, doing){
   if(!dups.length) return true;
   return confirm('หมายเลขงาน ' + wbs + ' ซ้ำกับแฟ้มงานที่มีอยู่แล้ว\n\n'
     + dups.map(p=> '• ' + wbsDupLine(p)).join('\n')
@@ -8705,9 +8772,11 @@ async function submitNewProject(){
   const wbs = document.getElementById('npWbs').value.trim();
   const name = document.getElementById('npName').value.trim();
   if(!wbs || !name){ alert('กรุณากรอกหมายเลขงานและชื่องานให้ครบ'); return; }
-  if(!confirmDuplicateWbs(wbs, null, 'สร้างแฟ้มใหม่')) return;
+  if(!(await confirmDuplicateWbsAsync(wbs, null, 'สร้างแฟ้มใหม่'))) return;
   const project = {
     id: uid(), wbs, name, deptKey: state.activeDept,
+    // v2.9.7: ใส่ช่องที่ใช้ค้นหาตั้งแต่สร้าง (ยังไม่ปิดงาน / หมายเลขแบบมาตรฐาน)
+    closed: false, wbsKey: normWbs(wbs),
     // บันทึกปีงบไว้ตั้งแต่สร้าง เพื่อให้ตัวกรองปีในแถบข้างไม่ต้องเดาจากวันที่สร้าง (แก้ได้ทีหลังในหน้าแก้ไข)
     // ใช้ปีที่เลือกอยู่ในแถบข้างของโหมด WBS เอง (state.projYear) ไม่ใช่ปีของโหมดงบทั่วไป
     // ไม่งั้นเลือกดูปี 2570 แล้วสร้างแฟ้ม จะได้แฟ้มปี 2569 ที่ไม่โผล่ในลิสต์ที่ดูอยู่
@@ -8747,16 +8816,16 @@ function openEditProjectModal(){
     years.map(y=>`<option value="${y}" ${Number(y)===Number(cur)?'selected':''}>${y}</option>`).join('');
   openModal('editProjectModal');
 }
-function submitEditProject(){
+async function submitEditProject(){
   const p = getProject(state.activeProjectId);
   if(!p || !canManageDept(p.deptKey)){ alert('คุณไม่มีสิทธิ์แก้ไขแฟ้มงานนี้'); return; }
   const wbs = document.getElementById('epWbs').value.trim();
   const name = document.getElementById('epName').value.trim();
   if(!wbs || !name){ alert('กรุณากรอกให้ครบ'); return; }
   // เตือนเฉพาะตอนเปลี่ยนหมายเลขงาน — แก้แค่ชื่อ/ปีของแฟ้มที่ซ้ำอยู่แล้วไม่ต้องถามทุกครั้ง
-  if(normWbs(wbs) !== normWbs(p.wbs) && !confirmDuplicateWbs(wbs, p.id, 'เปลี่ยนเป็นหมายเลขนี้')) return;
+  if(normWbs(wbs) !== normWbs(p.wbs) && !(await confirmDuplicateWbsAsync(wbs, p.id, 'เปลี่ยนเป็นหมายเลขนี้'))) return;
   const yr = Number(document.getElementById('epYear').value);
-  p.wbs = wbs; p.name = name;
+  p.wbs = wbs; p.name = name; p.wbsKey = normWbs(wbs);
   if(yr) p.year = yr;   // ตั้งปีไว้ชัดเจน ระบบจะไม่เดาจากวันที่สร้างอีก
   closeModal('editProjectModal');
   saveProject(p); render();
@@ -9109,6 +9178,7 @@ function render(){
   syncActiveCcEntriesSubscription();
   syncActiveProjectEntriesSubscription();
   syncActiveWhEntriesSubscription();
+  syncProjectScope();
   renderRoleBadge();
   renderAccountRow();
   renderDeptWrap();
@@ -10192,17 +10262,89 @@ function subscribeActiveDeptData(){
     render();
     sweepExpiredTrash();
   });
-  projectsUnsub = window.fb.subscribeProjects(state.activeDept, (projects)=>{
-    state.projPending = false;
-    projects.forEach(normalizeProjectBudgets);
-    state.projects = projects;
-    const activeProj = projects.find(p=>p.id===state.activeProjectId);
-    if(state.activeProjectId && (!activeProj || activeProj.deletedAt)){
-      state.activeProjectId=null; state.activeWorkTypeKey=null; state.activeProjectCatKey=null;
+  startProjectsSubscription();
+}
+// ===== v2.9.7: โหลดแฟ้มงาน WBS เฉพาะที่ต้องใช้ =====
+// เดิมโหลดแฟ้มทุกปีของแผนกทุกครั้งที่เปิดแอป (ยิ่งใช้นานยิ่งช้า/กินโควตาอ่าน) → ตอนนี้โหลด: ปีที่เลือกดู + แฟ้มที่ยังไม่ปิดงานทุกปี
+// + แฟ้มไม่มีปี + แฟ้มในถังขยะ (เลือก "ทั้งหมด" → โหลดทุกปี) — ต้องให้แผนกนั้น "เติมช่อง" ครบก่อน (projFieldsReady ในตั้งค่าหน่วยงาน)
+// ก่อนหน้านั้นใช้แบบเดิม (โหลดทุกปี) แล้วเติมช่อง year / closed / wbsKey ที่ขาดให้แฟ้มเดิมทีละแฟ้ม เสร็จแล้วค่อยเปลี่ยนวิธีโหลด
+let projSubMode = null, projSubKey = null, projScopedBroken = false, projOrgWaitTimer = null, projOrgWaitOver = false;
+const projPatchBusy = {};
+function projFieldsReady(dept){ const r = state.orgSettings && state.orgSettings.projFieldsReady; return !!(r && dept && r[dept]); }
+function projScopeYear(){ const f = projYearFilter(); return f === 'all' ? 'all' : Number(f); }
+function projWantKey(){
+  const scoped = projFieldsReady(state.activeDept) && !projScopedBroken;
+  return state.activeDept + '|' + (scoped ? 'scoped|' + projScopeYear() : 'full');
+}
+function onProjectsSnapshot(projects){
+  state.projPending = false;
+  projects.forEach(normalizeProjectBudgets);
+  state.projects = projects;
+  const activeProj = projects.find(p=>p.id===state.activeProjectId);
+  if(state.activeProjectId && (!activeProj || activeProj.deletedAt)){
+    state.activeProjectId=null; state.activeWorkTypeKey=null; state.activeProjectCatKey=null;
+  }
+  render();
+  sweepExpiredTrash();
+  healProjectFields(projects);
+}
+function startProjectsSubscription(){
+  if(projectsUnsub){ projectsUnsub(); projectsUnsub = null; }
+  projSubKey = null; projSubMode = null;
+  if(!state.user || !state.activeDept) return;
+  // รอรู้ก่อนว่าแผนกนี้เติมช่องครบหรือยัง (ไม่งั้นต้องโหลดทุกปีฟรีๆ หนึ่งรอบ) — แต่รอไม่เกิน 2.5 วินาที
+  // ถ้าตั้งค่าหน่วยงานโหลดไม่ขึ้น (เน็ตมีปัญหา) ก็โหลดแฟ้มแบบเดิมไปก่อน แฟ้มงานจะได้ไม่ค้าง "กำลังโหลด"
+  if(!state.orgLoaded && !projOrgWaitOver){
+    if(!projOrgWaitTimer) projOrgWaitTimer = setTimeout(() => { projOrgWaitOver = true; if(!projectsUnsub) startProjectsSubscription(); }, 2500);
+    return;
+  }
+  const dept = state.activeDept, key = projWantKey();
+  projSubKey = key; state.projPending = true;
+  if(key.indexOf('|scoped|') > -1){
+    projSubMode = 'scoped';
+    projectsUnsub = window.fb.subscribeProjectsScoped(dept, projScopeYear(), onProjectsSnapshot, () => {
+      // ค้นแบบใหม่ไม่ได้ (เช่น ฐานข้อมูลยังไม่รองรับ) → กลับไปโหลดทุกปีแบบเดิมตลอดการใช้งานรอบนี้ ข้อมูลไม่หาย
+      projScopedBroken = true;
+      if(state.activeDept === dept) startProjectsSubscription();
+    });
+  } else {
+    projSubMode = 'full';
+    projectsUnsub = window.fb.subscribeProjects(dept, onProjectsSnapshot);
+  }
+}
+// เรียกทุกครั้งที่ render: เปลี่ยนปีที่ดู / แผนกเพิ่งเติมช่องครบ / ตั้งค่าหน่วยงานเพิ่งโหลดเสร็จ → เปลี่ยนชุดที่โหลดให้ตรง
+function syncProjectScope(){
+  if(!state.user || !state.activeDept || (!state.orgLoaded && !projOrgWaitOver) || userBlocked()) return;
+  if(projSubKey !== projWantKey()) startProjectsSubscription();
+}
+// ช่องที่แฟ้มเดิมยังขาด (คำนวณจากข้อมูลล่าสุดในฐานข้อมูลตอนเติม) — ไม่ขาดอะไรคืน null
+function projMissingPatch(d){
+  const patch = {};
+  if(d.year === undefined){ const y = fiscalYearOf(d.createdAt); patch.year = (y == null ? null : y); }
+  else if(d.year !== null && typeof d.year !== 'number'){ const n = Number(d.year); patch.year = isNaN(n) ? null : n; }
+  if(typeof d.closed !== 'boolean') patch.closed = !!d.closed;
+  const k = normWbs(d.wbs); if(d.wbsKey !== k) patch.wbsKey = k;
+  return Object.keys(patch).length ? patch : null;
+}
+async function healProjectFields(projects){
+  const dept = state.activeDept;
+  if(!dept || projPatchBusy[dept] || !state.user || userBlocked()) return;
+  const need = projects.filter(p => p.deptKey === dept && projMissingPatch(p));
+  const declare = projSubMode === 'full' && !projFieldsReady(dept);   // เห็นครบทุกแฟ้มแล้ว → เติมเสร็จประกาศว่าแผนกนี้พร้อม
+  if(!need.length && !declare) return;
+  projPatchBusy[dept] = true;
+  let ok = true;
+  try{
+    for(const p of need){
+      try{ await window.fb.patchProjectMissingFields(p.id, projMissingPatch); }
+      catch(e){ ok = false; console.error('healProjectFields', p.id, e); }
     }
-    render();
-    sweepExpiredTrash();
-  });
+    if(ok && declare && state.activeDept === dept){
+      const cur = (state.orgSettings && state.orgSettings.projFieldsReady) || {};
+      await window.fb.setOrgSettings({ projFieldsReady: { ...cur, [dept]: Date.now() } });
+    }
+  }catch(e){ console.error('healProjectFields', e); }
+  finally{ projPatchBusy[dept] = false; }
 }
 function switchDept(key){
   // สมาชิก/ผู้ดูแลแผนก สลับได้เฉพาะแผนกตัวเองกับแผนกที่ได้สิทธิ์ข้ามแผนก
@@ -15824,7 +15966,7 @@ if(window.__fbReady) guardFbWritesWhenOffline(); else window.addEventListener('f
   });
 })();
 /* ============ เครดิตผู้พัฒนา — แก้ข้อความที่นี่ที่เดียว ทุกจุดเปลี่ยนตาม ============ */
-var APP_CREDIT = { name:'BETONG TECH.', unit:'ผปบ.กฟส.เบตง', tel:'14755', year:'2569', version:'2.9.6' };
+var APP_CREDIT = { name:'BETONG TECH.', unit:'ผปบ.กฟส.เบตง', tel:'14755', year:'2569', version:'2.9.7' };
 function appCreditHtml(lines){
   const c = APP_CREDIT;
   const l1 = `พัฒนาโดย <b>${escapeHtml(c.name)}</b> · ${escapeHtml(c.unit)}`;
