@@ -2117,6 +2117,28 @@ body.access-gated #mTabbar, body.access-gated #proxyBar{display:none !important;
   .mb-act{width:100%;justify-content:flex-end;}
 }
 
+/* ---------- v2.9.9 พื้นที่เก็บข้อมูล (แอดมิน) ---------- */
+.st-modal{max-width:560px;position:relative;}
+.st-x{position:absolute;top:14px;right:16px;background:none;border:0;font-size:24px;line-height:1;color:var(--muted,#7a868b);cursor:pointer;}
+.st-hero{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:6px 0 2px;}
+.st-big{font-family:'Space Grotesk','Noto Sans Thai',sans-serif;font-size:34px;font-weight:700;color:var(--ink,#16212B);letter-spacing:-.5px;}
+.st-of{font-size:14px;color:var(--muted,#6b777c);}
+.st-bar{height:10px;border-radius:99px;background:#E6ECEA;overflow:hidden;margin:10px 0 6px;}
+.st-bar i{display:block;height:100%;border-radius:99px;background:#2F7A6E;min-width:3px;}
+.st-bar.warn i{background:#D99A2B;} .st-bar.bad i{background:#C4513A;}
+.st-split{font-size:12.5px;color:var(--muted,#6b777c);margin-bottom:14px;}
+.st-tbl{width:100%;border-collapse:collapse;font-size:14px;}
+.st-tbl th{font-weight:600;color:var(--muted,#6b777c);font-size:12.5px;text-align:left;padding:8px 6px;border-bottom:1px solid #E3E8E6;}
+.st-tbl td{padding:9px 6px;border-bottom:1px solid #EEF1F0;vertical-align:top;}
+.st-tbl th.n, .st-tbl td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;}
+.st-tbl tr.tot td{font-weight:700;border-bottom:0;}
+.st-grow{margin:14px 0 4px;padding:12px 14px;border-radius:12px;background:#F2F6F5;font-size:13.5px;line-height:1.65;}
+.st-grow b{color:var(--ink,#16212B);}
+.st-meta{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:14px;font-size:12.5px;color:var(--muted,#6b777c);}
+.st-meta button{border:1px solid #CFD8D5;background:#fff;border-radius:10px;padding:8px 14px;font:600 13px 'Noto Sans Thai',sans-serif;color:var(--ink,#16212B);cursor:pointer;}
+.st-meta button:disabled{opacity:.6;cursor:wait;}
+.st-note{font-size:12px;color:var(--muted,#7a868b);margin-top:10px;line-height:1.6;}
+.st-empty{padding:18px 4px 6px;font-size:14px;line-height:1.7;}
 /* ---------- เมนูจัดการระบบ ---------- */
 .sidebar > #roleBadgeWrap{z-index:6;}
 .sys-btn{background:none;border:1px solid rgba(255,255,255,.22);border-radius:6px;padding:3px 9px;font-size:11px;font-weight:600;color:#B7C2C6;cursor:pointer;font-family:'Noto Sans Thai',sans-serif;display:inline-flex;align-items:center;gap:5px;}
@@ -3227,6 +3249,14 @@ body.access-gated #mTabbar, body.access-gated #proxyBar{display:none !important;
 </div>
 
 <!-- Org settings modal (admin only) -->
+<!-- v2.9.9: พื้นที่เก็บข้อมูล (แอดมิน) -->
+<div class="modal-overlay hidden" id="storageModal">
+  <div class="modal st-modal">
+    <button type="button" class="st-x" onclick="closeModal('storageModal')" aria-label="ปิด">×</button>
+    <h2>พื้นที่เก็บข้อมูล</h2>
+    <div id="stBody"></div>
+  </div>
+</div>
 <div class="modal-overlay hidden" id="orgSettingsModal">
   <div class="modal">
     <h2>ตั้งค่าหน่วยงาน</h2>
@@ -3918,6 +3948,8 @@ body.access-gated #mTabbar, body.access-gated #proxyBar{display:none !important;
     getProjectEntriesOnce: async (projId) => (await getDocs(collection(db, 'constructionProjects', projId, 'entries'))).docs.map(d => d.data()),
     // ---- ใบขอโอนงบ: constructionProjects/{projId}/transfers/{transferId} ----
     // Documents only: they record what was asked for, and never touch the project's budgets.
+    // v2.9.9: อ่านทั้งคอลเลกชันครั้งเดียวพร้อมรหัสเอกสาร (ใช้นับพื้นที่ของ users / deptAccess / settings)
+    getCollectionWithIdsOnce: async (name) => (await getDocs(collection(db, name))).docs.map(d => ({ id: d.id, data: d.data() })),
     getTransfersOnce: async (projId) =>
       (await getDocs(collection(db, 'constructionProjects', projId, 'transfers'))).docs.map(d => d.data()),
     saveTransfer: (projId, t) => setDoc(doc(db, 'constructionProjects', projId, 'transfers', t.id), t),
@@ -9262,6 +9294,7 @@ function sysToolItems(){
   if(canExportDept(state.activeDept)) t.push({ e:'📊', i:'sheet', l: exportInFlight ? 'กำลังส่งออก...' : 'ส่งออก Excel', f:'exportYearToExcel()', id:'exportXlsxBtn', disabled: exportInFlight });
   if(isAdmin()){ const od = isBackupOverdue(); t.push({ e:'💾', i:'save', l:'สำรองข้อมูล', f:'downloadBackup()', warn: od, sub: od ? 'ยังไม่ได้สำรองเกิน 14 วัน' : '' }); }
   if(isAdmin()) t.push({ e:'🏢', i:'gear', l:'ตั้งค่าหน่วยงาน', f:'openOrgSettingsModal()' });
+  if(isAdmin()) t.push({ e:'🗄', i:'box', l:'พื้นที่เก็บข้อมูล', f:'openStorageModal()' });   // v2.9.9
   return t;
 }
 function mOpenSysSheet(){
@@ -9875,6 +9908,128 @@ async function deleteSigner(id){
 })();
 
 /* ============ org settings (admin) ============ */
+// ===== v2.9.9: พื้นที่เก็บข้อมูล (แอดมินเท่านั้น) =====
+// Firestore ไม่มีคำสั่งบอกขนาดที่ใช้จากในแอป → นับเองตามสูตรคำนวณขนาดของ Firestore (เอกสาร + ดัชนีค้นหาที่ Firestore สร้างให้อัตโนมัติ)
+// เป็นค่าประมาณ (ค่อนไปทางสูง เผื่อไว้) · ผลนับเก็บไว้ใน settings/org.storageStats → เปิดดูได้โดยไม่ต้องอ่านข้อมูลทุกครั้ง
+// นับใหม่อัตโนมัติตอนสำรองข้อมูล (อ่านข้อมูลครบอยู่แล้ว) หรือกด "ตรวจนับใหม่"
+const FS_QUOTA_BYTES = 1024 * 1024 * 1024;   // แผนฟรี (Spark) ได้พื้นที่ 1 GiB
+const ST_ROWS = [
+  ['ccEntries', 'รายการเบิกจ่ายงบทำการ'], ['cc', 'ศูนย์ต้นทุน (รวมรายการงบ)'],
+  ['projEntries', 'รายการเบิกจ่ายงาน WBS'], ['proj', 'แฟ้มงาน WBS'], ['transfers', 'ใบขอโอนงบ'],
+  ['whEntries', 'รายการเบิกจ่ายคลัง'], ['wh', 'แฟ้มคลัง'], ['sys', 'ผู้ใช้งาน สิทธิ์ และตั้งค่า'] ];
+const stEnc = (typeof TextEncoder !== 'undefined') ? new TextEncoder() : null;
+function fsStrSize(x){ const t = String(x); return (stEnc ? stEnc.encode(t).length : t.length * 3) + 1; }
+function fsIsTs(v){ return v && typeof v === 'object' && typeof v.seconds === 'number' && typeof v.nanoseconds === 'number'; }
+function fsValSize(v){
+  if(v === null || v === undefined) return 1;
+  if(typeof v === 'string') return fsStrSize(v);
+  if(typeof v === 'number' || fsIsTs(v)) return 8;
+  if(typeof v === 'boolean') return 1;
+  if(Array.isArray(v)) return v.reduce((n, x) => n + fsValSize(x), 0);
+  if(typeof v === 'object') return Object.keys(v).reduce((n, k) => n + fsStrSize(k) + fsValSize(v[k]), 0);
+  return 8;
+}
+// ดัชนีอัตโนมัติ: ทุกช่อง (และช่องย่อยใน map) มี 2 ชุด (เรียงขึ้น/ลง) · ช่องที่เป็นรายการ (array) มี 1 ชุดต่อค่าที่ไม่ซ้ำ
+function fsIndexSize(nameSize, obj, prefix){
+  let n = 0;
+  for(const k of Object.keys(obj || {})){
+    const v = obj[k], path = prefix ? prefix + '.' + k : k, fp = fsStrSize(path);
+    if(Array.isArray(v)){ const seen = new Set(); v.forEach(x => { const key = JSON.stringify(x); if(seen.has(key)) return; seen.add(key); n += nameSize + fp + fsValSize(x) + 32; }); continue; }
+    n += 2 * (nameSize + fp + fsValSize(v) + 32);
+    if(v && typeof v === 'object' && !fsIsTs(v)) n += fsIndexSize(nameSize, v, path);
+  }
+  return n;
+}
+function fsDocSize(path, data){
+  const nameSize = path.split('/').reduce((n, seg) => n + fsStrSize(seg), 0) + 16;
+  const fields = Object.keys(data || {}).reduce((n, k) => n + fsStrSize(k) + fsValSize(data[k]), 0);
+  return { data: nameSize + fields + 32, index: fsIndexSize(nameSize, data) };
+}
+function stInt(n){ return Number(n || 0).toLocaleString('en-US'); }
+function stFmtBytes(b){
+  if(b >= 1024 * 1024 * 1024) return (b / 1024 / 1024 / 1024).toFixed(2) + ' GB';
+  if(b >= 1024 * 1024) return (b / 1024 / 1024).toFixed(b >= 100 * 1024 * 1024 ? 0 : 2) + ' MB';
+  if(b >= 1024) return (b / 1024).toFixed(1) + ' KB';
+  return b + ' B';
+}
+// นับจากข้อมูลที่อ่านมาแล้ว (โครงเดียวกับไฟล์สำรอง: ข้อมูลแฟ้ม + entries/transfers) แล้วบันทึกผลไว้
+async function stComputeAndSave(costCenters, projects, whFiles, sys){
+  const rows = {}; ST_ROWS.forEach(([k]) => rows[k] = { count:0, data:0, index:0, yCount:0, yBytes:0 });
+  const yearAgo = Date.now() - 365 * 864e5;
+  let reads = 0;
+  const add = (k, path, d) => { const z = fsDocSize(path, d), r = rows[k]; r.count++; r.data += z.data; r.index += z.index; reads++;
+    const c = Number(d && d.createdAt); if(c && c >= yearAgo){ r.yCount++; r.yBytes += z.data + z.index; } };
+  const strip = (o, keys) => { const c = { ...o }; keys.forEach(k => delete c[k]); return c; };
+  (costCenters || []).forEach(cc => { add('cc', 'costCenters/' + cc.id, strip(cc, ['entries'])); (cc.entries || []).forEach(e => add('ccEntries', 'costCenters/' + cc.id + '/entries/' + e.id, e)); });
+  (projects || []).forEach(p => { add('proj', 'constructionProjects/' + p.id, strip(p, ['entries', 'transfers']));
+    (p.entries || []).forEach(e => add('projEntries', 'constructionProjects/' + p.id + '/entries/' + e.id, e));
+    (p.transfers || []).forEach(t => add('transfers', 'constructionProjects/' + p.id + '/transfers/' + t.id, t)); });
+  (whFiles || []).forEach(w => { add('wh', 'warehouseFiles/' + w.id, strip(w, ['entries'])); (w.entries || []).forEach(e => add('whEntries', 'warehouseFiles/' + w.id + '/entries/' + e.id, e)); });
+  (sys || []).forEach(x => { if(x.col === 'settings' && x.id === 'org') x.data = strip(x.data, ['storageStats']); add('sys', x.col + '/' + x.id, x.data); });
+  const list = ST_ROWS.map(([k, label]) => ({ k, label, ...rows[k] }));
+  const stats = { at: Date.now(), by: (state.user && state.user.displayName) || '', reads,
+    data: list.reduce((n, r) => n + r.data, 0), index: list.reduce((n, r) => n + r.index, 0),
+    yBytes: list.reduce((n, r) => n + r.yBytes, 0), yCount: list.reduce((n, r) => n + r.yCount, 0), rows: list };
+  state.storageStatsLocal = stats;
+  try{ await window.fb.setOrgSettings({ storageStats: stats }); }catch(e){ console.error('storageStats save', e); }
+  return stats;
+}
+async function stReadSys(){
+  const out = [];
+  for(const col of ['users', 'deptAccess', 'settings']){
+    try{ (await window.fb.getCollectionWithIdsOnce(col)).forEach(d => out.push({ col, id: d.id, data: d.data })); }catch(e){ console.warn('stReadSys', col, e); }
+  }
+  return out;
+}
+let stBusy = false;
+async function stRecount(){
+  if(!isAdmin() || stBusy) return;
+  stBusy = true; renderStorageModal();
+  try{
+    const [cc, pj, wh] = await Promise.all([window.fb.getAllCostCentersOnce(), window.fb.getAllProjectsOnce(), window.fb.getAllWarehouseFilesOnce()]);
+    const withSubs = async (docs, loaders) => { const out = [];
+      for(let i = 0; i < docs.length; i += 8){ out.push(...await Promise.all(docs.slice(i, i + 8).map(async d => { const x = { ...d }; for(const [k, f] of Object.entries(loaders)) x[k] = await f(d.id); return x; }))); }
+      return out; };
+    const cc2 = await withSubs(cc, { entries: window.fb.getCcEntriesOnce });
+    const pj2 = await withSubs(pj, { entries: window.fb.getProjectEntriesOnce, transfers: window.fb.getTransfersOnce });
+    const wh2 = await withSubs(wh, { entries: window.fb.getWarehouseEntriesOnce });
+    await stComputeAndSave(cc2, pj2, wh2, await stReadSys());
+  }catch(e){ alert('ตรวจนับพื้นที่ไม่สำเร็จ: ' + e.message); }
+  finally{ stBusy = false; renderStorageModal(); }
+}
+function openStorageModal(){
+  if(!isAdmin()) return;
+  openModal('storageModal'); renderStorageModal();
+}
+function renderStorageModal(){
+  const el = document.getElementById('stBody'); if(!el) return;
+  const st = state.storageStatsLocal && (!state.orgSettings.storageStats || state.storageStatsLocal.at >= state.orgSettings.storageStats.at) ? state.storageStatsLocal : (state.orgSettings && state.orgSettings.storageStats);
+  const btn = `<button type="button" onclick="stRecount()" ${stBusy ? 'disabled' : ''}>${stBusy ? 'กำลังนับ...' : 'ตรวจนับใหม่'}</button>`;
+  if(!st){
+    el.innerHTML = `<div class="st-empty">ยังไม่เคยนับพื้นที่ — กด "ตรวจนับใหม่" (หรือระบบจะนับให้เองตอนกดสำรองข้อมูลครั้งถัดไป)</div>
+      <div class="st-meta"><span>การนับต้องอ่านข้อมูลทุกรายการ 1 รอบ</span>${btn}</div>`;
+    return;
+  }
+  const total = st.data + st.index, pct = total / FS_QUOTA_BYTES * 100;
+  const cls = pct >= 80 ? 'bad' : (pct >= 50 ? 'warn' : '');
+  const rows = (st.rows || []).filter(r => r.count).map(r => `<tr><td>${escapeHtml(r.label)}</td><td class="n">${stInt(r.count)}</td><td class="n">${stFmtBytes(r.data + r.index)}</td></tr>`).join('');
+  let grow;
+  if(st.yBytes > 0){
+    const left = Math.max(0, FS_QUOTA_BYTES - total), yrs = left / st.yBytes;
+    const yrsTxt = yrs >= 100 ? 'มากกว่า 100 ปี' : (yrs >= 10 ? 'ราว ' + Math.floor(yrs) + ' ปี' : 'ราว ' + yrs.toFixed(1) + ' ปี');
+    grow = `12 เดือนที่ผ่านมาเพิ่มขึ้น <b>${stInt(st.yCount)} รายการ</b> ≈ <b>${stFmtBytes(st.yBytes)}/ปี</b><br>ถ้าเพิ่มเท่านี้ไปเรื่อยๆ ใช้ได้อีก <b>${yrsTxt}</b> กว่าจะเต็ม`;
+  } else grow = 'ยังไม่มีข้อมูลที่บันทึกใน 12 เดือนที่ผ่านมา จึงยังประมาณอัตราเพิ่มไม่ได้';
+  el.innerHTML = `
+    <div class="st-hero"><span class="st-big">${stFmtBytes(total)}</span><span class="st-of">จาก 1 GB (${pct < 0.01 ? '< 0.01' : pct.toFixed(pct < 1 ? 2 : 1)}%)</span></div>
+    <div class="st-bar ${cls}"><i style="width:${Math.min(100, pct).toFixed(2)}%"></i></div>
+    <div class="st-split">ตัวข้อมูล ${stFmtBytes(st.data)} · ดัชนีค้นหาที่ Firestore สร้างให้ ${stFmtBytes(st.index)}</div>
+    <table class="st-tbl"><thead><tr><th>ข้อมูล</th><th class="n">จำนวน</th><th class="n">ใช้พื้นที่</th></tr></thead>
+      <tbody>${rows}<tr class="tot"><td>รวม</td><td class="n">${stInt(st.reads)}</td><td class="n">${stFmtBytes(total)}</td></tr></tbody></table>
+    <div class="st-grow">${grow}</div>
+    <div class="st-meta"><span>นับล่าสุด ${thaiDateLabel(st.at)} ${new Date(st.at).toTimeString().slice(0, 5)} น.${st.by ? ' · ' + escapeHtml(st.by) : ''}</span>${btn}</div>
+    <div class="st-note">เป็นค่าประมาณตามสูตรคำนวณขนาดของ Firestore (เผื่อไว้ค่อนข้างสูง) · ตัวเลขจริงดูได้ที่ Firebase Console › Firestore › Usage<br>
+      การตรวจนับใหม่อ่านข้อมูลทุกรายการ 1 รอบ (ครั้งล่าสุด ${stInt(st.reads)} รายการ) · ระบบนับให้เองทุกครั้งที่สำรองข้อมูล</div>`;
+}
 function openOrgSettingsModal(){
   if(!isAdmin()){ alert('เฉพาะแอดมินเท่านั้นที่ตั้งค่านี้ได้'); return; }
   document.getElementById('osOfficeName').value = state.orgSettings.officeName || '';
@@ -10035,10 +10190,13 @@ async function downloadBackup(){
     alert('ดึงรายการจ่ายสำหรับสำรองไม่สำเร็จ จึงยังไม่สร้างไฟล์ (กันได้ไฟล์ที่ข้อมูลไม่ครบ): ' + e.message);
     return;
   }
+  // v2.9.9: ข้อมูลครบอยู่แล้ว → นับพื้นที่เก็บข้อมูลไปด้วย (ไม่ให้การสำรองพังเพราะส่วนนี้)
+  try{ stReadSys().then(sys => stComputeAndSave(costCenters, constructionProjects, warehouseFiles, sys)).catch(e => console.error('storageStats', e)); }catch(e){}
   const payload = {
     exportedAt: new Date().toISOString(),
     exportedBy: state.user ? (state.user.displayName || state.user.email) : null,
-    orgSettings: state.orgSettings || {},
+    // v2.9.9: ไม่ใส่ผลนับพื้นที่เก็บข้อมูลลงไฟล์สำรอง (ไฟล์สำรองหน้าตาเหมือนเดิม)
+    orgSettings: (({ storageStats, ...rest }) => rest)(state.orgSettings || {}),
     costCenters,
     constructionProjects,
     warehouseFiles,
@@ -15971,7 +16129,7 @@ if(window.__fbReady) guardFbWritesWhenOffline(); else window.addEventListener('f
   });
 })();
 /* ============ เครดิตผู้พัฒนา — แก้ข้อความที่นี่ที่เดียว ทุกจุดเปลี่ยนตาม ============ */
-var APP_CREDIT = { name:'BETONG TECH.', unit:'ผปบ.กฟส.เบตง', tel:'14755', year:'2569', version:'2.9.8' };
+var APP_CREDIT = { name:'BETONG TECH.', unit:'ผปบ.กฟส.เบตง', tel:'14755', year:'2569', version:'2.9.9' };
 function appCreditHtml(lines){
   const c = APP_CREDIT;
   const l1 = `พัฒนาโดย <b>${escapeHtml(c.name)}</b> · ${escapeHtml(c.unit)}`;
