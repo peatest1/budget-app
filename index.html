@@ -2056,8 +2056,76 @@ body.proxy-on #proxyBar{display:flex;position:fixed;top:0;left:280px;right:0;z-i
   box-shadow:0 2px 10px -4px rgba(22,33,43,.4);}
 #proxyBar .pb-t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 #proxyBar small{font-size:12px;margin-left:8px;opacity:.75;}
+#proxyBar button.pb-alt{background:transparent;color:var(--ink);border:1px solid rgba(22,33,43,.35);}
 #proxyBar button{flex-shrink:0;background:var(--ink);color:#fff;border:none;border-radius:99px;padding:5px 12px;font:700 12px 'Noto Sans Thai',sans-serif;cursor:pointer;}
 body.proxy-on .main{padding-top:64px;}
+/* คู่ค้า (เวนเดอร์) */
+.signer-box.vendor{border-color:#5EBAAA;background:rgba(94,186,170,.14);}
+.signer-box.vendor .sg-tag{background:#5EBAAA;color:var(--ink);}
+.sg-menu .sg-mh{font-size:11px;font-weight:700;color:var(--text-faint);padding:8px 11px 3px;}
+.sg-menu button.on.vd{background:#E4F3EF;}
+body.proxy-on.vendor-on #proxyBar{background:#BFE6DE;}
+.sg-tabs{display:flex;gap:4px;margin:6px 4px 4px;padding:3px;border-radius:10px;background:var(--paper);}
+.sg-tabs button{flex:1;justify-content:center;align-items:center !important;gap:6px;padding:7px 6px;white-space:nowrap !important;border-radius:8px;font-size:12.5px;color:var(--text-muted);}
+.sg-tabs button span{font-size:10.5px;font-weight:700;padding:0 6px;border-radius:99px;background:rgba(22,33,43,.08);}
+.sg-tabs button.on{background:#fff;color:var(--text);box-shadow:0 1px 3px rgba(22,33,43,.15);}
+.sg-tabs button.on:hover{background:#fff;}
+.sg-panel{padding-top:2px;}
+.sg-pempty{font-size:12px;color:var(--text-muted);padding:10px 11px;}
+.sg-menu .sg-manage{color:var(--text-muted);font-weight:600;border-top:1px solid var(--border-soft);border-radius:0 0 8px 8px;margin-top:4px;}
+.sg-vs{display:flex;align-items:center;gap:7px;margin:4px 4px 6px;padding:0 10px;border:1px solid var(--border);border-radius:9px;color:var(--text-muted);}
+.sg-vs:focus-within{border-color:var(--teal);box-shadow:0 0 0 3px rgba(47,122,110,.15);}
+.sg-vsearch{flex:1;min-width:0;border:none;outline:none;background:none;padding:8px 0;font:500 13px 'Noto Sans Thai',sans-serif;color:var(--text);}
+.sg-vlist{max-height:min(46vh,330px);overflow:auto;}
+.vp-modal, .va-modal{position:relative;max-width:560px;}
+.vp-search, #vaSearch, #vaPaste{box-sizing:border-box;padding:9px 12px;border:1px solid var(--border);border-radius:10px;background:#fff;
+  font:500 14px 'Noto Sans Thai',sans-serif;color:var(--text);outline:none;}
+.vp-search:focus, #vaSearch:focus, #vaPaste:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(47,122,110,.15);}
+.vp-search{width:100%;margin:2px 0 10px;}
+.vp-list{display:flex;flex-direction:column;gap:4px;max-height:min(52vh,420px);overflow:auto;margin:0 -4px;padding:0 4px;}
+.vp-h{font-size:11.5px;font-weight:700;color:var(--text-faint);margin:8px 2px 2px;}
+.vp-row{display:flex;align-items:flex-start;gap:12px;width:100%;padding:9px 11px;border:1px solid var(--border-soft);border-radius:10px;background:#fff;cursor:pointer;text-align:left;font:inherit;color:var(--text);}
+.vp-row:hover, .vp-row:focus-visible{border-color:var(--teal);background:#F4FAF8;outline:none;}
+.vp-row.on{border-color:var(--teal);background:var(--teal-soft);}
+.vp-no{font:600 12.5px 'JetBrains Mono',monospace;color:var(--text-muted);min-width:92px;padding-top:2px;}
+.vp-t{flex:1;min-width:0;display:flex;flex-direction:column;}
+.vp-t b{font-weight:600;font-size:14px;}
+.vp-t small{font-size:11.5px;color:var(--text-muted);line-height:1.45;}
+.vp-ck{width:16px;color:var(--teal);font-weight:800;}
+.va-tools{display:flex;gap:8px;align-items:center;margin-bottom:10px;}
+.va-tools input{flex:1;min-width:0;}
+.va-count{font-size:12px;color:var(--text-muted);margin:0 2px 6px;}
+.va-list{display:flex;flex-direction:column;gap:5px;max-height:min(52vh,440px);overflow:auto;}
+.va-row{display:flex;align-items:flex-start;gap:10px;padding:8px 10px;border:1px solid var(--border-soft);border-radius:10px;}
+.va-row .btn{flex-shrink:0;}
+.va-opt{font-weight:400;color:var(--text-faint);}
+.va-note{font-size:12px;color:var(--text-muted);line-height:1.6;margin:0 0 10px;}
+.va-imp{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px;}
+.va-file{cursor:pointer;}
+.va-or{font-size:12px;color:var(--text-muted);}
+#vaPaste{width:100%;font-size:13px;resize:vertical;}
+.va-row .sg-del{color:var(--rust);}
+.va-sum{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:8px;}
+.va-src{font-size:11.5px;color:var(--text-faint);margin-left:auto;}
+.va-tag{display:inline-block;font-size:11px;font-weight:700;padding:1px 8px;border-radius:99px;white-space:nowrap;}
+.va-tag.add{background:var(--teal-soft);color:var(--teal);}
+.va-tag.upd{background:#FBF0DD;color:var(--amber-dark);}
+.va-tag.same{background:var(--paper);color:var(--text-muted);}
+.va-tag.skip{background:var(--rust-soft);color:var(--rust);}
+.va-prev{max-height:min(46vh,380px);overflow:auto;border:1px solid var(--border-soft);border-radius:10px;}
+.va-prev table{width:100%;border-collapse:collapse;font-size:12.5px;}
+.va-prev th{position:sticky;top:0;background:var(--paper);text-align:left;font-weight:700;padding:7px 8px;font-size:11.5px;color:var(--text-muted);}
+.va-prev td{padding:6px 8px;border-top:1px solid var(--border-soft);vertical-align:top;}
+.va-prev td small{display:block;color:var(--rust);font-size:11px;}
+.va-prev tr.same td{color:var(--text-muted);}
+@media (max-width:760px){
+  .va-tools{flex-wrap:wrap;} .va-tools input{flex-basis:100%;}
+  .vp-no{min-width:0;font-size:11.5px;}
+  .vp-list{max-height:calc(100vh - 300px);}
+  #proxyBar .pb-lead, #proxyBar button.pb-alt, body.vendor-on #proxyBar small{display:none;}
+  .vp-row{flex-wrap:wrap;gap:2px 10px;} .vp-row .vp-no{order:0;flex-basis:100%;} .vp-row .vp-t{order:1;} .vp-row .vp-ck{order:2;}
+  .va-row{flex-wrap:wrap;} .va-row .vp-no{flex-basis:100%;} .va-row .vp-t{flex-basis:100%;}
+}
 .pf-signers{display:flex;flex-direction:column;align-items:flex-start;gap:8px;}
 .pf-sg-empty{font-size:12px;color:var(--text-muted);line-height:1.55;}
 .pf-sg-names{display:flex;flex-wrap:wrap;gap:6px;}
@@ -3248,6 +3316,33 @@ body.access-gated #mTabbar, body.access-gated #proxyBar{display:none !important;
   </div>
 </div>
 
+<!-- คู่ค้า (เวนเดอร์): เลือกคู่ค้า (ทุกคน) / จัดการรายชื่อ (แอดมิน) -->
+<div class="modal-overlay hidden" id="vendorPickModal">
+  <div class="modal vp-modal">
+    <button type="button" class="st-x" onclick="closeModal('vendorPickModal')" aria-label="ปิด">×</button>
+    <h2>เลือกคู่ค้า</h2>
+    <p class="modal-desc">เลือกแล้วจะค้างไว้ — รายการที่เพิ่มและใบตัดงบจะใช้ชื่อคู่ค้านี้เป็นผู้เบิก จนกว่าจะกด "ใช้ชื่อตัวเอง"</p>
+    <input type="search" id="vpSearch" class="vp-search" placeholder="พิมพ์ชื่อ เลขเวนเดอร์ หรือที่อยู่" autocomplete="off" oninput="renderVendorPick()" onkeydown="vendorPickKey(event)">
+    <div class="vp-list" id="vpList"></div>
+    <div class="modal-actions">
+      <button class="btn btn-outline hidden" id="vpSelf" onclick="closeModal('vendorPickModal');setActiveSigner(null)">ใช้ชื่อตัวเอง</button>
+      <button class="btn btn-outline" onclick="closeModal('vendorPickModal')">ปิด</button>
+    </div>
+  </div>
+</div>
+<div class="modal-overlay hidden" id="vendorAdminModal">
+  <div class="modal va-modal">
+    <button type="button" class="st-x" onclick="closeModal('vendorAdminModal')" aria-label="ปิด">×</button>
+    <h2>คู่ค้า (เวนเดอร์)</h2>
+    <p class="modal-desc">รายชื่อนี้ใช้ร่วมกันทั้งสำนักงาน ทุกคนเลือกได้จากช่อง "ชื่อผู้เบิกในใบตัดงบ" · เพิ่ม/แก้ไข/ลบได้เฉพาะแอดมินและผู้ดูแลแผนก</p>
+    <div class="va-tools" id="vaTools">
+      <input type="search" id="vaSearch" placeholder="ค้นหาชื่อหรือเลขเวนเดอร์" autocomplete="off" oninput="renderVendorAdmin()">
+      <button class="btn btn-outline btn-sm" onclick="vaOpenImport()">นำเข้าจาก Excel</button>
+      <button class="btn btn-primary btn-sm" onclick="vaEdit(null)">+ เพิ่มคู่ค้า</button>
+    </div>
+    <div id="vaBody"></div>
+  </div>
+</div>
 <!-- Org settings modal (admin only) -->
 <!-- v2.9.9: พื้นที่เก็บข้อมูล (แอดมิน) -->
 <div class="modal-overlay hidden" id="storageModal">
@@ -5290,9 +5385,7 @@ async function printCombinedProjectSlip(){
   }
   // เหตุผลเดียวกับใบรวมฝั่งงบทำการ: บิลร่วมมีอีกครึ่งอยู่คนละระบบ ใบรวมจะได้ยอดไม่ครบ
   if(selectionHasXSplit(entries.map(e=>e.row))) return;
-  const payerName = state.user ? signerName() : '';
-  const payerCode = state.user ? signerCode() : '';
-  const payerPosition = state.user ? signerPos() : '';
+  const [payerName, payerCode, payerPosition] = comboPayer(entries.map(e => e.row));
   const docDateStr = todayStr();
   const uniqueWbsForTitle = [...new Set(entries.map(e=>e.project.wbs))];
   const docTitle = `ใบตัดงบรวม_${uniqueWbsForTitle.join('+')}_${docDateStr}`;
@@ -5725,9 +5818,7 @@ function printCombinedSlip(){
     if(!confirm('รายการที่เลือกรวมกันใช้ ' + rowsNeeded + ' แถวในตารางบน เกินที่ใบหน้าเดียวรองรับ (' + SLIP_MAX_ITEM_ROWS + ' แถว)\n'
       + 'ใบจะล้นไปหน้าที่สอง\n\nพิมพ์ต่อไหม? (หรือกดยกเลิก แล้วแบ่งพิมพ์เป็นสองใบ)')) return;
   }
-  const payerName = state.user ? signerName() : '';
-  const payerCode = state.user ? signerCode() : '';
-  const payerPosition = state.user ? signerPos() : '';
+  const [payerName, payerCode, payerPosition] = comboPayer(entries.map(e => e.row));
   const docDateStr = todayStr();
   // ติ๊กครบทั้งชุดของบิลเดียวกัน = บิลใบเดียว ตารางบนจึงรวมเป็นบรรทัดเดียว เหมือนกดพิมพ์จากแถวนั้นตรงๆ
   const splitIds = entries.map(e=> e.row.splitId).filter(Boolean);
@@ -5809,8 +5900,9 @@ async function printCombinedSlipMultiCc(){
   const splitIds = list.map(e=> e.row.splitId).filter(Boolean);
   const allOneSet = list.length > 1 && splitIds.length === list.length && new Set(splitIds).size === 1 && entries[0].mates.length === list.length;
   const opts = usedCcs.length > 1 ? { ccRows: usedCcs } : undefined;
-  const bodyHtml = buildSlipBodyHtml(usedCcs[0] || list[0].cc, list, state.user ? signerName() : '', state.user ? signerCode() : '',
-    state.user ? signerPos() : '', allOneSet ? list[0].row.date : docDateStr, allOneSet ? {mergeItemRows:true} : opts);
+  const [payerName, payerCode, payerPosition] = comboPayer(list.map(e => e.row));
+  const bodyHtml = buildSlipBodyHtml(usedCcs[0] || list[0].cc, list, payerName, payerCode,
+    payerPosition, allOneSet ? list[0].row.date : docDateStr, allOneSet ? {mergeItemRows:true} : opts);
   openSlipPrintWindow(bodyHtml, allOneSet ? `ใบตัดงบ_แยกบัญชี_${list[0].row.date}` : `ใบตัดงบรวม_${docDateStr}`);
   clearSlipSelection();
 }
@@ -5906,7 +5998,7 @@ function trDefaultLetter(p){
     intro: 'ตามอนุมัติที่ ต.3 '+office+' ผจก.'+office+' ให้ก่อสร้าง/ขยายเขต /ปรับปรุงระบบจำหน่าย',
     body: TR_DEFAULT_BODY,
     closing: 'จึงเรียนมาเพื่อโปรดพิจารณาอนุมัติ',
-    signName: (state.user ? signerName(false) : '') || '', signPos: state.user ? signerPos() : '',
+    signName: (state.user ? personOnly(() => signerName(false)) : '') || '', signPos: state.user ? personOnly(signerPos) : '',
     distro: '- '+head+',หผ.สน.\nอนุมัติแจ้งส่วนที่เกี่ยวข้องดำเนินการต่อไป',
     // the approving manager is the same person on every one of these letters, so it is pre-filled too
     appName: (OFFICE.approver && OFFICE.approver.name) || '', appPos: ((OFFICE.approver && OFFICE.approver.positionPrefix) || 'ผจก.')+office, appDate: '',
@@ -8079,9 +8171,7 @@ async function printCombinedWhSlip(){
     alert('ไม่พบรายการที่เลือกไว้ อาจถูกลบไปแล้ว');
     state.whSlipSelection = []; render(); return;
   }
-  const payerName = state.user ? signerName() : '';
-  const payerCode = state.user ? signerCode() : '';
-  const payerPosition = state.user ? signerPos() : '';
+  const [payerName, payerCode, payerPosition] = comboPayer(entries.map(e => e.row));
   const docDateStr = todayStr();
   const wbsTitle = [...new Set(picked.map(p=>p.f.wbs))].join('+');
   openSlipPrintWindow(
@@ -9294,6 +9384,7 @@ function sysToolItems(){
   if(canExportDept(state.activeDept)) t.push({ e:'📊', i:'sheet', l: exportInFlight ? 'กำลังส่งออก...' : 'ส่งออก Excel', f:'exportYearToExcel()', id:'exportXlsxBtn', disabled: exportInFlight });
   if(isAdmin()){ const od = isBackupOverdue(); t.push({ e:'💾', i:'save', l:'สำรองข้อมูล', f:'downloadBackup()', warn: od, sub: od ? 'ยังไม่ได้สำรองเกิน 14 วัน' : '' }); }
   if(isAdmin()) t.push({ e:'🏢', i:'gear', l:'ตั้งค่าหน่วยงาน', f:'openOrgSettingsModal()' });
+  if(canManageVendors()){ const n = vendorList().length; t.push({ e:'🏪', i:'shop', l:'คู่ค้า (เวนเดอร์)', f:'openVendorAdmin()', sub: n ? n + ' ราย' : '' }); }
   if(isAdmin()) t.push({ e:'🗄', i:'box', l:'พื้นที่เก็บข้อมูล', f:'openStorageModal()' });   // v2.9.9
   return t;
 }
@@ -9775,14 +9866,21 @@ function activeSigner(){
   return signerList().find(x => x.id === state.activeSignerId) || null;
 }
 function signerName(withEmail){
+  const v = activeVendor(); if(v) return v.name;
   const a = activeSigner(); if(a) return a.name;
   return withEmail === false ? (state.user.displayName || '') : (state.user.displayName || state.user.email);
 }
-function signerPos(){ const a = activeSigner(); return a ? (a.position || '') : (state.user.position || ''); }
-function signerCode(){ const a = activeSigner(); return a ? (a.code || '') : (state.user.employeeCode || ''); }
-function signerAudit(){ return activeSigner() ? { addedByRealName: state.user.displayName || state.user.email || '' } : {}; }
+function signerPos(){ const v = activeVendor(); if(v) return v.addr || ''; const a = activeSigner(); return a ? (a.position || '') : (state.user.position || ''); }
+function signerCode(){ const v = activeVendor(); if(v) return v.no; const a = activeSigner(); return a ? (a.code || '') : (state.user.employeeCode || ''); }
+function signerAudit(){
+  const v = activeVendor();
+  if(v){ vendorBump(v.id); return { addedByRealName: state.user.displayName || state.user.email || '', vendorId: v.id, vendorNo: v.no }; }
+  return activeSigner() ? { addedByRealName: state.user.displayName || state.user.email || '' } : {};
+}
 function shortName(n){ const w = String(n || '').replace(/^(นางสาว|นาย|นาง|น\.ส\.)\s*/, '').trim().split(/\s+/)[0]; return w || n; }
 function setActiveSigner(id){
+  // เลือกชื่อคน (ตัวเอง/ในนาม) = เลิกเบิกให้คู่ค้า
+  state.activeVendorId = null;
   state.activeSignerId = (id && signerList().some(x => x.id === id)) ? id : null;
   try{ if(state.activeSignerId) localStorage.setItem(signerStoreKey(), state.activeSignerId); else localStorage.removeItem(signerStoreKey()); }catch(e){}
   render();
@@ -9792,26 +9890,114 @@ function setActiveSigner(id){
 }
 function syncProxyBar(){
   let bar = document.getElementById('proxyBar');
+  const v = state.user ? activeVendor() : null;
   const a = state.user ? activeSigner() : null;
-  document.body.classList.toggle('proxy-on', !!a);
-  if(!a){ if(bar) bar.innerHTML = ''; return; }
+  document.body.classList.toggle('proxy-on', !!(a || v));
+  document.body.classList.toggle('vendor-on', !!v);
+  if(!a && !v){ if(bar) bar.innerHTML = ''; return; }
   if(!bar){ bar = document.createElement('div'); bar.id = 'proxyBar'; bar.setAttribute('role', 'status'); document.body.appendChild(bar); }
+  if(v){ bar.innerHTML = `<span class="pb-ico">🏪</span><span class="pb-t"><span class="pb-lead">กำลังเบิกให้</span>คู่ค้า <b>${escapeHtml(v.name)}</b><small>เวนเดอร์ ${escapeHtml(v.no)}</small></span>
+    <button type="button" onclick="openVendorPicker()" class="pb-alt">เปลี่ยนคู่ค้า</button><button type="button" onclick="setActiveSigner(null)">ใช้ชื่อตัวเอง</button>`; return; }
   bar.innerHTML = `<span class="pb-ico">✍</span><span class="pb-t">กำลังลงนามในนาม <b>${escapeHtml(a.name)}</b>${a.position ? `<small>${escapeHtml(a.position)}</small>` : ''}</span>
     <button type="button" onclick="setActiveSigner(null)">ใช้ชื่อตัวเอง</button>`;
 }
 function signerMenuItems(){
+  if(vendorList().length) return signerMenuTabbed();
   const me = state.user.displayName || state.user.email || '';
-  const cur = state.activeSignerId;
+  const av = activeVendor();
+  const cur = av ? '\u0000vendor' : state.activeSignerId;
   const item = (id, name, sub) => `<button type="button" role="menuitemradio" aria-checked="${(cur || null) === id}" class="${(cur || null) === id ? 'on' : ''}"
       onclick="closeHeadMenus();setActiveSigner(${id ? `'${id}'` : 'null'})"><span class="sg-check">${(cur || null) === id ? '✓' : ''}</span><span class="sg-mi"><b>${escapeHtml(name)}</b>${sub ? `<small>${escapeHtml(sub)}</small>` : ''}</span></button>`;
   return item(null, me, 'ตัวเอง' + (state.user.position ? ' · ' + state.user.position : ''))
+    + (vendorList().length && signerList().length ? `<div class="sg-mh">ลงนามในนาม</div>` : '')
     + signerList().map(x => item(x.id, x.name, x.position)).join('')
-    + `<div class="sep"></div><button type="button" onclick="closeHeadMenus();openSignersModal()">${headMenuIcon('pen')}จัดการรายชื่อ</button>`;
+    + vendorMenuItems(av)
+    + `<div class="sep"></div><button type="button" onclick="closeHeadMenus();openSignersModal()">${headMenuIcon('pen')}${vendorList().length ? 'จัดการชื่อที่ลงนามแทน' : 'จัดการรายชื่อ'}</button>`;
+}
+// ---- เมนูผู้เบิก (คอม) เมื่อมีรายชื่อคู่ค้า: "ตัวเอง" อยู่บนสุดเสมอ แล้วแยก 2 แท็บ ลงนามในนาม | คู่ค้า ----
+// แท็บคู่ค้ามีช่องค้นหาในเมนูเลย (ไม่ต้องเปิดหน้าต่างใหม่) · Enter = เลือกรายแรก
+let sgTab = null;
+function sgDefaultTab(){
+  if(activeVendor()) return 'vd';
+  if(activeSigner()) return 'sg';
+  return sgTab || (signerList().length ? 'sg' : 'vd');
+}
+function signerMenuTabbed(){
+  const me = state.user.displayName || state.user.email || '';
+  const av = activeVendor(), as = activeSigner(), tab = sgDefaultTab(), sgs = signerList();
+  const item = (on, click, name, sub, cls) => `<button type="button" role="menuitemradio" aria-checked="${on}" class="${cls || ''} ${on ? 'on' : ''}"
+      onclick="closeHeadMenus();${click}"><span class="sg-check">${on ? '✓' : ''}</span><span class="sg-mi"><b>${escapeHtml(name)}</b>${sub ? `<small>${escapeHtml(sub)}</small>` : ''}</span></button>`;
+  return item(!av && !as, 'setActiveSigner(null)', me, 'ตัวเอง' + (state.user.position ? ' · ' + state.user.position : ''))
+    + `<div class="sg-tabs" role="tablist">
+        <button type="button" role="tab" data-t="sg" aria-selected="${tab === 'sg'}" class="${tab === 'sg' ? 'on' : ''}" onclick="sgSwitchTab(this,'sg')">ลงนามในนาม<span>${sgs.length}</span></button>
+        <button type="button" role="tab" data-t="vd" aria-selected="${tab === 'vd'}" class="${tab === 'vd' ? 'on' : ''}" onclick="sgSwitchTab(this,'vd')">คู่ค้า<span>${vendorList().length}</span></button>
+      </div>
+      <div class="sg-panel ${tab === 'sg' ? '' : 'hidden'}" data-p="sg">
+        ${sgs.length ? sgs.map(x => item(!!as && as.id === x.id, `setActiveSigner('${x.id}')`, x.name, x.position)).join('')
+          : `<div class="sg-pempty">ยังไม่มีชื่อที่ลงนามแทน</div>`}
+        <button type="button" class="sg-manage" onclick="closeHeadMenus();openSignersModal()">${headMenuIcon(sgs.length ? 'pen' : 'plus')}${sgs.length ? 'จัดการชื่อที่ลงนามแทน' : 'เพิ่มชื่อที่ลงนามแทน'}</button>
+      </div>
+      <div class="sg-panel ${tab === 'vd' ? '' : 'hidden'}" data-p="vd">
+        <div class="sg-vs">${headMenuIcon('search')}<input type="search" class="sg-vsearch" placeholder="ค้นหาชื่อ / เลขเวนเดอร์" autocomplete="off"
+          oninput="sgVendorFilter(this)" onkeydown="sgVendorKey(event)" onclick="event.stopPropagation()"></div>
+        <div class="sg-vlist">${sgVendorListHtml('')}</div>
+      </div>`;
+}
+function sgVendorListHtml(q){
+  const av = activeVendor();
+  const vit = v => `<button type="button" role="menuitemradio" aria-checked="${!!av && av.id === v.id}" class="vd ${av && av.id === v.id ? 'on' : ''}"
+      onclick="closeHeadMenus();setActiveVendor('${v.id}')"><span class="sg-check">${av && av.id === v.id ? '✓' : ''}</span><span class="sg-mi"><b>${escapeHtml(v.name)}</b><small>เวนเดอร์ ${escapeHtml(v.no)}</small></span></button>`;
+  q = String(q || '').trim();
+  if(q){
+    const hit = vendorsByUse().filter(v => vendorMatch(v, q));
+    return hit.length ? hit.map(vit).join('') : `<div class="sg-pempty">ไม่พบคู่ค้าที่ตรงกับ "${escapeHtml(q)}"</div>`;
+  }
+  const fq = vendorFrequent(5), ids = new Set(fq.map(v => v.id));
+  const rest = vendorList().filter(v => !ids.has(v.id)).sort((a, b) => shortVendor(a.name).localeCompare(shortVendor(b.name), 'th'));
+  return (fq.length ? `<div class="sg-mh">ที่คุณใช้บ่อย</div>` + fq.map(vit).join('') + (rest.length ? `<div class="sg-mh">คู่ค้าอื่นๆ</div>` : '') : '')
+    + rest.map(vit).join('');
+}
+function sgSwitchTab(btn, t){
+  sgTab = t;
+  const menu = btn.closest('.sg-menu'); if(!menu) return;
+  menu.querySelectorAll('.sg-tabs [data-t]').forEach(b => { const on = b.dataset.t === t; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
+  menu.querySelectorAll('.sg-panel').forEach(p => p.classList.toggle('hidden', p.dataset.p !== t));
+  if(t === 'vd'){ const i = menu.querySelector('.sg-vsearch'); if(i) i.focus(); }
+}
+function sgVendorFilter(inp){ const l = inp.closest('.sg-panel').querySelector('.sg-vlist'); l.innerHTML = sgVendorListHtml(inp.value); l.scrollTop = 0; }
+function sgVendorKey(e){
+  if(e.key !== 'Enter') return;
+  e.preventDefault();
+  const b = e.target.closest('.sg-panel').querySelector('.sg-vlist button'); if(b) b.click();
+}
+// คู่ค้าในเมนูผู้เบิก: ที่ผู้ใช้คนนี้ใช้บ่อย 5 ราย (+ รายที่เลือกอยู่) แล้วปุ่มค้นหาทั้งหมด
+function vendorMenuShortlist(av){
+  const fq = vendorFrequent(5);
+  if(av && !fq.some(v => v.id === av.id)) fq.unshift(av);
+  return fq;
+}
+function vendorMenuItems(av){
+  const all = vendorList(); if(!all.length) return '';
+  const vit = v => `<button type="button" role="menuitemradio" aria-checked="${!!av && av.id === v.id}" class="vd ${av && av.id === v.id ? 'on' : ''}"
+      onclick="closeHeadMenus();setActiveVendor('${v.id}')"><span class="sg-check">${av && av.id === v.id ? '✓' : ''}</span><span class="sg-mi"><b>${escapeHtml(v.name)}</b><small>เวนเดอร์ ${escapeHtml(v.no)}</small></span></button>`;
+  return `<div class="sep"></div><div class="sg-mh">คู่ค้า (เวนเดอร์)${vendorFrequent(1).length ? ' · ที่คุณใช้บ่อย' : ''}</div>`
+    + vendorMenuShortlist(av).map(vit).join('')
+    + `<button type="button" onclick="closeHeadMenus();openVendorPicker()">${headMenuIcon('search')}ค้นหาคู่ค้าทั้งหมด (${all.length} ราย)</button>`;
 }
 function renderSignerWrap(){
   const el = document.getElementById('signerWrap');
   if(!el) return;
-  if(!state.user || !signerList().length){ el.innerHTML = ''; return; }
+  if(!state.user || (!signerList().length && !vendorList().length)){ el.innerHTML = ''; return; }
+  if(vendorList().length && el.querySelector('.sg-menu.show')) return;
+  const v = activeVendor();
+  if(v){ el.innerHTML = `<div class="signer-box on vendor">
+    <div class="sg-label">ชื่อผู้เบิกในใบตัดงบ</div>
+    <div class="head-menu-wrap">
+      <button type="button" class="sg-btn" onclick="if(mOn()){ mOpenSignerSheet(); } else toggleHeadMenu(this)" aria-haspopup="true" aria-expanded="false">
+        <span class="sg-name">${escapeHtml(v.name)}</span>
+        <span class="sg-tag">คู่ค้า</span><span class="caret">▾</span></button>
+      <div class="head-menu sg-menu" role="menu">${signerMenuItems()}</div>
+    </div></div>`; return; }
   const a = activeSigner();
   el.innerHTML = `<div class="signer-box ${a ? 'on' : ''}">
     <div class="sg-label">ชื่อผู้เบิกในใบตัดงบ</div>
@@ -9824,13 +10010,19 @@ function renderSignerWrap(){
 }
 function mOpenSignerSheet(){
   const me = state.user.displayName || state.user.email || '';
-  const cur = state.activeSignerId || null;
+  const av = activeVendor();
+  const cur = av ? '\u0000vendor' : (state.activeSignerId || null);
+  const vrow = v => `<button type="button" class="m-row ${av && av.id === v.id ? 'on' : ''}" onclick="mCloseSheet();setActiveVendor('${v.id}')">
+      <i>${mIco('shop', 19)}</i><span>${escapeHtml(v.name)}<small>เวนเดอร์ ${escapeHtml(v.no)}</small></span><b class="chev">${av && av.id === v.id ? '✓' : ''}</b></button>`;
+  const vgroup = vendorList().length ? `<div class="m-group-h">คู่ค้า (เวนเดอร์)${vendorFrequent(1).length ? ' · ที่คุณใช้บ่อย' : ''}</div>
+    <div class="m-group">${vendorMenuShortlist(av).map(vrow).join('')}
+      <button type="button" class="m-row" onclick="mRun('openVendorPicker()')"><i>${mIco('search', 19)}</i><span>ค้นหาคู่ค้าทั้งหมด<small>${vendorList().length} ราย</small></span><b class="chev">›</b></button></div>` : '';
   const row = (id, name, sub) => `<button type="button" class="m-row ${cur === id ? 'on' : ''}" onclick="mCloseSheet();setActiveSigner(${id ? `'${id}'` : 'null'})">
       <i>${mIco('user', 19)}</i><span>${escapeHtml(name)}${sub ? `<small>${escapeHtml(sub)}</small>` : ''}</span><b class="chev">${cur === id ? '✓' : ''}</b></button>`;
   mOpenSheet(`<div class="m-group-h">ลงนามในใบตัดงบด้วยชื่อ</div>
     <div class="m-group">${row(null, me, 'ตัวเอง' + (state.user.position ? ' · ' + state.user.position : ''))}${signerList().map(x => row(x.id, x.name, x.position)).join('')}</div>
-    <div class="m-group">
-      <button type="button" class="m-row" onclick="mRun('openSignersModal()')"><i>${mIco('pen', 19)}</i><span>จัดการรายชื่อ</span><b class="chev">›</b></button>
+    ${vgroup}<div class="m-group">
+      <button type="button" class="m-row" onclick="mRun('openSignersModal()')"><i>${mIco('pen', 19)}</i><span>${vendorList().length ? 'จัดการชื่อที่ลงนามแทน' : 'จัดการรายชื่อ'}</span><b class="chev">›</b></button>
       <button type="button" class="m-row" onclick="mRun('openProfileModal()')"><i>${mIco('user', 19)}</i><span>แก้ไขโปรไฟล์ของฉัน</span><b class="chev">›</b></button>
     </div>`);
 }
@@ -9877,7 +10069,7 @@ async function writeSigners(list){
   state.user.signers = cleanSigners(list);
   try{ await window.fb.setUserProfile(state.user.uid, { signers: state.user.signers }); }
   catch(e){ state.user.signers = prev; alert('บันทึกไม่สำเร็จ: ' + e.message); return false; }
-  if(!activeSigner()) setActiveSigner(null); else render();
+  if(state.activeSignerId && !activeSigner()) setActiveSigner(null); else render();
   renderSgList();
   return true;
 }
@@ -9906,6 +10098,325 @@ async function deleteSigner(id){
   const origRender = render;
   render = function(){ const r = origRender.apply(this, arguments); try{ renderSignerWrap(); syncProxyBar(); }catch(e){ console.error(e); } return r; };
 })();
+
+/* ============ คู่ค้า (เวนเดอร์) ============
+   รายชื่อคู่ค้ากลางของทั้งสำนักงาน แอดมินดูแล เก็บไว้ใน settings/org.vendors = [{id, no, name, addr}]
+   → มากับตั้งค่าหน่วยงานที่แอปฟังอยู่แล้ว ไม่มีการอ่านเพิ่ม
+   - เลือกคู่ค้าแล้ว "ค้างไว้" จนกว่าจะกด "ใช้ชื่อตัวเอง" — แต่ไม่จำข้ามการเปิดแอป: เปิดแอปใหม่/รีโหลด = กลับเป็นชื่อตัวเองเสมอ
+   - ระหว่างนั้น ผู้เบิกในใบตัดงบ = ชื่อคู่ค้า · รหัส = เลขเวนเดอร์ · ตำแหน่ง/ที่อยู่ = ที่อยู่คู่ค้า (ว่างได้)
+   - รายการที่บันทึกเก็บ vendorId / vendorNo และชื่อคนกดจริง (addedByRealName) ไว้ด้วย
+   - สก.5 / สก.6 / หนังสือขอโอนงบ เป็นเรื่องของพนักงาน → ใช้ชื่อคนเสมอ ไม่ใช้คู่ค้า
+   - "ใช้บ่อย" นับแยกต่อผู้ใช้ เก็บใน users/{uid}.vendorUse = {id: {n: จำนวนครั้ง, t: ครั้งล่าสุด}} */
+const VENDOR_MAX = 1000;
+let vendorHold = 0;
+function personOnly(fn){ vendorHold++; try{ return fn(); } finally{ vendorHold--; } }
+function cleanVendors(raw){
+  if(!Array.isArray(raw)) return [];
+  const t = (v, n) => String(v == null ? '' : v).replace(/\s+/g, ' ').trim().slice(0, n);
+  const seen = new Set(), out = [];
+  raw.forEach((x, i) => {
+    if(!x) return;
+    const no = t(x.no, 30), name = t(x.name, 160);
+    if(!no || !name || seen.has(no)) return;
+    seen.add(no);
+    const id = t(x.id, 40);
+    out.push({ id: /^[A-Za-z0-9_-]{1,40}$/.test(id) ? id : 'v' + i, no, name, addr: t(x.addr, 240) });
+  });
+  return out.slice(0, VENDOR_MAX);
+}
+let vendorCacheSrc, vendorCache = [];
+function vendorList(){
+  const src = state.orgSettings ? state.orgSettings.vendors : undefined;
+  if(src !== vendorCacheSrc){ vendorCacheSrc = src; vendorCache = cleanVendors(src); }
+  return vendorCache;
+}
+function activeVendor(){
+  if(vendorHold || !state.user || !state.activeVendorId) return null;
+  return vendorList().find(v => v.id === state.activeVendorId) || null;
+}
+function setActiveVendor(id){
+  state.activeVendorId = (id && vendorList().some(v => v.id === id)) ? id : null;
+  if(state.activeVendorId){ state.activeSignerId = null; try{ localStorage.removeItem(signerStoreKey()); }catch(e){} }
+  render();
+  const v = activeVendor();
+  if(mOn()) mToast(v ? 'เบิกให้คู่ค้า ' + v.name : 'กลับมาใช้ชื่อตัวเอง');
+}
+function shortVendor(n){ return String(n || '').replace(/^(ห้างหุ้นส่วนจำกัด|ห้างหุ้นส่วนสามัญ|บริษัท|หจก\.?|บจก\.?|หสน\.?|ร้าน)\s*/, '').replace(/\s*จำกัด(\s*\(มหาชน\))?$/, '').trim() || n; }
+// ใบรวม: ถ้าทุกรายการเป็นของคู่ค้ารายเดียวกัน หัวใบใช้คู่ค้านั้น (แม้ตอนพิมพ์จะไม่ได้เลือกคู่ค้าค้างไว้)
+// ไม่อย่างนั้นใช้ชื่อคน (ตัวเอง/ในนาม) — ไม่เอาคู่ค้าที่ค้างอยู่ไปใส่หัวใบของรายการที่ไม่ใช่ของคู่ค้า
+function comboPayer(rows){
+  if(!state.user) return ['', '', ''];
+  const vid = rows.length && rows[0] && rows[0].vendorId;
+  if(vid && rows.every(r => r && r.vendorId === vid)){ const r = rows[0]; return [r.addedByName || '', r.addedByCode || '', r.addedByPosition || '']; }
+  return personOnly(() => [signerName(), signerCode(), signerPos()]);
+}
+// ---- ใช้บ่อย (แยกต่อผู้ใช้) ----
+function cleanVendorUse(raw){
+  const o = {};
+  if(raw && typeof raw === 'object') Object.keys(raw).slice(0, 3000).forEach(k => {
+    const x = raw[k];
+    if(/^[A-Za-z0-9_-]{1,40}$/.test(k) && x && typeof x === 'object') o[k] = { n: Math.max(0, Math.floor(Number(x.n) || 0)), t: Number(x.t) || 0 };
+  });
+  return o;
+}
+function vendorUseMap(){ return (state.user && state.user.vendorUse) || {}; }
+let vendorUseTimer = null;
+function vendorBump(id){
+  if(!state.user || !id) return;
+  const m = { ...vendorUseMap() }, cur = m[id] || { n: 0, t: 0 };
+  m[id] = { n: cur.n + 1, t: Date.now() };
+  state.user.vendorUse = m;
+  clearTimeout(vendorUseTimer);
+  vendorUseTimer = setTimeout(() => {
+    if(!state.user) return;
+    const live = new Set(vendorList().map(v => v.id)), out = {};
+    Object.keys(vendorUseMap()).forEach(k => { if(live.has(k)) out[k] = vendorUseMap()[k]; });
+    try{ window.fb.setUserProfile(state.user.uid, { vendorUse: out }).catch(e => console.warn('vendorUse', e)); }catch(e){ console.warn('vendorUse', e); }
+  }, 1500);
+}
+function vendorsByUse(){
+  const u = vendorUseMap();
+  return vendorList().slice().sort((a, b) => {
+    const ua = u[a.id] || { n: 0, t: 0 }, ub = u[b.id] || { n: 0, t: 0 };
+    return (ub.n - ua.n) || (ub.t - ua.t) || shortVendor(a.name).localeCompare(shortVendor(b.name), 'th');
+  });
+}
+function vendorFrequent(k){
+  const u = vendorUseMap();
+  return vendorsByUse().filter(v => u[v.id] && u[v.id].n > 0).slice(0, k || 5);
+}
+// ---- หน้าต่างเลือกคู่ค้า (ทุกคน) ----
+function openVendorPicker(){
+  const s = document.getElementById('vpSearch'); s.value = '';
+  renderVendorPick(); openModal('vendorPickModal');
+  if(!mOn()) setTimeout(() => s.focus(), 30);
+}
+function vendorMatch(v, q){
+  if(!q) return true;
+  const hay = (v.no + ' ' + v.name + ' ' + v.addr).toLowerCase().replace(/\s+/g, '');
+  return q.split(/\s+/).filter(Boolean).every(w => hay.includes(w.toLowerCase()));
+}
+function renderVendorPick(){
+  const q = document.getElementById('vpSearch').value.trim();
+  const cur = state.activeVendorId;
+  const row = v => `<button type="button" class="vp-row ${cur === v.id ? 'on' : ''}" onclick="closeModal('vendorPickModal');setActiveVendor('${v.id}')">
+      <span class="vp-no">${escapeHtml(v.no)}</span><span class="vp-t"><b>${escapeHtml(v.name)}</b>${v.addr ? `<small>${escapeHtml(v.addr)}</small>` : ''}</span>
+      <span class="vp-ck">${cur === v.id ? '✓' : ''}</span></button>`;
+  let html = '';
+  if(!vendorList().length) html = `<div class="sg-empty">ยังไม่มีรายชื่อคู่ค้า — ให้แอดมินหรือผู้ดูแลแผนกเพิ่มที่ จัดการระบบ › คู่ค้า (เวนเดอร์)</div>`;
+  else if(q){
+    const hit = vendorsByUse().filter(v => vendorMatch(v, q));
+    html = hit.length ? hit.map(row).join('') : `<div class="sg-empty">ไม่พบคู่ค้าที่ตรงกับ "${escapeHtml(q)}"</div>`;
+  } else {
+    const fq = vendorFrequent(5), fqIds = new Set(fq.map(v => v.id));
+    const rest = vendorList().filter(v => !fqIds.has(v.id)).sort((a, b) => shortVendor(a.name).localeCompare(shortVendor(b.name), 'th'));
+    if(fq.length) html += `<div class="vp-h">ที่คุณใช้บ่อย</div>` + fq.map(row).join('');
+    html += `<div class="vp-h">${fq.length ? 'คู่ค้าอื่นๆ' : 'คู่ค้าทั้งหมด'} (${rest.length} ราย)</div>` + rest.map(row).join('');
+  }
+  document.getElementById('vpList').innerHTML = html;
+  document.getElementById('vpSelf').classList.toggle('hidden', !activeVendor());
+}
+function vendorPickKey(ev){
+  if(ev.key !== 'Enter') return;
+  const b = document.querySelector('#vpList .vp-row'); if(b){ ev.preventDefault(); b.click(); }
+}
+// ---- จัดการรายชื่อคู่ค้า (แอดมิน + ผู้ดูแลแผนก) ----
+function canManageVendors(){ return isAdmin() || state.userRole === 'dept_admin'; }
+let vaMode = 'list', vaEditingId = null, vaImport = null;
+function openVendorAdmin(){
+  if(!canManageVendors()) return;
+  vaMode = 'list'; vaEditingId = null; vaImport = null;
+  document.getElementById('vaSearch').value = '';
+  renderVendorAdmin(); openModal('vendorAdminModal');
+}
+function renderVendorAdmin(){
+  const body = document.getElementById('vaBody'); if(!body) return;
+  document.getElementById('vaTools').classList.toggle('hidden', vaMode !== 'list');
+  if(vaMode === 'form') return vaRenderForm(body);
+  if(vaMode === 'import') return vaRenderImport(body);
+  const all = vendorList(), q = document.getElementById('vaSearch').value.trim();
+  const list = all.filter(v => vendorMatch(v, q)).sort((a, b) => shortVendor(a.name).localeCompare(shortVendor(b.name), 'th'));
+  body.innerHTML = `<div class="va-count">${all.length ? `ทั้งหมด ${all.length} ราย${q ? ` · ตรงกับคำค้น ${list.length} ราย` : ''}` : ''}</div>`
+    + (!all.length ? `<div class="sg-empty">ยังไม่มีรายชื่อคู่ค้า — กด "นำเข้าจาก Excel" หรือ "+ เพิ่มคู่ค้า"</div>`
+      : `<div class="va-list">${list.map(v => `<div class="va-row">
+          <span class="vp-no">${escapeHtml(v.no)}</span>
+          <span class="vp-t"><b>${escapeHtml(v.name)}</b><small>${escapeHtml(v.addr || 'ไม่มีที่อยู่')}</small></span>
+          <button type="button" class="btn btn-outline btn-sm" onclick="vaEdit('${v.id}')">แก้ไข</button>
+          <button type="button" class="btn btn-outline btn-sm sg-del" onclick="vaDelete('${v.id}')">ลบ</button>
+        </div>`).join('') || `<div class="sg-empty">ไม่พบคู่ค้าที่ตรงกับ "${escapeHtml(q)}"</div>`}</div>`);
+}
+function vaEdit(id){ vaEditingId = id; vaMode = 'form'; renderVendorAdmin(); setTimeout(() => { const el = document.getElementById(id ? 'vaName' : 'vaNo'); if(el) el.focus(); }, 30); }
+function vaBack(){ vaMode = 'list'; vaEditingId = null; vaImport = null; renderVendorAdmin(); }
+function vaRenderForm(body){
+  const v = vaEditingId ? vendorList().find(x => x.id === vaEditingId) : null;
+  body.innerHTML = `<div class="sg-form">
+      <div class="sg-form-h">${v ? 'แก้ไข: ' + escapeHtml(v.name) : 'เพิ่มคู่ค้าใหม่'}</div>
+      <div class="field"><label>เลขเวนเดอร์</label><input type="text" id="vaNo" value="${escapeHtml(v ? v.no : '')}" placeholder="เช่น 2000123456" inputmode="numeric"></div>
+      <div class="field"><label>ชื่อคู่ค้า</label><input type="text" id="vaName" value="${escapeHtml(v ? v.name : '')}" placeholder="เช่น หจก.เบตงปิโตรเลียม"></div>
+      <div class="field"><label>ที่อยู่ <span class="va-opt">(ไม่มีก็เว้นว่างได้)</span></label><textarea id="vaAddr" rows="2" placeholder="ไปอยู่บรรทัด ตำแหน่ง/ที่อยู่ ในใบตัดงบ">${escapeHtml(v ? v.addr : '')}</textarea></div>
+      ${v ? `<div class="va-note">แก้แล้วมีผลกับรายการที่เพิ่มต่อจากนี้ — รายการที่บันทึกไปแล้วยังเป็นข้อมูลเดิม</div>` : ''}
+      <div class="sg-form-act">
+        <button class="btn btn-outline btn-sm" onclick="vaBack()">ยกเลิก</button>
+        <button class="btn btn-primary btn-sm" id="vaSaveBtn" onclick="vaSaveForm()">${v ? 'บันทึกการแก้ไข' : '+ เพิ่มคู่ค้านี้'}</button>
+      </div></div>`;
+}
+async function writeVendors(list){
+  const clean = cleanVendors(list);
+  const prev = state.orgSettings.vendors;
+  state.orgSettings = { ...state.orgSettings, vendors: clean };
+  try{ await window.fb.setOrgSettings({ vendors: clean }); }
+  catch(e){ state.orgSettings = { ...state.orgSettings, vendors: prev }; alert('บันทึกไม่สำเร็จ: ' + e.message); render(); return false; }
+  render();
+  return true;
+}
+async function vaSaveForm(){
+  const no = document.getElementById('vaNo').value.replace(/\s+/g, ' ').trim();
+  const name = document.getElementById('vaName').value.replace(/\s+/g, ' ').trim();
+  const addr = document.getElementById('vaAddr').value.replace(/\s+/g, ' ').trim();
+  if(!no){ alert('กรุณากรอกเลขเวนเดอร์'); document.getElementById('vaNo').focus(); return; }
+  if(!name){ alert('กรุณากรอกชื่อคู่ค้า'); document.getElementById('vaName').focus(); return; }
+  const list = vendorList().slice();
+  const dup = list.find(x => x.no === no && x.id !== vaEditingId);
+  if(dup){ alert('เลขเวนเดอร์ ' + no + ' มีอยู่แล้ว: ' + dup.name); document.getElementById('vaNo').focus(); return; }
+  if(vaEditingId){
+    const i = list.findIndex(x => x.id === vaEditingId);
+    if(i >= 0) list[i] = { ...list[i], no, name, addr };
+  } else {
+    if(list.length >= VENDOR_MAX){ alert('บันทึกได้สูงสุด ' + VENDOR_MAX + ' ราย'); return; }
+    list.push({ id: uid(), no, name, addr });
+  }
+  const btn = document.getElementById('vaSaveBtn'); if(btn) btn.disabled = true;
+  if(await writeVendors(list)){ vaBack(); flashSaved(false); }
+  else if(btn) btn.disabled = false;
+}
+async function vaDelete(id){
+  const v = vendorList().find(x => x.id === id); if(!v) return;
+  if(!confirm('ลบ "' + v.name + '" (เวนเดอร์ ' + v.no + ') ออกจากรายชื่อคู่ค้า?\n\nรายการที่บันทึกไปแล้วยังเป็นชื่อนี้ ไม่เปลี่ยน')) return;
+  if(await writeVendors(vendorList().filter(x => x.id !== id))){ renderVendorAdmin(); flashSaved(false); }
+}
+// ---- นำเข้าจาก Excel / CSV / วางจาก Excel ----
+function vaOpenImport(){ vaMode = 'import'; vaImport = null; renderVendorAdmin(); }
+function vaRenderImport(body){
+  if(!vaImport){
+    body.innerHTML = `<div class="sg-form">
+        <div class="sg-form-h">นำเข้ารายชื่อคู่ค้า</div>
+        <div class="va-note">ไฟล์ต้องมี 3 คอลัมน์: <b>เลขเวนเดอร์</b> · <b>ชื่อคู่ค้า</b> · <b>ที่อยู่</b> (ที่อยู่ว่างได้)<br>
+          ถ้าแถวแรกเป็นหัวตาราง แอปจะอ่านจากชื่อหัวคอลัมน์ให้เอง · เลขเวนเดอร์ที่มีอยู่แล้วจะถูกอัปเดต ไม่ซ้ำ</div>
+        <div class="va-imp">
+          <label class="btn btn-outline btn-sm va-file">เลือกไฟล์ Excel / CSV<input type="file" accept=".xlsx,.csv,.txt" onchange="vaReadFile(this)" hidden></label>
+          <span class="va-or">หรือคัดลอกจาก Excel แล้ววางในช่องนี้</span>
+        </div>
+        <textarea id="vaPaste" rows="5" placeholder="วางข้อมูลที่คัดลอกจาก Excel ที่นี่ (ลากคลุม 3 คอลัมน์ แล้วกด Ctrl+C)"></textarea>
+        <div class="sg-form-act" style="margin-top:10px;">
+          <button class="btn btn-outline btn-sm" onclick="vaBack()">ยกเลิก</button>
+          <button class="btn btn-primary btn-sm" onclick="vaReadPaste()">อ่านข้อมูลที่วาง</button>
+        </div></div>`;
+    return;
+  }
+  const r = vaImport, c = r.counts;
+  const tag = { add: ['ใหม่', 'add'], upd: ['อัปเดต', 'upd'], same: ['เหมือนเดิม', 'same'], skip: ['ข้าม', 'skip'] };
+  body.innerHTML = `<div class="va-sum">
+      <span class="va-tag add">ใหม่ ${c.add}</span><span class="va-tag upd">อัปเดต ${c.upd}</span>
+      <span class="va-tag same">เหมือนเดิม ${c.same}</span>${c.skip ? `<span class="va-tag skip">ข้าม ${c.skip}</span>` : ''}
+      <span class="va-src">${escapeHtml(r.source)}</span></div>
+    ${r.headerNote ? `<div class="va-note">${escapeHtml(r.headerNote)}</div>` : ''}
+    <div class="va-prev"><table><thead><tr><th></th><th>เลขเวนเดอร์</th><th>ชื่อคู่ค้า</th><th>ที่อยู่</th></tr></thead><tbody>
+      ${r.rows.map(x => `<tr class="${x.st}"><td><span class="va-tag ${tag[x.st][1]}">${tag[x.st][0]}</span></td>
+        <td>${escapeHtml(x.no)}</td><td>${escapeHtml(x.name)}${x.why ? `<small>${escapeHtml(x.why)}</small>` : ''}</td><td>${escapeHtml(x.addr)}</td></tr>`).join('')}
+    </tbody></table></div>
+    <div class="sg-form-act" style="margin-top:12px;">
+      <button class="btn btn-outline btn-sm" onclick="vaImport=null;renderVendorAdmin()">เลือกไฟล์ใหม่</button>
+      <button class="btn btn-primary btn-sm" id="vaImpBtn" onclick="vaApplyImport()" ${c.add + c.upd ? '' : 'disabled'}>นำเข้า ${c.add + c.upd} ราย</button>
+    </div>`;
+}
+function vaParseCsv(text){
+  const rows = []; let row = [], cell = '', q = false;
+  for(let i = 0; i < text.length; i++){
+    const ch = text[i];
+    if(q){ if(ch === '"'){ if(text[i + 1] === '"'){ cell += '"'; i++; } else q = false; } else cell += ch; }
+    else if(ch === '"') q = true;
+    else if(ch === ',' || ch === '\t'){ row.push(cell); cell = ''; }
+    else if(ch === '\n' || ch === '\r'){ if(ch === '\r' && text[i + 1] === '\n') i++; row.push(cell); rows.push(row); row = []; cell = ''; }
+    else cell += ch;
+  }
+  if(cell !== '' || row.length){ row.push(cell); rows.push(row); }
+  return rows;
+}
+async function vaReadFile(input){
+  const f = input.files && input.files[0]; input.value = '';
+  if(!f) return;
+  try{
+    let rows;
+    if(/\.xlsx$/i.test(f.name)){
+      const ExcelJS = await loadExcelLib();
+      const wb = new ExcelJS.Workbook();
+      await wb.xlsx.load(await f.arrayBuffer());
+      const ws = wb.worksheets[0];
+      if(!ws) throw new Error('ไม่พบชีตในไฟล์');
+      rows = [];
+      ws.eachRow({ includeEmpty: false }, r => { const a = []; for(let c = 1; c <= r.cellCount; c++) a.push(String(r.getCell(c).text || '')); rows.push(a); });
+    } else {
+      const buf = await f.arrayBuffer();
+      let text;
+      try{ text = new TextDecoder('utf-8', { fatal: true }).decode(buf); }
+      catch(e){ text = new TextDecoder('windows-874').decode(buf); }   // CSV จาก Excel ภาษาไทยมักเป็นรหัส 874
+      rows = vaParseCsv(text.replace(/^\uFEFF/, ''));
+    }
+    vaPrepareImport(rows, 'จากไฟล์ ' + f.name);
+  }catch(e){ console.error(e); alert('อ่านไฟล์ไม่สำเร็จ: ' + e.message); }
+}
+function vaReadPaste(){
+  const text = document.getElementById('vaPaste').value;
+  if(!text.trim()){ alert('ยังไม่ได้วางข้อมูล'); return; }
+  vaPrepareImport(text.split(/\r?\n/).map(l => l.split('\t')), 'จากข้อมูลที่วาง');
+}
+function vaPrepareImport(rows, source){
+  const t = v => String(v == null ? '' : v).replace(/\s+/g, ' ').trim();
+  rows = rows.map(r => r.map(t)).filter(r => r.some(Boolean));
+  if(!rows.length){ alert('ไม่พบข้อมูลในไฟล์'); return; }
+  // หาแถวหัวตารางใน 5 แถวแรก → ใช้ตำแหน่งคอลัมน์ตามชื่อหัว / ไม่มีหัว → คอลัมน์ 1-2-3 = เลขเวนเดอร์ ชื่อ ที่อยู่
+  let ci = { no: 0, name: 1, addr: 2 }, start = 0, headerNote = 'ไม่พบหัวตาราง — อ่านคอลัมน์ที่ 1, 2, 3 เป็น เลขเวนเดอร์, ชื่อ, ที่อยู่';
+  for(let i = 0; i < Math.min(5, rows.length); i++){
+    const r = rows[i];
+    const no = r.findIndex(c => /เวนเดอร์|เวนเดอ|vendor|รหัส|เลขที่/i.test(c));
+    const name = r.findIndex((c, j) => j !== no && /ชื่อ|name/i.test(c));
+    if(no >= 0 && name >= 0){
+      const addr = r.findIndex((c, j) => j !== no && j !== name && /ที่อยู่|address|addr/i.test(c));
+      ci = { no, name, addr }; start = i + 1; headerNote = '';
+      break;
+    }
+  }
+  const cur = vendorList(), byNo = new Map(cur.map(v => [v.no, v])), seen = new Set();
+  const out = [], counts = { add: 0, upd: 0, same: 0, skip: 0 };
+  rows.slice(start).forEach(r => {
+    const no = t(r[ci.no]), name = t(r[ci.name]), addr = ci.addr >= 0 ? t(r[ci.addr]) : '';
+    let st, why = '';
+    if(!no || !name){ st = 'skip'; why = !no ? 'ไม่มีเลขเวนเดอร์' : 'ไม่มีชื่อ'; }
+    else if(seen.has(no)){ st = 'skip'; why = 'เลขเวนเดอร์ซ้ำในไฟล์'; }
+    else {
+      seen.add(no);
+      const old = byNo.get(no);
+      st = !old ? 'add' : (old.name === name.slice(0, 160) && old.addr === addr.slice(0, 240) ? 'same' : 'upd');
+    }
+    counts[st]++;
+    out.push({ no, name, addr, st, why });
+  });
+  if(cur.length + counts.add > VENDOR_MAX){ alert('รวมแล้วเกิน ' + VENDOR_MAX + ' ราย นำเข้าไม่ได้'); return; }
+  vaImport = { rows: out, counts, source, headerNote };
+  renderVendorAdmin();
+}
+async function vaApplyImport(){
+  if(!vaImport) return;
+  const list = vendorList().map(v => ({ ...v })), byNo = new Map(list.map(v => [v.no, v]));
+  vaImport.rows.forEach(x => {
+    if(x.st === 'add') list.push({ id: uid(), no: x.no, name: x.name, addr: x.addr });
+    else if(x.st === 'upd'){ const v = byNo.get(x.no); v.name = x.name; v.addr = x.addr; }
+  });
+  const btn = document.getElementById('vaImpBtn'); if(btn) btn.disabled = true;
+  const n = vaImport.counts.add + vaImport.counts.upd;
+  if(await writeVendors(list)){ vaBack(); flashSaved(false); if(mOn()) mToast('นำเข้าคู่ค้า ' + n + ' ราย'); }
+  else if(btn) btn.disabled = false;
+}
 
 /* ============ org settings (admin) ============ */
 // ===== v2.9.9: พื้นที่เก็บข้อมูล (แอดมินเท่านั้น) =====
@@ -13064,7 +13575,7 @@ async function submitMedClaim(){
   const after = money(itemTotals(item).remaining - d.total);
   if(after < 0 && !confirm(`บัญชี ${item.label} จะเกินงบ ${fmt(-after)} บาท หลังบันทึก\n\nบันทึกต่อไหม?`)) return;
   // เก็บเฉพาะรายการตัดงบ (ไม่มีชื่อโรค/สถานพยาบาล) — ยอดเบิกทั้งสิ้นเป็นค่าใช้จ่ายของบัญชีนี้
-  const entry = { ...newEntryBase(), date: d.date, desc: d.desc, amount: d.total, tax: 0 };
+  const entry = { ...personOnly(newEntryBase), date: d.date, desc: d.desc, amount: d.total, tax: 0 };   // สก.5/สก.6 = พนักงาน ไม่ใช่คู่ค้า
   medSaving = true;
   const btns = [...document.querySelectorAll('#medClaimModal .modal-actions .btn')];
   btns.forEach(b => b.disabled = true);
@@ -13545,7 +14056,7 @@ async function submitEduClaim(){
   if(!d) return;
   const after = money(itemTotals(item).remaining - d.total);
   if(after < 0 && !confirm(`บัญชี ${item.label} จะเกินงบ ${fmt(-after)} บาท หลังบันทึก\n\nบันทึกต่อไหม?`)) return;
-  const entry = { ...newEntryBase(), date: d.date, desc: d.desc, amount: d.total, tax: 0 };
+  const entry = { ...personOnly(newEntryBase), date: d.date, desc: d.desc, amount: d.total, tax: 0 };   // สก.5/สก.6 = พนักงาน ไม่ใช่คู่ค้า
   eduSaving = true;
   const btns = [...document.querySelectorAll('#eduClaimModal .modal-actions .btn')];
   btns.forEach(b => b.disabled = true);
@@ -14101,6 +14612,7 @@ document.addEventListener('keydown', onSortKeyDown);
 
 /* ---- เมนู "จัดการ" บนหัวหน้า: รวมปุ่มของผู้ดูแล (แก้ไข / เพิ่มบัญชี / ลบ) ไว้ปุ่มเดียว ---- */
 const HEAD_MENU_IC = {
+  search:'<circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>',
   coin:'<circle cx="12" cy="12" r="9"/><path d="M14.8 9.2A3 3 0 0 0 12 8c-1.7 0-3 .9-3 2s1.3 1.6 3 2 3 .9 3 2-1.3 2-3 2a3 3 0 0 1-2.8-1.2"/><path d="M12 6v2m0 8v2"/>',
   pen:'<path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/>',
   plus:'<line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>',
@@ -14122,7 +14634,9 @@ function closeHeadMenus(){
 function toggleHeadMenu(btn){
   const menu = btn.nextElementSibling, open = !menu.classList.contains('show');
   closeHeadMenus();
-  if(open){ menu.classList.add('show'); btn.setAttribute('aria-expanded', 'true'); const f = menu.querySelector('button'); if(f) f.focus({ preventScroll:true }); }
+  if(open){ menu.classList.add('show'); btn.setAttribute('aria-expanded', 'true');
+    const vp = menu.querySelector('.sg-panel[data-p="vd"]:not(.hidden) .sg-vsearch');   // เมนูผู้เบิก แท็บคู่ค้า
+    const f = vp || menu.querySelector('button'); if(f) f.focus({ preventScroll:true }); }
 }
 document.addEventListener('click', e => { if(!(e.target.closest && e.target.closest('.head-menu-wrap'))) closeHeadMenus(); });
 document.addEventListener('keydown', e => { if(e.key === 'Escape') closeHeadMenus(); });
@@ -14905,6 +15419,8 @@ function initAuthListener(){
     state.user.signers = cleanSigners(profile && profile.signers);
     state.user.medClaimants = cleanMedClaimants(profile && profile.medClaimants);
     state.activeSignerId = loadActiveSignerId();
+    state.user.vendorUse = cleanVendorUse(profile && profile.vendorUse);
+    state.activeVendorId = null;   // คู่ค้าไม่จำข้ามการเปิดแอป
     state.userDept = (profile && profile.deptKey) ? profile.deptKey : null;
     state.activeDept = canSwitchAllDepts() ? (state.activeDept || DEPARTMENTS[0].key) : state.userDept;
     state.userStatus = userStatusOf(profile);
@@ -15091,7 +15607,9 @@ var M_IC = {
   box:'<path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/>',
   pen:'<path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/>',
   lock:'<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
-  swap:'<path d="M7 4L3 8l4 4"/><path d="M3 8h13"/><path d="M17 20l4-4-4-4"/><path d="M21 16H8"/>'
+  swap:'<path d="M7 4L3 8l4 4"/><path d="M3 8h13"/><path d="M17 20l4-4-4-4"/><path d="M21 16H8"/>',
+  shop:'<path d="M3 9l1.6-5h14.8L21 9"/><path d="M3 9h18v1.5a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0z"/><path d="M5 13v8h14v-8"/><path d="M10 21v-5h4v5"/>',
+  search:'<circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>'
 };
 function mIco(n, s){ return '<svg width="'+(s||22)+'" height="'+(s||22)+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(M_IC[n]||'')+'</svg>'; }
 function mOn(){ return !!(M_MQ && M_MQ.matches); }
@@ -15203,7 +15721,13 @@ function mTools(){
 function mHomeTiles(){
   // "แก้ไขชื่อ" = ชื่อ ตำแหน่ง รหัสพนักงานของผู้ใช้เอง (ที่พิมพ์ลงใบตัดงบ) ทุกคนแก้ของตัวเองได้
   const cm = canManageDept(state.activeDept), t = [];
-  const me = signerList().length
+  // มีรายชื่อคู่ค้า → ปุ่มเดียว "ชื่อผู้เบิก" (ตัวเอง / ในนาม / คู่ค้า) ชื่อและสีเปลี่ยนตามที่เลือกอยู่ · ไม่มีคู่ค้า = เหมือนเดิม
+  const mv = activeVendor(), ma = activeSigner();
+  const me = vendorList().length
+    ? (mv ? { l: shortVendor(mv.name), i:'shop', f:'mOpenSignerSheet()', c:'teal' }
+      : ma ? { l:'ในนาม ' + shortName(ma.name), i:'user', f:'mOpenSignerSheet()', c:'amber' }
+      : { l:'ชื่อผู้เบิก', i:'user', f:'mOpenSignerSheet()' })
+    : signerList().length
     ? { l: activeSigner() ? 'ในนาม ' + shortName(activeSigner().name) : 'ลงนามในนาม', i:'user', f:'mOpenSignerSheet()', c: activeSigner() ? 'amber' : '' }
     : { l:'แก้ไขชื่อ', i:'user', f:'openProfileModal()' };
   if(state.appMode === 'project'){
@@ -16129,7 +16653,7 @@ if(window.__fbReady) guardFbWritesWhenOffline(); else window.addEventListener('f
   });
 })();
 /* ============ เครดิตผู้พัฒนา — แก้ข้อความที่นี่ที่เดียว ทุกจุดเปลี่ยนตาม ============ */
-var APP_CREDIT = { name:'BETONG TECH.', unit:'ผปบ.กฟส.เบตง', tel:'14755', year:'2569', version:'2.9.9' };
+var APP_CREDIT = { name:'BETONG TECH.', unit:'ผปบ.กฟส.เบตง', tel:'14755', year:'2569', version:'2.9.10' };
 function appCreditHtml(lines){
   const c = APP_CREDIT;
   const l1 = `พัฒนาโดย <b>${escapeHtml(c.name)}</b> · ${escapeHtml(c.unit)}`;
