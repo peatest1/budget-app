@@ -4901,6 +4901,23 @@ function slipLinesRowsHtml(e, seq){
   return rows + foot;
 }
 
+// v2.9.12: ตารางรายละเอียด 2 ตาราง (ศูนย์ต้นทุน / WBS) ใช้คอลัมน์ชุดเดียวกันทุกใบ ทุกโหมด — ใบงบทำการกับใบ WBS
+// หน้าตาเหมือนกัน ต่างแค่ข้อความ · ตารางที่ไม่ได้ใช้ก็พิมพ์กริดเต็มแบบเดียวกัน (เดิมเป็นแบบยุบช่อง)
+// คอลัมน์: หัวแถว 25% (เดิม 22) · 3 ช่องข้อมูล 19% (เดิม 18) · รวมค่าใช้จ่าย 18% (เดิม 24 — ยอดหลักร้อยล้านยังพอดี)
+const SLIP_DETAIL_COLGROUP = '<colgroup><col style="width:25%;"><col style="width:19%;"><col style="width:19%;"><col style="width:19%;"><col style="width:18%;"></colgroup>';
+function slipEmptyDetailTable(rowLabels){
+  const blank = '<td></td><td></td><td></td><td></td>';
+  return `
+    <table class="detail">
+      ${SLIP_DETAIL_COLGROUP}
+      <tr><td>ชื่อ-รหัสบัญชี</td><td></td><td></td><td></td><td class="ctr">รวมค่าใช้จ่าย</td></tr>
+      ${rowLabels.map(l => `<tr><td>${l}</td>${blank}</tr>`).join('\n      ')}
+      <tr><td class="bold">รวม</td>${blank}</tr>
+      <tr><td>งบประมาณคงเหลือหลังเบิกจ่ายครั้งนี้</td>${blank}</tr>
+    </table>`;
+}
+const slipEmptyCcTable = () => slipEmptyDetailTable(['รหัสศูนย์ต้นทุน', '&nbsp;', '&nbsp;']);
+const slipEmptyWbsTable = () => slipEmptyDetailTable(['WBS / PM order', 'กิจกรรม', 'โครงข่าย']);
 function buildSlipBodyHtml(cc, entries, payerName, payerCode, payerPosition, docDateStr, opts){
   // entries: array (length 1-3) of {item, row, rowRemaining}
   const dateParts = thaiDateParts(docDateStr);
@@ -4969,33 +4986,9 @@ function buildSlipBodyHtml(cc, entries, payerName, payerCode, payerPosition, doc
   const wCell = (e, get)=> e ? get(e) : '';
   // ตาราง WBS เปล่าของใบงบทำการ: หัวคอลัมน์สองช่องเว้นว่างไว้เขียนมือ
   // (เดิมพิมพ์ "เบี้ยเลี้ยง / ที่พัก" ไว้ ผู้ใช้ให้เอาออกเพราะงบทำการไม่เกี่ยวกับ WBS)
-  const wbsTableHtml = !w.length ? `
+  const wbsTableHtml = !w.length ? slipEmptyWbsTable() : `
     <table class="detail">
-      <tr>
-        <td style="width:34%;">ชื่อ-รหัสบัญชี</td>
-        <td></td>
-        <td></td>
-        <td class="ctr" rowspan="2">รวมค่าใช้จ่าย</td>
-      </tr>
-      <tr><td>WBS / PM order</td><td></td><td></td></tr>
-      <tr><td>กิจกรรม</td><td></td><td></td><td></td></tr>
-      <tr><td>โครงข่าย</td><td></td><td></td><td></td></tr>
-      <tr>
-        <td class="bold">รวม</td>
-        <td class="ctr">-</td>
-        <td class="ctr">-</td>
-        <td class="ctr">-</td>
-      </tr>
-      <tr>
-        <td colspan="3">งบประมาณคงเหลือหลังเบิกจ่ายครั้งนี้</td>
-        <td></td>
-      </tr>
-    </table>` : `
-    <table class="detail">
-      <colgroup>
-        <col style="width:22%;"><col style="width:18%;"><col style="width:18%;">
-        <col style="width:18%;"><col style="width:24%;">
-      </colgroup>
+      ${SLIP_DETAIL_COLGROUP}
       <tr>
         <td>ชื่อ-รหัสบัญชี</td>
         <td class="ctr hl">${wCell(w0, e=>fitLabelHtml(e.catLabel))}</td>
@@ -5065,7 +5058,7 @@ function buildSlipBodyHtml(cc, entries, payerName, payerCode, payerPosition, doc
           <th style="width:8%;">ลำดับ</th>
           <th>รายการ</th>
           <th style="width:16%;">จำนวนเงิน</th>
-          <th style="width:14%;">ภาษีมูลค่าเพิ่ม</th>
+          <th style="width:16%;">ภาษีมูลค่าเพิ่ม</th>
           <th style="width:16%;">รวม</th>
         </tr>
       </thead>
@@ -5084,13 +5077,7 @@ function buildSlipBodyHtml(cc, entries, payerName, payerCode, payerPosition, doc
     </table>
     <div class="section-label">รายละเอียดค่าใช้จ่ายตามศูนย์ต้นทุนประกอบใบสำคัญจ่ายเงิน</div>
     <table class="detail">
-      <colgroup>
-        <col style="width:22%;">
-        <col style="width:18%;">
-        <col style="width:18%;">
-        <col style="width:18%;">
-        <col style="width:24%;">
-      </colgroup>
+      ${SLIP_DETAIL_COLGROUP}
       <tr>
         <td>ชื่อ-รหัสบัญชี</td>
         <td class="hl">${s0 ? fitLabelHtml(s0.item.label) : ''}</td>
@@ -5234,7 +5221,7 @@ function buildProjectSlipBodyHtml(entries, payerName, payerCode, payerPosition, 
           <th style="width:8%;">ลำดับ</th>
           <th>รายการ</th>
           <th style="width:16%;">จำนวนเงิน</th>
-          <th style="width:14%;">ภาษีมูลค่าเพิ่ม</th>
+          <th style="width:16%;">ภาษีมูลค่าเพิ่ม</th>
           <th style="width:16%;">รวม</th>
         </tr>
       </thead>
@@ -5252,27 +5239,9 @@ function buildProjectSlipBodyHtml(entries, payerName, payerCode, payerPosition, 
       </tbody>
     </table>
     <div class="section-label">รายละเอียดค่าใช้จ่ายตามศูนย์ต้นทุนประกอบใบสำคัญจ่ายเงิน</div>
+    ${slipEmptyCcTable()}
     <table class="detail">
-      <colgroup>
-        <col style="width:28%;">
-        <col style="width:24%;">
-        <col style="width:24%;">
-        <col style="width:24%;">
-      </colgroup>
-      <tr><td>ชื่อ-รหัสบัญชี</td><td></td><td></td><td class="ctr">รวมค่าใช้จ่าย</td></tr>
-      <tr><td>รหัสศูนย์ต้นทุน</td><td></td><td></td><td></td></tr>
-      <tr><td>&nbsp;</td><td></td><td></td><td></td></tr>
-      <tr><td class="bold">รวม</td><td></td><td></td><td></td></tr>
-      <tr><td colspan="3">งบประมาณคงเหลือหลังเบิกจ่ายครั้งนี้</td><td></td></tr>
-    </table>
-    <table class="detail">
-      <colgroup>
-        <col style="width:22%;">
-        <col style="width:18%;">
-        <col style="width:18%;">
-        <col style="width:18%;">
-        <col style="width:24%;">
-      </colgroup>
+      ${SLIP_DETAIL_COLGROUP}
       <tr>
         <td>ชื่อ-รหัสบัญชี</td>
         <td class="ctr hl">${labelCell(s0)}</td>
@@ -5412,9 +5381,15 @@ const FORM_FONT_LETTER = "'KMV SarabunPSK Letter','TH SarabunPSK','Sarabun','Not
 const FORM_FONT_WAIT = ["400 16px 'KMV SarabunPSK'", "700 16px 'KMV SarabunPSK'", "400 16px 'KMV SarabunPSK Letter'", "700 16px 'KMV SarabunPSK Letter'", "400 16px 'Sarabun'", "700 16px 'Sarabun'"];
 // หน้าตัวอย่างในแอป (เช่นใบขอโอนงบ) ใช้ฟอนต์เดียวกับตอนพิมพ์
 (function(){ try{ const st = document.createElement('style'); st.id = 'pskFaces'; st.textContent = PSK_FACES_CSS; document.head.appendChild(st); }catch(e){} })();
-// ขนาดตัวอักษรใบตัดงบ (v2.9.11): เล็กลง 1 ขนาด จาก 12pt เป็น 11pt — ย่อทุกขนาดในใบตามสัดส่วนเดียวกัน
-// ใช้ผ่านตัวแปร CSS --sk: หน้าใบตัดงบตั้ง --sk ไว้ (body หรือ .pp-slip) ส่วนแบบฟอร์ม สก.5/สก.6 ไม่มี --sk → ขนาดเดิม
-const SLIP_FONT_SCALE = 11 / 12;
+// ขนาดตัวอักษรใบตัดงบ — ย่อทุกขนาดในใบตามสัดส่วนเดียวกัน ผ่านตัวแปร CSS --sk
+// (หน้าใบตัดงบตั้ง --sk ไว้ที่ body หรือ .pp-slip ส่วนแบบฟอร์ม สก.5/สก.6 ไม่มี --sk → ขนาดเดิม)
+// หน่วย: ฟอนต์ KMV SarabunPSK ที่ฝังไว้ (มาจากไฟล์เว็บฟอนต์) ตัวใหญ่กว่า TH SarabunPSK/TH Sarabun New ของแท้ใน Word
+// 1.53 เท่า (วัดจากไฟล์ SIPA ของแท้: ก สูง 0.612 em เทียบ 0.400 em) → ตั้งเป็นขนาดแบบ Word แล้วแปลงกลับ
+// v2.9.11 = 11pt ในแอป (≈ 16.8 แบบ Word) · v2.9.12 = 17 แบบ Word (ข้อความหลักเดิม 16px = 12pt ในแอป)
+// v2.9.12: หัวช่องภาษีมูลค่าเพิ่ม 14% → 16% (เท่าช่องจำนวนเงิน/รวม) จะได้ไม่ตกบรรทัด — ส่วนที่เพิ่มเอามาจากช่องรายการ
+const PSK_WORD_RATIO = 1.53;
+const SLIP_WORD_PT = 17;
+const SLIP_FONT_SCALE = SLIP_WORD_PT / PSK_WORD_RATIO / 12;
 const SLIP_FS = px => `calc(${px}px * var(--sk, 1))`;
 function wrapSlipDocument(bodyHtml, docTitle, opts){
   return `<!DOCTYPE html>
@@ -6016,18 +5991,19 @@ function trDefaultLetter(p){
 function trLetterCss(){
   return `
   .tr-letter{font-family:${FORM_FONT_LETTER};
-    font-size:var(--tr-fs,16pt);line-height:1.15;color:#000;}
+    font-size:var(--tr-fs,16pt);line-height:1.5;color:#000;}   /* v2.9.12: ระยะบรรทัด 1.15 → 1.5 ให้อ่านสบาย (ตารางคง 1.15) */
   .tr-letter *{box-sizing:border-box;}
   .tr-letter .lh{margin-bottom:8px;}
   .tr-letter .lh img{display:block;width:150px;height:auto;}
-  .tr-letter .lmeta{display:grid;grid-template-columns:68% 32%;padding-left:14px;line-height:1.3;}
+  .tr-letter .lmeta{display:grid;grid-template-columns:68% 32%;padding-left:14px;line-height:1.5;}
   .tr-letter .lmeta .l,.tr-letter .lmeta .r{display:flex;gap:10px;}
   .tr-letter .lmeta b,.tr-letter .line b{font-weight:500;min-width:48px;}
-  .tr-letter .line{display:flex;gap:10px;padding-left:14px;line-height:1.3;}
+  .tr-letter .line{display:flex;gap:10px;padding-left:14px;line-height:1.5;}
   .tr-letter p{margin:6px 0;text-indent:72px;text-align:justify;}
-  .tr-letter p.intro{margin:10px 0 8px;text-align:left;white-space:nowrap;}
-  .tr-letter p.body{margin:10px 0 4px;}
-  .tr-letter table.rep{width:100%;border-collapse:collapse;font-size:var(--tr-fs,16pt);margin:0;}
+  .tr-letter p.intro{margin:10px 0 8px;}
+  .tr-letter p.intro .lead{white-space:nowrap;}
+  .tr-letter p.closing{margin:10px 0 4px;}
+  .tr-letter table.rep{width:100%;border-collapse:collapse;font-size:var(--tr-fs,16pt);margin:0;line-height:1.15;}
   .tr-letter table.rep th,.tr-letter table.rep td{border:1px solid #222;padding:4px 2px;text-align:center;}
   .tr-letter table.rep thead th{font-weight:400;line-height:1.35;}
   .tr-letter table.rep thead th.ttl{padding:8px;}
@@ -6069,7 +6045,7 @@ function trLetterHtml(t){
     </div>
     <div class="line"><b>เรื่อง</b><span>${escapeHtml(L.subject)}</span></div>
     <div class="line"><b>เรียน</b><span>${escapeHtml(L.attn)}</span></div>
-    <p class="intro">${escapeHtml(L.intro)}</p>
+    <p class="intro"><span class="lead">${escapeHtml(L.intro)}</span>${(L.body || '').trim() ? ' ' + escapeHtml(L.body) : ''}</p>
     <table class="rep">
       <thead>
         <tr><th colspan="7" class="ttl">${escapeHtml(t.job)}</th></tr>
@@ -6081,8 +6057,7 @@ function trLetterHtml(t){
         <td>${fmt(tG)}</td><td>${fmt(tR)}</td><td>${fmt(tAfter)}</td></tr>
       </tbody>
     </table>
-    <p class="body">${escapeHtml(L.body)}</p>
-    <p>${escapeHtml(L.closing)}</p>
+    <p class="closing">${escapeHtml(L.closing)}</p>
     <div class="sign"><div class="gap"></div>( ${escapeHtml(L.signName)} )<br>${escapeHtml(L.signPos)}</div>
     <div class="approve">
       <div class="distro">${escapeHtml(L.distro)}</div>
@@ -6098,16 +6073,16 @@ function trLetterHtml(t){
 // (ขนาดตัวอักษรขึ้นกับฟอนต์ในเครื่อง: เครื่องที่มี TH SarabunPSK ตัวหนังสือออกมาใหญ่กว่า จึงเคยล้นเป็น 2 หน้า)
 // ถ้าเล็กสุดแล้วยังไม่พอ ย่อทั้งใบ (zoom) แบบเดียวกับใบตัดงบ — ยังไงก็ไม่ล้นหน้า
 function trFit(root, maxTableW, maxH){
-  var el = root.querySelector('p.intro'), tbl = root.querySelector('table.rep'), pt = 16;
+  var el = root.querySelector('p.intro'), lead = el && (el.querySelector('.lead') || el), tbl = root.querySelector('table.rep'), pt = 16;
   var set = function(v){ pt = v; root.style.setProperty('--tr-fs', v+'pt'); };
   set(16);
   if(el){
     var probe = document.createElement('span');
     probe.style.cssText = 'position:absolute;visibility:hidden;white-space:nowrap;left:-9999px;top:0;';
-    probe.textContent = el.textContent; el.appendChild(probe);
+    probe.textContent = lead.textContent; el.appendChild(probe);
     var fits = function(){ return probe.offsetWidth <= el.clientWidth - (parseFloat(getComputedStyle(el).textIndent)||0) - 2; };
     while(!fits() && pt > 9) set(pt - 0.25);
-    el.style.whiteSpace = fits() ? 'nowrap' : 'normal';
+    lead.style.whiteSpace = fits() ? 'nowrap' : 'normal';
     probe.remove();
   }
   var fitTable = function(){
@@ -6320,9 +6295,9 @@ function trEditorHtml(p){
             <div class="tr-f2">${f('from','จาก')}${f('to','ถึง')}</div>
             ${f('subject','เรื่อง')}
             ${fa('attn','เรียน',2)}
-            ${fa('intro','ย่อหน้าอ้างอนุมัติ (ก่อนตาราง)',2)}
-            ${fa('body','ข้อความหลังตาราง',4)}
-            ${f('closing','ประโยคปิด')}
+            ${fa('intro','ย่อหน้าอ้างอนุมัติ (บรรทัดแรก)',2)}
+            ${fa('body','ข้อความต่อท้ายย่อหน้า (ก่อนตาราง)',4)}
+            ${f('closing','ประโยคปิด (หลังตาราง)')}
           </details>
         </div>
         <div class="tr-card">
@@ -12379,7 +12354,7 @@ function buildBlankSlipBodyHtml(d){
   const cCell = (i, get)=> d.useCc && d.cc[i] ? get(d.cc[i]) : '';
   const ccTable = `
     <table class="detail">
-      <colgroup><col style="width:22%;"><col style="width:18%;"><col style="width:18%;"><col style="width:18%;"><col style="width:24%;"></colgroup>
+      ${SLIP_DETAIL_COLGROUP}
       <tr>
         <td>ชื่อ-รหัสบัญชี</td>
         <td class="hl">${cCell(0, c=>c.name ? fitLabelHtml(c.name) : '')}</td>
@@ -12423,30 +12398,9 @@ function buildBlankSlipBodyHtml(d){
   const wCell = (i, get)=> d.useWbs && d.wbs[i] ? get(d.wbs[i]) : '';
   // ไม่ได้กรอกตารางนี้ = พิมพ์กริดเปล่าหน้าตาเดียวกับใบที่ระบบออกให้ จะได้เขียนมือบนช่องที่คุ้นเคย
   // หัวคอลัมน์สองช่องเว้นว่างเหมือนใบงบทั่วไป (เดิมพิมพ์ "เบี้ยเลี้ยง / ที่พัก")
-  const wbsTable = !d.useWbs ? `
+  const wbsTable = !d.useWbs ? slipEmptyWbsTable() : `
     <table class="detail">
-      <tr>
-        <td style="width:34%;">ชื่อ-รหัสบัญชี</td>
-        <td></td>
-        <td></td>
-        <td class="ctr" rowspan="2">รวมค่าใช้จ่าย</td>
-      </tr>
-      <tr><td>WBS / PM order</td><td></td><td></td></tr>
-      <tr><td>กิจกรรม</td><td></td><td></td><td></td></tr>
-      <tr><td>โครงข่าย</td><td></td><td></td><td></td></tr>
-      <tr>
-        <td class="bold">รวม</td>
-        <td class="ctr">-</td>
-        <td class="ctr">-</td>
-        <td class="ctr">-</td>
-      </tr>
-      <tr>
-        <td colspan="3">งบประมาณคงเหลือหลังเบิกจ่ายครั้งนี้</td>
-        <td></td>
-      </tr>
-    </table>` : `
-    <table class="detail">
-      <colgroup><col style="width:22%;"><col style="width:18%;"><col style="width:18%;"><col style="width:18%;"><col style="width:24%;"></colgroup>
+      ${SLIP_DETAIL_COLGROUP}
       <tr>
         <td>ชื่อ-รหัสบัญชี</td>
         <td class="ctr hl">${wCell(0, w=>w.name ? fitLabelHtml(w.name) : '')}</td>
@@ -12520,7 +12474,7 @@ function buildBlankSlipBodyHtml(d){
           <th style="width:8%;">ลำดับ</th>
           <th>รายการ</th>
           <th style="width:16%;">จำนวนเงิน</th>
-          <th style="width:14%;">ภาษีมูลค่าเพิ่ม</th>
+          <th style="width:16%;">ภาษีมูลค่าเพิ่ม</th>
           <th style="width:16%;">รวม</th>
         </tr>
       </thead>
@@ -16660,7 +16614,7 @@ if(window.__fbReady) guardFbWritesWhenOffline(); else window.addEventListener('f
   });
 })();
 /* ============ เครดิตผู้พัฒนา — แก้ข้อความที่นี่ที่เดียว ทุกจุดเปลี่ยนตาม ============ */
-var APP_CREDIT = { name:'BETONG TECH.', unit:'ผปบ.กฟส.เบตง', tel:'14755', year:'2569', version:'2.9.11' };
+var APP_CREDIT = { name:'BETONG TECH.', unit:'ผปบ.กฟส.เบตง', tel:'14755', year:'2569', version:'2.9.12' };
 function appCreditHtml(lines){
   const c = APP_CREDIT;
   const l1 = `พัฒนาโดย <b>${escapeHtml(c.name)}</b> · ${escapeHtml(c.unit)}`;
