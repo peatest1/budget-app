@@ -298,6 +298,24 @@ body{
   font-size:11.5px;color:#8B9BA2;padding:0 2px;flex-wrap:wrap;
 }
 .account-row .acc-email{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100px;}
+.account-row:empty{display:none;}
+.me-row{display:flex;align-items:center;gap:9px;position:relative;}
+.me-row.me-top{justify-content:space-between;}
+.me-row .role-badge{flex-shrink:0;}
+.me-name{margin-top:8px;font-size:15px;font-weight:700;color:#EEF3F4;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.me-pos{margin-top:1px;font-size:11.5px;color:#8B9BA2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.set-btn{position:relative;flex-shrink:0;width:32px;height:32px;display:inline-flex;align-items:center;justify-content:center;border-radius:9px;
+  background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.18);color:#B7C2C6;cursor:pointer;transition:background .15s,color .15s,border-color .15s;}
+.set-btn:hover,.set-btn[aria-expanded="true"]{background:rgba(255,255,255,.1);color:#fff;border-color:rgba(255,255,255,.32);}
+.set-btn svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
+.set-btn.has{border-color:rgba(232,163,61,.7);color:#F4C97E;}
+.set-btn b,.set-btn i{position:absolute;top:-6px;right:-6px;min-width:17px;height:17px;padding:0 4px;box-sizing:border-box;border-radius:99px;display:inline-flex;align-items:center;justify-content:center;
+  font:700 10px 'Noto Sans Thai',sans-serif;font-style:normal;background:var(--rust);color:#fff;border:2px solid #16212B;}
+.set-menu .set-head{padding:8px 11px 9px;border-bottom:1px solid var(--border-soft);margin-bottom:2px;display:flex;flex-direction:column;}
+.set-menu .set-head b{font-size:13px;color:var(--text);font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.set-menu .set-head small{font-size:11px;color:var(--text-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.set-menu .set-out{color:var(--rust);font-weight:600;}
+.set-menu .set-out:hover{background:var(--rust-soft);}
 .account-row button{background:none;border:none;color:#8B9BA2;font-size:11px;font-weight:600;cursor:pointer;text-decoration:underline;white-space:nowrap;}
 .account-row button:hover{color:#fff;}
 
@@ -469,6 +487,12 @@ body{
 .cc-ov-pill-all{font-family:'JetBrains Mono';font-size:14.5px;font-weight:600;color:#F3F4F1;letter-spacing:-.3px;}
 .cc-ov-pill-left{font-family:'JetBrains Mono';font-size:14.5px;font-weight:700;color:#7FD3B9;letter-spacing:-.3px;}
 .cc-ov-pill-left.neg{color:#F08A6C;}
+.cc-ov-pill-pct{font:700 11px 'JetBrains Mono',monospace;padding:2px 7px;border-radius:99px;background:rgba(127,211,185,.14);color:#7FD3B9;letter-spacing:-.2px;}
+.cc-ov-pill-pct.low{background:rgba(242,185,92,.16);color:#F2B95C;}
+.cc-ov-pill-pct.neg{background:rgba(240,138,108,.16);color:#F08A6C;}
+.m-card-pct{display:inline-block;margin-left:4px;font:700 11px/14px 'JetBrains Mono',monospace;padding:0 7px;border-radius:99px;background:rgba(127,211,185,.16);color:#7FD3B9;vertical-align:1px;}
+.m-card-pct.low{background:rgba(242,185,92,.18);color:#F2B95C;}
+.m-card-pct.neg{background:rgba(240,138,108,.18);color:#F08A6C;}
 .cc-ov-pill-sep{width:1px;height:14px;margin:0 2px;background:#2B3A46;}
 @media (max-width:760px), (max-width:1000px) and (pointer:coarse){ .cc-ov-pill{display:none;} }
 .list-empty{color:#7C8A90;font-size:12.5px;padding:16px 4px;text-align:center;}
@@ -711,6 +735,10 @@ body{
   min-width:110px;
 }
 .item-row .item-arrow{flex-shrink:0;color:var(--text-faint);font-size:14px;}
+.item-row .item-budget.has-left{font-size:12.5px;line-height:1.1;margin:-2px 0;}   /* มีบรรทัด "เหลือ" ใต้ยอด: ย่อตัวเลขลงนิด แถวสูงเท่าเดิม */
+.item-row .item-left{display:block;margin-top:1px;font:600 10px/1.1 'JetBrains Mono','Noto Sans Thai',monospace;color:#6F8580;white-space:nowrap;letter-spacing:-.2px;}
+.item-row .item-left.low{color:var(--amber-dark);}
+.item-row .item-left.neg{color:var(--rust);}
 @media (max-width:640px){
   .item-row{flex-wrap:wrap;gap:6px 10px;}
   .item-row .item-label{flex-basis:100%;order:1;white-space:normal;}
@@ -1836,6 +1864,7 @@ table.ledger .del-x:hover{color:var(--rust);}
   .m-load{display:flex;gap:6px;margin-top:22px;}
   .m-load i{width:7px;height:7px;border-radius:50%;background:var(--amber);animation:mBlink 1s infinite ease-in-out;}
   .m-load i:nth-child(2){animation-delay:.15s;} .m-load i:nth-child(3){animation-delay:.3s;}
+  .m-splash .m-msg{min-height:18px;margin-top:12px;font:500 12.5px 'Noto Sans Thai',sans-serif;color:#93A3AA;text-align:center;}
 
   .m-toast{
     display:block;position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));z-index:70;transform:translate(-50%,10px);
@@ -1860,6 +1889,10 @@ table.ledger .del-x:hover{color:var(--rust);}
   .item-row .item-label{grid-area:t;white-space:normal;font-size:13.5px;line-height:1.35;}
   .item-row .item-budget{grid-area:m;justify-self:start;margin-left:0;text-align:left;min-width:0;font-size:12px;font-weight:600;color:var(--text-muted);}
   .item-row .item-budget::before{content:'งบ ';font-family:'Noto Sans Thai',sans-serif;font-weight:500;}
+  .item-row .item-budget.has-left{font-size:11px;line-height:inherit;margin:0;}
+  .item-row .item-left{display:inline;margin:0 0 0 6px;font-size:10px;line-height:inherit;}
+  .item-row .item-left::before{content:'· ';color:var(--text-faint);}
+  .item-row .item-left .il-amt{display:none;}   /* มือถือที่แคบ: แสดงแค่ % ให้อยู่บรรทัดเดียวกับยอดงบ แถวสูงเท่าเดิม */
   .item-row .item-arrow{grid-area:a;}
 }
 
@@ -1914,6 +1947,7 @@ table.ledger .del-x:hover{color:var(--rust);}
 .m-splash.d-on .m-load{display:flex;gap:6px;margin-top:22px;}
 .m-splash.d-on .m-load i{width:7px;height:7px;border-radius:50%;background:var(--amber);animation:mBlink 1s infinite ease-in-out;}
 .m-splash.d-on .m-load i:nth-child(2){animation-delay:.15s;} .m-splash.d-on .m-load i:nth-child(3){animation-delay:.3s;}
+.m-splash.d-on .m-msg{min-height:18px;margin-top:12px;font:500 12.5px 'Noto Sans Thai',sans-serif;color:#93A3AA;text-align:center;}
 .m-splash.d-on .splash-credit{display:block;position:absolute;left:0;right:0;bottom:28px;text-align:center;color:#7C8B91;}
 .m-splash.d-on .splash-credit b{color:#C9D3D6;}
 @media (prefers-reduced-motion: reduce){ .m-splash.d-on .m-splash-in, .m-splash.d-on .m-load i{animation:none !important;} }
@@ -2062,7 +2096,7 @@ body.proxy-on .main{padding-top:64px;}
 /* คู่ค้า (เวนเดอร์) */
 .signer-box.vendor{border-color:#5EBAAA;background:rgba(94,186,170,.14);}
 .signer-box.vendor .sg-tag{background:#5EBAAA;color:var(--ink);}
-.sg-menu .sg-mh{font-size:11px;font-weight:700;color:var(--text-faint);padding:8px 11px 3px;}
+.sg-menu .sg-mh, .set-menu .sg-mh{font-size:11px;font-weight:700;color:var(--text-faint);padding:8px 11px 3px;}
 .sg-menu button.on.vd{background:#E4F3EF;}
 body.proxy-on.vendor-on #proxyBar{background:#BFE6DE;}
 .sg-tabs{display:flex;gap:4px;margin:6px 4px 4px;padding:3px;border-radius:10px;background:var(--paper);}
@@ -2169,7 +2203,9 @@ body.proxy-on.vendor-on #proxyBar{background:#BFE6DE;}
 .mb-t small{font-size:11.5px;color:var(--text-muted);overflow-wrap:anywhere;}
 .mb-t .mb-meta{color:var(--text-faint);}
 .mb-role{align-self:flex-start;font-size:10.5px;font-weight:700;padding:1px 8px;border-radius:99px;background:var(--teal-soft);color:var(--teal);margin:2px 0;}
-.mb-act{display:flex;gap:6px;flex-shrink:0;}
+.mb-act{display:flex;gap:6px;flex-shrink:0;align-items:center;}
+.mb-rolesel{height:30px;padding:0 8px;border:1px solid var(--border);border-radius:8px;background:#fff;font:600 12px 'Noto Sans Thai',sans-serif;color:var(--text);cursor:pointer;}
+@media (max-width:760px){ .mb-row{flex-wrap:wrap;} .mb-act{flex-wrap:wrap;} }
 .mb-no{color:var(--rust);}
 .mb-empty{font-size:12.5px;color:var(--text-muted);padding:12px;border:1px dashed var(--border-soft);border-radius:10px;text-align:center;}
 #accessGate{position:fixed;inset:0;z-index:300;background:var(--paper);display:flex;align-items:center;justify-content:center;padding:24px 16px;box-sizing:border-box;overflow:auto;}
@@ -2244,7 +2280,7 @@ body.access-gated #mTabbar, body.access-gated #proxyBar{display:none !important;
 </head>
 <body>
 <!-- หน้าเปิดแอปของเวอร์ชันมือถือ (จอคอมลบทิ้งทันทีตอนโหลด) -->
-<div class="m-splash" id="mSplash" aria-hidden="true"><div class="m-splash-in"><img id="mSplashLogo" alt=""><div class="t">คุมไม่ไหว</div><div class="s">BUDGET TRACKER</div><div class="m-load"><i></i><i></i><i></i></div></div><div class="app-credit splash-credit" data-credit="1"></div></div>
+<div class="m-splash" id="mSplash" aria-hidden="true"><div class="m-splash-in"><img id="mSplashLogo" alt=""><div class="t">คุมไม่ไหว</div><div class="s">BUDGET TRACKER</div><div class="m-load"><i></i><i></i><i></i></div><div class="m-msg" id="mSplashMsg"></div></div><div class="app-credit splash-credit" data-credit="1"></div></div>
 
 <!-- Auth screen -->
 <div class="center-screen" id="authScreen">
@@ -3247,10 +3283,6 @@ body.access-gated #mTabbar, body.access-gated #proxyBar{display:none !important;
       <input type="text" id="pfCtrlPos" oninput="renderPfCtrlPreview()" placeholder="ตำแหน่ง (ถ้ามี จะพิมพ์ใต้ชื่อ)" data-office-ph="ตำแหน่ง เช่น หผ.ปบ.กฟส.{o}">
       <div id="pfCtrlPreview"></div>
     </div>
-    <div class="field">
-      <label>ลงนามแทนคนอื่น</label>
-      <div class="pf-signers" id="pfSigners"></div>
-    </div>
     <div class="modal-actions">
       <button class="btn btn-outline" onclick="closeModal('profileModal')">ยกเลิก</button>
       <button class="btn btn-primary" onclick="submitProfileName()">บันทึก</button>
@@ -3534,6 +3566,9 @@ body.access-gated #mTabbar, body.access-gated #proxyBar{display:none !important;
     decideDeptAccess: (id, status, byUid, byName) =>
       setDoc(doc(db, 'deptAccess', id), { status, decidedBy: byUid, decidedByName: byName, decidedAt: Date.now() }, { merge: true }),
     // กฎความปลอดภัยให้ผู้ดูแลแผนกแก้ได้แค่ 3 ช่องนี้ของสมาชิกในแผนกตัวเอง
+    // v2.9.13: แอดมินเปลี่ยนระดับสมาชิก (สมาชิกทั่วไป / ผู้ดูแลแผนก / ตัวแทนบริษัท) — กฎฐานข้อมูลต้องมี adminSetsRole
+    setUserRole: (uid, role, byUid) =>
+      setDoc(doc(db, 'users', uid), { role, roleBy: byUid, roleAt: Date.now() }, { merge: true }),
     setUserStatus: (uid, status, byUid) =>
       setDoc(doc(db, 'users', uid), { status, statusBy: byUid, statusAt: Date.now() }, { merge: true }),
     // Scoped to the one department currently being viewed (server-side filter via where()), instead
@@ -6006,7 +6041,7 @@ function trLetterCss(){
   .tr-letter table.rep{width:100%;border-collapse:collapse;font-size:var(--tr-fs,16pt);margin:0;line-height:1.15;}
   .tr-letter table.rep th,.tr-letter table.rep td{border:1px solid #222;padding:4px 2px;text-align:center;}
   .tr-letter table.rep thead th{font-weight:400;line-height:1.35;}
-  .tr-letter table.rep thead th.ttl{padding:8px;}
+  .tr-letter table.rep thead th.ttl{padding:4px 2px;line-height:1.15;}   /* v2.9.13: 2 แถวชื่องาน/WBS สูงเท่าแถวข้อมูล (เดิม padding 8px + ระยะบรรทัด 1.35 ดูอ้วน) */
   .tr-letter table.rep thead tr.hd th{padding:10px 2px;white-space:nowrap;}
   .tr-letter table.rep td{white-space:nowrap;font-variant-numeric:tabular-nums;}
   .tr-letter table.rep tr.total td{font-weight:400;}
@@ -6795,8 +6830,17 @@ function ccOverviewHtml(cc){
     <b class="cc-ov-pill-all">${fmt(t.budget)}</b>
     <span class="cc-ov-pill-sep"></span>
     <span class="cc-ov-pill-lbl">คงเหลือ</span>
-    <b class="cc-ov-pill-left${t.remaining < 0 ? ' neg' : ''}">${fmt(t.remaining)}</b>
+    <b class="cc-ov-pill-left${t.remaining < 0 ? ' neg' : ''}">${fmt(t.remaining)}</b>${(() => { const ri = remainInfo(t.budget, t.remaining); return ri.pct ? `<span class="cc-ov-pill-pct ${ri.cls}" title="คงเหลือ ${ri.pct} ของงบทั้งหมด">${ri.pct}</span>` : ''; })()}
   </div>`;
+}
+// v2.9.13: % คงเหลือ (คำนวณจากยอดที่โหลดมาอยู่แล้ว ไม่อ่านฐานข้อมูลเพิ่ม)
+// สี: ติดลบ = แดง · เหลือน้อยกว่า 20% = ส้ม · ปกติ = เทาอมเขียว · งบ 0 = ไม่มี %
+function remainInfo(budget, remaining){
+  budget = Number(budget) || 0; remaining = money(remaining);
+  const cls = remaining < 0 ? 'neg' : (budget > 0 && remaining / budget < 0.2 ? 'low' : 'ok');
+  let pct = '';
+  if(budget > 0){ const p = remaining / budget * 100; pct = (p !== 0 && Math.abs(p) < 1 ? p.toFixed(1) : String(Math.round(p))) + '%'; }
+  return { cls, pct };
 }
 function ccTotals(cc){
   let budget=0, totalPaid=0;
@@ -9376,65 +9420,45 @@ function mOpenSysSheet(){
     <div class="m-group">${sys.map(x => `<button type="button" class="m-row" onclick="mRun('${x.f.replace(/'/g, "\\'")}')"><i>${mIco(x.i, 19)}</i><span>${x.l}${x.sub ? `<small>${x.sub}</small>` : ''}</span><b class="chev">${x.count ? `<em class="m-cnt">${x.count}</em>` : '›'}</b></button>`).join('')}</div>`);
 }
 function renderRoleBadge(){
+  // v2.9.13: บรรทัดบน [ระดับสมาชิก] ……… [⚙] · บรรทัดล่าง ชื่อเต็ม + ตำแหน่ง
+  // ปุ่มเฟือง = เมนูตั้งค่า (บัญชีของฉัน / เครื่องมือ / ดูแลระบบ / ออกจากระบบ ล่างสุด)
+  // เดิม: ป้ายระดับ + ปุ่ม "จัดการระบบ" แถวหนึ่ง แล้วชื่อ + "แก้ไขชื่อ" + "ออกจากระบบ" อีกแถว
   const el = document.getElementById('roleBadgeWrap');
   let badgeHtml;
-  if(isAdmin()){
-    badgeHtml = `<span class="role-badge admin">★ ${ROLE_LABELS.admin}</span>`;
-  } else if(isDeptAdmin()){
-    badgeHtml = `<span class="role-badge deptadmin">◆ ${ROLE_LABELS.dept_admin}</span>`;
-  } else if(isCompanyRep()){
-    badgeHtml = `<span class="role-badge rep">✦ ${ROLE_LABELS.rep}</span>`;
-  } else {
-    badgeHtml = `<span class="role-badge member">${ROLE_LABELS.member}</span>`;
-  }
-  const trashBtn = canManageDept(state.activeDept)
-    ? `<button onclick="openTrashModal()" style="background:none;border:1px solid rgba(255,255,255,.22);border-radius:6px;padding:3px 9px;font-size:11px;font-weight:600;color:#B7C2C6;cursor:pointer;font-family:'Noto Sans Thai',sans-serif;">🗑 ถังขยะ</button>`
-    : '';
-  // Hands the year's numbers to someone outside the system (finance), unlike the .json backup,
-  // which only this app can read back.
-  const exportBtn = canExportDept(state.activeDept)
-    // render() runs on every Firestore snapshot, so this must redraw the in-progress state too —
-    // otherwise a colleague saving anything mid-export makes the button look idle again.
-    ? `<button id="exportXlsxBtn" onclick="exportYearToExcel()" ${exportInFlight ? 'disabled' : ''} title="ส่งออกทุกงบของแผนกนี้ (งบทำการ + งบงาน WBS${isWarehouseModeAllowed(state.activeDept) ? ' + งบซื้อของ' : ''}) ในปีงบประมาณที่เลือก เป็นไฟล์ Excel ไฟล์เดียว แยกชีตละแฟ้ม" style="background:none;border:1px solid rgba(255,255,255,.22);border-radius:6px;padding:3px 9px;font-size:11px;font-weight:600;color:#B7C2C6;cursor:pointer;font-family:'Noto Sans Thai',sans-serif;">${exportInFlight ? '⏳ กำลังส่งออก...' : '📊 ส่งออก Excel'}</button>`
-    : '';
-  let backupBtn = '';
-  if(isAdmin()){
-    const overdue = isBackupOverdue();
-    const backupBorder = overdue ? 'rgba(230,126,90,.7)' : 'rgba(255,255,255,.22)';
-    const backupColor = overdue ? '#F2B8A2' : '#B7C2C6';
-    const title = overdue ? 'ยังไม่ได้สำรองข้อมูลเกิน 14 วันแล้ว — แนะนำให้ดาวน์โหลดสำรองไว้' : 'ดาวน์โหลดข้อมูลทั้งหมดเป็นไฟล์สำรอง (.json)';
-    backupBtn = `<button onclick="downloadBackup()" title="${title}" style="background:none;border:1px solid ${backupBorder};border-radius:6px;padding:3px 9px;font-size:11px;font-weight:600;color:${backupColor};cursor:pointer;font-family:'Noto Sans Thai',sans-serif;">💾 สำรองข้อมูล${overdue ? ' ⚠' : ''}</button>`;
-  }
-  const nPend = canApproveMembers() ? pendingMembersCount() : 0;
-  const membersBtn = canApproveMembers()
-    ? `<button onclick="openMembersModal()" class="mb-btn ${nPend ? 'has' : ''}" title="${nPend ? 'มีผู้สมัครรออนุมัติ ' + nPend + ' คน' : 'รายชื่อสมาชิก'}">👥 สมาชิก${nPend ? `<b>${nPend}</b>` : ''}</button>`
-    : '';
-  // งานดูแลระบบรวมไว้ในเมนู "จัดการระบบ" — มีแค่อย่างเดียว (สมาชิกทั่วไป = ส่งออก Excel) ให้เป็นปุ่มเดี่ยวเหมือนเดิม
+  if(isAdmin()) badgeHtml = `<span class="role-badge admin">★ ${ROLE_LABELS.admin}</span>`;
+  else if(isDeptAdmin()) badgeHtml = `<span class="role-badge deptadmin">◆ ${ROLE_LABELS.dept_admin}</span>`;
+  else if(isCompanyRep()) badgeHtml = `<span class="role-badge rep">✦ ${ROLE_LABELS.rep}</span>`;
+  else badgeHtml = `<span class="role-badge member">${ROLE_LABELS.member}</span>`;
+  const name = state.user.displayName || state.user.email || '';
   const sys = sysToolItems();
-  if(sys.length <= 1){
-    el.innerHTML = `<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">${badgeHtml}${membersBtn}${trashBtn}${exportBtn}${backupBtn}</div>`;
-    return;
-  }
+  const nPend = sys.reduce((n, x) => n + (x.count || 0), 0);
   const overdue = sys.some(x => x.warn);
-  el.innerHTML = `<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">${badgeHtml}
+  const isWork = x => /openTrashModal|exportYearToExcel/.test(x.f);   // งานประจำ (ใช้บ่อย) แยกจากงานดูแลระบบ (นานๆ ใช้ที)
+  const work = sys.filter(isWork), admin = sys.filter(x => !isWork(x));
+  const item = x => `<button type="button" role="menuitem" ${x.id ? `id="${x.id}"` : ''} ${x.disabled ? 'disabled' : ''} onclick="closeHeadMenus();${x.f}">
+      <span class="sm-ico">${x.e}</span><span class="sm-l">${x.l}${x.sub ? `<small>${x.sub}</small>` : ''}</span>${x.count ? `<b class="sm-badge">${x.count}</b>` : ''}${x.warn ? '<i class="sm-warn">⚠</i>' : ''}</button>`;
+  const tip = ['ตั้งค่า', nPend ? 'มีรายการรออนุมัติ ' + nPend : '', overdue ? 'ยังไม่ได้สำรองข้อมูลเกิน 14 วัน' : ''].filter(Boolean).join(' · ');
+  const pos = state.user.position || '';
+  el.innerHTML = `<div class="me-row me-top">${badgeHtml}
     <div class="head-menu-wrap sys-wrap">
-      <button type="button" class="sys-btn ${nPend || overdue ? 'has' : ''}" onclick="if(mOn()){ mOpenSysSheet(); } else toggleHeadMenu(this)" aria-haspopup="true" aria-expanded="false"
-        title="${[nPend ? 'มีผู้สมัครรออนุมัติ ' + nPend + ' คน' : '', overdue ? 'ยังไม่ได้สำรองข้อมูลเกิน 14 วัน' : ''].filter(Boolean).join(' · ') || 'งานดูแลระบบ'}">
-        ⚙ จัดการระบบ${nPend ? `<b>${nPend}</b>` : ''}${overdue ? '<i>⚠</i>' : ''}<span class="caret">▾</span></button>
-      <div class="head-menu sys-menu" role="menu">${sys.map(x => `<button type="button" role="menuitem" ${x.id ? `id="${x.id}"` : ''} ${x.disabled ? 'disabled' : ''} onclick="closeHeadMenus();${x.f}">
-          <span class="sm-ico">${x.e}</span><span class="sm-l">${x.l}${x.sub ? `<small>${x.sub}</small>` : ''}</span>${x.count ? `<b class="sm-badge">${x.count}</b>` : ''}${x.warn ? '<i class="sm-warn">⚠</i>' : ''}</button>`).join('')}</div>
-    </div></div>`;
+      <button type="button" class="set-btn ${nPend || overdue ? 'has' : ''}" onclick="if(mOn()){ mOpenMore(); } else toggleHeadMenu(this)" aria-haspopup="true" aria-expanded="false" aria-label="${tip}" title="${tip}">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        ${nPend ? `<b>${nPend}</b>` : (overdue ? '<i>!</i>' : '')}</button>
+      <div class="head-menu sys-menu set-menu" role="menu">
+        <div class="set-head"><b>${escapeHtml(name)}</b><small>${escapeHtml(state.user.email || '')}</small></div>
+        <div class="sg-mh">บัญชีของฉัน</div>
+        ${item({ e:'👤', l:'แก้ไขข้อมูลส่วนตัว', sub:'ชื่อ · ตำแหน่ง · รหัส · ผู้ควบคุมงบ', f:'openProfileModal()' })}
+        ${work.length ? `<div class="sg-mh">เครื่องมือ</div>${work.map(item).join('')}` : ''}
+        ${admin.length ? `<div class="sg-mh">ดูแลระบบ</div>${admin.map(item).join('')}` : ''}
+        <div class="sep"></div>
+        <button type="button" role="menuitem" class="set-out" onclick="closeHeadMenus();logout()"><span class="sm-ico">🚪</span><span class="sm-l">ออกจากระบบ</span></button>
+      </div>
+    </div></div>
+    <div class="me-name" title="${escapeHtml(name)}">${escapeHtml(name)}</div>${pos ? `<div class="me-pos" title="${escapeHtml(pos)}">${escapeHtml(pos)}</div>` : ''}`;
 }
 function renderAccountRow(){
-  const el = document.getElementById('accountRow');
-  const shownName = state.user.displayName || state.user.email || '';
-  el.innerHTML = `
-    <span class="acc-email" title="${escapeHtml(state.user.email||'')}">${escapeHtml(shownName)}</span>
-    <span style="display:flex;gap:8px;flex-shrink:0;">
-      <button onclick="openProfileModal()">แก้ไขชื่อ</button>
-      <button onclick="logout()">ออกจากระบบ</button>
-    </span>
-  `;
+  // v2.9.13: ชื่อย้ายไปแถวเดียวกับป้ายระดับ · "แก้ไขชื่อ" และ "ออกจากระบบ" ย้ายเข้าเมนูเฟือง
+  const el = document.getElementById('accountRow'); if(el) el.innerHTML = '';
 }
 function openProfileModal(){
   document.getElementById('pfName').value = state.user.displayName || '';
@@ -9611,7 +9635,7 @@ function renderMembersModal(){
       <div class="mb-t"><b>${escapeHtml(u.displayName || u.email || '—')}${me ? ' <small>(คุณ)</small>' : ''}</b>${tag}
         <small>${sub}</small>
         <small class="mb-meta">${dd ? escapeHtml(dd.abbr || dd.name) : (u.role === 'admin' || u.role === 'rep' ? 'ทุกแผนก' : '—')}${when ? ' · ' + when : ''}</small></div>
-      ${canActOnMember(u) ? `<div class="mb-act">${btns(u)}</div>` : ''}
+      ${canActOnMember(u) ? `<div class="mb-act">${canSetMemberRole(u) ? memberRoleSelectHtml(u) : ''}${btns(u)}</div>` : ''}
     </div>`;
   };
   const sec = (h, arr, btns, empty) => `<div class="mb-sec"><div class="mb-h">${h} <span>${arr.length}</span></div>
@@ -9620,6 +9644,33 @@ function renderMembersModal(){
       sec('รออนุมัติ', pend, u => `<button class="btn btn-primary btn-sm" onclick="setMemberStatus('${u.uid}','approved')">อนุมัติ</button><button class="btn btn-outline btn-sm mb-no" onclick="setMemberStatus('${u.uid}','rejected')">ไม่อนุมัติ</button>`, 'ไม่มีผู้สมัครรออนุมัติ')
     + sec('ใช้งานอยู่', act, u => `<button class="btn btn-outline btn-sm mb-no" onclick="setMemberStatus('${u.uid}','suspended')">ระงับ</button>`, 'ยังไม่มีสมาชิก')
     + (off.length ? sec('ระงับ / ไม่อนุมัติ', off, u => `<button class="btn btn-outline btn-sm" onclick="setMemberStatus('${u.uid}','approved')">เปิดใช้งาน</button>`, '') : '');
+}
+// ---- v2.9.13: แอดมินเปลี่ยนระดับสมาชิก ----
+// เปลี่ยนได้: สมาชิกทั่วไป ↔ ผู้ดูแลแผนก ↔ ตัวแทนบริษัท · ตั้งเป็นแอดมินไม่ได้ · แอดมินคนอื่น/ตัวเองเปลี่ยนไม่ได้
+// สมาชิกทั่วไป/ผู้ดูแลแผนก ต้องมีแผนก (ไม่ย้ายแผนกให้) → บัญชีที่ไม่มีแผนก (ตัวแทนบริษัท) เลือก 2 ระดับนี้ไม่ได้
+const MEMBER_ROLE_CHOICES = ['member', 'dept_admin', 'rep'];
+function canSetMemberRole(u){
+  return isAdmin() && !!u && u.uid !== state.user.uid && (u.role || 'member') !== 'admin';
+}
+function memberRoleSelectHtml(u){
+  const cur = u.role || 'member', hasDept = !!u.deptKey;
+  return `<select class="mb-rolesel" aria-label="ระดับสมาชิกของ ${escapeHtml(u.displayName || u.email || '')}" onchange="setMemberRole('${u.uid}', this)">
+    ${MEMBER_ROLE_CHOICES.map(r => `<option value="${r}" ${r === cur ? 'selected' : ''} ${r !== 'rep' && !hasDept ? 'disabled' : ''}>${escapeHtml(ROLE_LABELS[r])}${r !== 'rep' && !hasDept ? ' (ไม่มีแผนก)' : ''}</option>`).join('')}
+  </select>`;
+}
+async function setMemberRole(uid, sel){
+  const u = (state.members || []).find(x => x.uid === uid);
+  const role = sel && sel.value, cur = (u && u.role) || 'member';
+  if(!u || !canSetMemberRole(u) || !MEMBER_ROLE_CHOICES.includes(role) || (role !== 'rep' && !u.deptKey)){ alert('เปลี่ยนระดับบัญชีนี้ไม่ได้'); renderMembersModal(); return; }
+  if(role === cur) return;
+  const name = u.displayName || u.email || 'บัญชีนี้';
+  if(!confirm('เปลี่ยนระดับของ "' + name + '"\nจาก ' + ROLE_LABELS[cur] + ' เป็น ' + ROLE_LABELS[role] + '?\n\nเจ้าของบัญชีต้องรีโหลดแอปจึงจะเห็นเมนูตามระดับใหม่')){ sel.value = cur; return; }
+  const prev = { role: u.role, roleBy: u.roleBy, roleAt: u.roleAt };
+  Object.assign(u, { role, roleBy: state.user.uid, roleAt: Date.now() });
+  render(); renderMembersModal();
+  try{ await window.fb.setUserRole(uid, role, state.user.uid); flashSaved(false); }
+  catch(e){ Object.assign(u, prev); render(); renderMembersModal();
+    alert('บันทึกไม่สำเร็จ: ' + e.message + (/permission/i.test(e.message || '') ? '\n\n(กฎฐานข้อมูลยังไม่ได้อัปเดต — ต้อง Publish ไฟล์ firestore.rules เวอร์ชันใหม่ใน Firebase Console ก่อน)' : '')); }
 }
 async function setMemberStatus(uid, status){
   const u = (state.members || []).find(x => x.uid === uid);
@@ -9894,7 +9945,7 @@ function signerMenuItems(){
     + (vendorList().length && signerList().length ? `<div class="sg-mh">ลงนามในนาม</div>` : '')
     + signerList().map(x => item(x.id, x.name, x.position)).join('')
     + vendorMenuItems(av)
-    + `<div class="sep"></div><button type="button" onclick="closeHeadMenus();openSignersModal()">${headMenuIcon('pen')}${vendorList().length ? 'จัดการชื่อที่ลงนามแทน' : 'จัดการรายชื่อ'}</button>`;
+    + `<div class="sep"></div><button type="button" onclick="closeHeadMenus();openSignersModal()">${headMenuIcon(signerList().length ? 'pen' : 'plus')}${!signerList().length ? 'เพิ่มชื่อที่ลงนามแทน' : (vendorList().length ? 'จัดการชื่อที่ลงนามแทน' : 'จัดการรายชื่อ')}</button>`;
 }
 // ---- เมนูผู้เบิก (คอม) เมื่อมีรายชื่อคู่ค้า: "ตัวเอง" อยู่บนสุดเสมอ แล้วแยก 2 แท็บ ลงนามในนาม | คู่ค้า ----
 // แท็บคู่ค้ามีช่องค้นหาในเมนูเลย (ไม่ต้องเปิดหน้าต่างใหม่) · Enter = เลือกรายแรก
@@ -9969,7 +10020,7 @@ function vendorMenuItems(av){
 function renderSignerWrap(){
   const el = document.getElementById('signerWrap');
   if(!el) return;
-  if(!state.user || (!signerList().length && !vendorList().length)){ el.innerHTML = ''; return; }
+  if(!state.user){ el.innerHTML = ''; return; }   // v2.9.13: แสดงเสมอ — เป็นที่เดียวที่เพิ่มชื่อลงนามแทนบนคอม (เอาออกจากหน้าแก้ไขข้อมูลส่วนตัวแล้ว)
   if(vendorList().length && el.querySelector('.sg-menu.show')) return;
   const v = activeVendor();
   if(v){ el.innerHTML = `<div class="signer-box on vendor">
@@ -11746,7 +11797,12 @@ function xsProjects(){ return projectsForDept().filter(p=>!p.closed); }
 function xsCatOptions(p, wtKey){
   const wt = p && p.departments && p.departments[wtKey];
   if(!wt || !wt.budgets) return [];
-  return Object.entries(wt.budgets).map(([catKey, cat])=>({catKey, label: cat.label || catKey, code: cat.code || ''}));
+  // v2.9.13: เรียงตามลำดับเดียวกับหน้าแฟ้มงาน (ค่าแรง → ค่าควบคุมงาน → ค่าขนส่ง → เบ็ดเตล็ด → หมวดอื่น) เดิมเรียงตามที่เก็บในฐานข้อมูล
+  const order = PROJECT_CATEGORY_DEFS.map(d => d.key);
+  const rank = k => { const i = order.indexOf(k); return i < 0 ? order.length : i; };
+  return Object.entries(wt.budgets)
+    .map(([catKey, cat])=>({catKey, label: cat.label || catKey, code: cat.code || ''}))
+    .sort((a, b) => rank(a.catKey) - rank(b.catKey));
 }
 function xsWbsLineHtml(idx){
   const projs = xsProjects();
@@ -11797,6 +11853,8 @@ function onXsWtChange(idx){
   const cats = xsCatOptions(p, wtKey);
   catSel.innerHTML = cats.map(c=>`<option value="${escapeHtml(c.catKey)}">${escapeHtml(c.label)}${c.code ? ' ('+escapeHtml(c.code)+')' : ''}</option>`).join('')
     || '<option value="">— ไม่มีหมวดงบ —</option>';
+  // v2.9.13: ค่าเริ่มต้น = ค่าแรง (บิลหลายแฟ้มส่วนใหญ่เป็นค่าแรง) · บรรทัดที่กด "+ เพิ่มหมายเลขงาน" ยังคัดลอกหมวดจากบรรทัดก่อนหน้าเหมือนเดิม
+  if(cats.some(c => c.catKey === 'labor')) catSel.value = 'labor';
   recalcXsTotals();
 }
 function onXsCcChange(){
@@ -14608,7 +14666,7 @@ function renderItemCard(item, canSort){
     ${canSort ? dragHandleHtml('จัดลำดับบัญชี ' + (item.code || '') + ' ' + (item.label || '')) : ''}
     <span class="acct-code mono">${escapeHtml(item.code||'—')}</span>
     <span class="item-label">${escapeHtml(item.label)}</span>
-    <span class="item-budget">${fmt(t.budget)}</span>
+    <span class="item-budget${(t.budget || t.remaining) ? ' has-left' : ''}">${fmt(t.budget)}${(t.budget || t.remaining) ? (() => { const ri = remainInfo(t.budget, t.remaining); return `<small class="item-left ${ri.cls}">เหลือ ${ri.pct ? `<span class="il-amt">${fmt(t.remaining)} · </span>${ri.pct}` : fmt(t.remaining)}</small>`; })() : ''}</span>
     <span class="item-arrow">›</span>
   </div>`;
 }
@@ -15644,7 +15702,7 @@ function mCardHtml(c, isActive){
     <div class="m-card-top"><span class="m-card-kind">${c.kind}</span>${c.closed ? '<span class="m-card-closed">ปิดงานแล้ว</span>' : ''}${isActive ? '' : '<span class="m-card-pick">แตะเพื่อเปิด</span>'}</div>
     <div class="m-card-code">${escapeHtml(c.code || '—')}</div>
     <div class="m-card-name">${escapeHtml(c.name || '')}</div>
-    <div class="m-card-lab">คงเหลือ (บาท)</div>
+    <div class="m-card-lab">คงเหลือ (บาท)${(() => { const ri = remainInfo(c.of, c.remain); return ri.pct ? ` <span class="m-card-pct ${ri.cls}">${ri.pct}</span>` : ''; })()}</div>
     <div class="m-card-big ${c.remain < 0 ? 'neg' : ''}">${mMoney(c.remain)}</div>
     <div class="m-card-bar"><i class="${c.cls === 'ok' ? '' : c.cls}" style="width:${w}%"></i>${c.mark80 ? '<b></b>' : ''}</div>
     <div class="m-card-foot"><span>ใช้ไป ${Math.round(c.pct)}%</span><span>จ่ายแล้ว <b>${fmt(c.paid)}</b> / ${fmt(c.of)}</span></div>
@@ -16525,6 +16583,20 @@ function festLoginClear(){ document.querySelectorAll('#authScreen .fest-deco, #a
     }).observe(auth, { attributes: true, attributeFilter: ['class'] });
   }catch(e){ console.warn('fest', e); }
 })();
+/* ---------- หน้าเปิดแอป: สิ่งที่ยังรออยู่ (ใช้บอกข้อความใต้โลโก้ และตัดสินว่าพร้อมใช้หรือยัง) ---------- */
+function appLoadPhase(){
+  if(!window.__fbReady) return { msg: 'กำลังเชื่อมต่อระบบ…' };
+  if(!window.__authKnown) return { msg: 'กำลังตรวจสอบการเข้าสู่ระบบ…' };
+  if(!state.user) return { done: true };                                   // ยังไม่ล็อกอิน → หน้าเข้าสู่ระบบพร้อมแล้ว
+  const shell = document.getElementById('appShell');
+  if(!shell || shell.classList.contains('hidden')) return { msg: 'กำลังโหลดข้อมูลผู้ใช้…' };
+  if(userBlocked() || !state.activeDept) return { done: true };             // รออนุมัติ/ไม่มีแผนก: ไม่มีข้อมูลให้โหลด
+  if(state.ccPending) return { msg: 'กำลังดึงข้อมูลศูนย์ต้นทุน…' };
+  if(state.projPending) return { msg: 'กำลังดึงข้อมูลแฟ้มงาน (WBS)…' };
+  if(state.whPending) return { msg: 'กำลังดึงข้อมูลงบซื้อของ…' };
+  if(!state.orgLoaded) return { msg: 'กำลังโหลดตั้งค่าหน่วยงาน…' };
+  return { done: true, msg: 'พร้อมใช้งาน' };
+}
 /* ---------- หน้าเปิดแอป: โลโก้ระหว่างรอระบบเช็กการล็อกอิน ---------- */
 (function(){
   const sp = document.getElementById('mSplash');
@@ -16541,12 +16613,18 @@ function festLoginClear(){ document.querySelectorAll('#authScreen .fest-deco, #a
   const now = () => (window.performance && performance.now) ? performance.now() : Date.now();
   const t0 = now();
   const done = () => { sp.classList.add('out'); setTimeout(() => sp.remove(), 450); };
+  // v2.9.13: รอจนข้อมูลชุดแรกของแผนกโหลดเสร็จ (ศูนย์ต้นทุน / แฟ้มงาน WBS / งบซื้อของ / ตั้งค่าหน่วยงาน)
+  // เปิดมาแล้วพร้อมใช้ทันที · บอกใต้โลโก้ว่ากำลังโหลดอะไร · เพดาน 15 วินาทีเท่าเดิม (เกินนั้นแอปขึ้น "กำลังโหลด" ของตัวเองแบบเดิม)
+  const msgEl = document.getElementById('mSplashMsg');
+  let lastMsg = '';
   const iv = setInterval(() => {
-    const shell = document.getElementById('appShell');
-    const ready = (shell && !shell.classList.contains('hidden')) || (window.__authKnown && !state.user);
-    // เชื่อม Firebase ไม่ได้ (ไม่มีเน็ต/ถูกบล็อก): ไม่มีอะไรให้รอ → ปิดตามเวลาปกติ ไม่ต้องค้างถึง 15 วินาที
+    // เชื่อม Firebase ไม่ได้ (ไม่มีเน็ต/ถูกบล็อก): ไม่มีอะไรให้รอ → ปิดตามเวลาปกติ (ไม่ค้าง 15 วินาที)
     const fbDown = window.__fbFailed || (navigator.onLine === false && !window.__fbReady);
-    if(((ready || fbDown) && now() - t0 > SPLASH_MIN) || now() - t0 > SPLASH_MAX){ clearInterval(iv); done(); }
+    let ph;
+    try{ ph = appLoadPhase(); }catch(e){ ph = { done: true }; }
+    const msg = fbDown ? '' : (ph.msg || '');
+    if(msgEl && msg !== lastMsg){ msgEl.textContent = msg; lastMsg = msg; }
+    if(((ph.done || fbDown) && now() - t0 > SPLASH_MIN) || now() - t0 > SPLASH_MAX){ clearInterval(iv); done(); }
   }, 80);
 })();
 /* ============ เน็ตหลุด: ป้ายเตือน + กันการบันทึก ============
@@ -16614,7 +16692,7 @@ if(window.__fbReady) guardFbWritesWhenOffline(); else window.addEventListener('f
   });
 })();
 /* ============ เครดิตผู้พัฒนา — แก้ข้อความที่นี่ที่เดียว ทุกจุดเปลี่ยนตาม ============ */
-var APP_CREDIT = { name:'BETONG TECH.', unit:'ผปบ.กฟส.เบตง', tel:'14755', year:'2569', version:'2.9.12' };
+var APP_CREDIT = { name:'BETONG TECH.', unit:'ผปบ.กฟส.เบตง', tel:'14755', year:'2569', version:'2.9.13' };
 function appCreditHtml(lines){
   const c = APP_CREDIT;
   const l1 = `พัฒนาโดย <b>${escapeHtml(c.name)}</b> · ${escapeHtml(c.unit)}`;
