@@ -3519,9 +3519,19 @@ body.access-gated #mTabbar, body.access-gated #proxyBar{display:none !important;
     signInWithEmailAndPassword, signOut, sendPasswordResetEmail
   } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-auth.js";
   import {
-    getFirestore, doc, getDoc, getDocs, setDoc, deleteDoc, runTransaction, writeBatch,
+    getFirestore, doc, getDoc, getDocs, setDoc as fsSetDoc, deleteDoc, runTransaction as fsRunTransaction, writeBatch,
     collection, query, where, onSnapshot
   } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-firestore.js";
+  // v2.9.16: ประทับเวลาแก้ไขล่าสุด (updatedAt, มิลลิวินาที) ทุกครั้งที่เขียนข้อมูลงบ ทั้งเอกสารแม่และรายการย่อย
+  // สคริปต์สำรองอัตโนมัติ (Google Apps Script) จะดึงเฉพาะเอกสารที่ updatedAt ใหม่กว่ารอบก่อน — ไม่ต้องอ่านทั้งหมดทุกคืน
+  const STAMP_ROOTS = /^(costCenters|constructionProjects|warehouseFiles)\//;
+  const stampData = (ref, data) => (ref && typeof ref.path === 'string' && STAMP_ROOTS.test(ref.path) && data && typeof data === 'object' && !Array.isArray(data))
+    ? { ...data, updatedAt: Date.now() } : data;
+  const setDoc = (ref, data, ...rest) => fsSetDoc(ref, stampData(ref, data), ...rest);
+  const runTransaction = (db, fn, ...rest) => fsRunTransaction(db, tx => fn(new Proxy(tx, { get(t, k){
+    if(k === 'set') return (r, d, ...o) => t.set(r, stampData(r, d), ...o);
+    if(k === 'update') return (r, d, ...o) => (d && typeof d === 'object' ? t.update(r, stampData(r, d), ...o) : t.update(r, d, ...o));
+    const v = t[k]; return typeof v === 'function' ? v.bind(t) : v; } })), ...rest);
 
   // ค่า Firebase มาจาก office-config.js (ไฟล์ของแต่ละสำนักงาน) — ไม่มีไฟล์นั้น = ไม่เชื่อมต่อที่ไหนเลย
   // ดีกว่าเดาไปต่อฐานข้อมูลของสำนักงานอื่น จึงขึ้นข้อความเตือนเต็มจอแล้วหยุดตรงนี้
@@ -9551,7 +9561,10 @@ function sysToolItems(){
   if(canApproveDeptAccess()){ const n = pendingDeptAccessCount(); t.push({ e:'🔁', i:'swap', l:'สิทธิ์ข้ามแผนก', f:'openDeptAccessAdmin()', count:n, sub: n ? 'รออนุมัติ ' + n + ' คำขอ' : '' }); }
   if(canManageDept(state.activeDept)) t.push({ e:'🗑', i:'trash', l:'ถังขยะ', f:'openTrashModal()' });
   if(canExportDept(state.activeDept)) t.push({ e:'📊', i:'sheet', l: exportInFlight ? 'กำลังส่งออก...' : 'ส่งออก Excel', f:'exportYearToExcel()', id:'exportXlsxBtn', disabled: exportInFlight });
-  if(isAdmin()){ const od = isBackupOverdue(); t.push({ e:'💾', i:'save', l:'สำรองข้อมูล', f:'downloadBackup()', warn: od, sub: od ? 'ยังไม่ได้สำรองเกิน 14 วัน' : '' }); }
+  if(isAdmin()){ const od = isBackupOverdue(), ab = state.orgSettings && state.orgSettings.autoBackup;
+    // v2.9.16: สคริปต์สำรองอัตโนมัติ (Google Drive) เขียน autoBackup.at ทุกคืน
+    const abt = ab && ab.at ? new Date(ab.at).toLocaleString('th-TH', { day:'numeric', month:'short', hour:'2-digit', minute:'2-digit' }) : '';
+    t.push({ e:'💾', i:'save', l:'สำรองข้อมูล', f:'downloadBackup()', warn: od, sub: od ? 'ปีงบ ' + backupYear() + ' ยังไม่ได้สำรองเกิน 14 วัน' : (abt ? 'อัตโนมัติล่าสุด ' + abt : '') }); }
   if(isAdmin()) t.push({ e:'🏢', i:'gear', l:'ตั้งค่าหน่วยงาน', f:'openOrgSettingsModal()' });
   if(canManageVendors()){ const n = vendorList().length; t.push({ e:'🏪', i:'shop', l:'คู่ค้า (เวนเดอร์)', f:'openVendorAdmin()', sub: n ? n + ' ราย' : '' }); }
   if(isAdmin()){ const n = acctDescList().length; t.push({ e:'ℹ', i:'info', l:'คำอธิบายบัญชี', f:'openAcctDescAdmin()', sub: n ? n + ' บัญชี' : '' }); }   // v2.9.15
@@ -11021,15 +11034,15 @@ function backupNagDeptHtml(){
     <div class="bny-act"><button type="button" class="btn bny-ghost" onclick="snoozeBackupNag()">ไว้คราวหน้า</button><button type="button" class="btn btn-primary" onclick="closeModal('backupNagModal'); exportYearToExcel(${y})">ส่งออกตอนนี้</button></div>`;
 }
 function backupNagAdminHtml(){
-  const last = state.orgSettings && state.orgSettings.lastBackupAt;
+  const Y = backupYear(), last = lastBackupFor(Y);
   const days = last ? Math.floor((Date.now() - last) / 864e5) : null;
-  const lead = last ? `สำรองข้อมูลทั้งหมดครั้งล่าสุด <b>${days} วัน</b> ที่แล้ว (${thaiDateLabel(last)})` : `ยังไม่เคยสำรองข้อมูลทั้งหมดเลย`;
+  const lead = last ? `สำรองข้อมูลปีงบ ${Y} ครั้งล่าสุด <b>${days} วัน</b> ที่แล้ว (${thaiDateLabel(last)})` : `ยังไม่เคยสำรองข้อมูลปีงบ ${Y}`;
   const rows = DEPARTMENTS.map(d => { const i = deptExportInfo(d.key);
     const st = !i ? '<td class="never">ปีนี้ยังไม่เคย</td>' : `<td class="${i.days >= DEPT_EXPORT_DAYS ? 'late' : 'ok'}">${i.days ? i.days + ' วันก่อน' : 'วันนี้'}</td>`;
     return `<tr><td>${escapeHtml((d.abbr ? d.abbr + ' ' : '') + d.name)}</td>${st}</tr>`; }).join('');
   return `<div class="bn-ic">🗄️</div><h2>ยังไม่ได้สำรองข้อมูลทั้ง ${escapeHtml(OFFICE_NAME ? 'กฟส.' + OFFICE_NAME : 'หน่วยงาน')}</h2><p class="bn-lead">${lead}</p>
     <div class="bn-meta" style="padding:6px 12px 2px">การส่งออก Excel ของแต่ละแผนก (ปีงบ ${currentBudgetYear()})<table>${rows}</table></div>
-    <div class="modal-actions"><button class="btn btn-outline" onclick="snoozeBackupNag()">ไว้ทีหลัง</button><button class="btn btn-primary" onclick="closeModal('backupNagModal'); downloadBackup()">💾 สำรองข้อมูลทั้งหมด</button></div>`;
+    <div class="modal-actions"><button class="btn btn-outline" onclick="snoozeBackupNag()">ไว้ทีหลัง</button><button class="btn btn-primary" onclick="closeModal('backupNagModal'); downloadBackup()">💾 สำรองข้อมูลปีงบ ${Y}</button></div>`;
 }
 
 /* ============ backup export (admin) ============ */
@@ -11041,13 +11054,25 @@ function backupNagAdminHtml(){
 // lives in settings/org, not localStorage), so the "overdue" reminder reflects whether ANYONE on
 // the team has backed up recently, not just the browser currently open.
 const BACKUP_REMINDER_DAYS = 14; // เท่ากับเกณฑ์เตือนแผนก (DEPT_EXPORT_DAYS)
-function isBackupOverdue(){
-  const last = state.orgSettings && state.orgSettings.lastBackupAt;
+// v2.9.16: สำรองทีละปีงบ = ปีที่กำลังเปิดดู (หน้างาน WBS ใช้ปีที่เลือกในหน้านั้น ถ้าเลือก "ทั้งหมด" ใช้ปีหลัก)
+function backupYear(){
+  if(state.appMode === 'project'){ const f = projYearFilter(); if(f !== 'all' && f != null && !isNaN(Number(f))) return Number(f); }
+  return Number(state.activeYear);
+}
+// เวลาสำรองลงเครื่องล่าสุดของปีนั้น: กดสำรองปีนั้น (backupByYear) หรือกดสำรองทุกปีแบบเดิมก่อน v2.9.16 (lastBackupAt)
+// สำรองอัตโนมัติขึ้น Drive (autoBackup) ไม่นับ — การเตือนนี้มีไว้ให้แอดมินเก็บสำเนาลงเครื่องตัวเอง
+function lastBackupFor(year){
+  const o = state.orgSettings || {}, by = o.backupByYear || {};
+  return Math.max(Number(o.lastBackupAt) || 0, Number(by[year]) || 0) || null;
+}
+function isBackupOverdue(year){
+  const last = lastBackupFor(year == null ? backupYear() : year);
   if(!last) return true;
   return (Date.now() - last) >= BACKUP_REMINDER_DAYS * 24 * 60 * 60 * 1000;
 }
 async function downloadBackup(){
-  if(!isAdmin()){ alert('เฉพาะแอดมินเท่านั้นที่สำรองข้อมูลทั้งหมดได้'); return; }
+  if(!isAdmin()){ alert('เฉพาะแอดมินเท่านั้นที่สำรองข้อมูลได้'); return; }
+  const Y = backupYear();
   // state.costCenters/state.projects only hold the ONE department currently being viewed (the
   // subscriptions are now scoped by deptKey to cut down on Firestore reads — see
   // subscribeActiveDeptData). A backup has to cover every department regardless, so this does a
@@ -11063,6 +11088,10 @@ async function downloadBackup(){
     alert('ดึงข้อมูลสำหรับสำรองไม่สำเร็จ: ' + e.message);
     return;
   }
+  // v2.9.16: เก็บเฉพาะแฟ้มของปีงบ Y (รวมแฟ้มในถังขยะของปีนั้น) แล้วค่อยอ่านรายการจ่ายของแฟ้มเหล่านั้น — ไม่อ่านรายการของปีอื่น
+  costCenters = costCenters.filter(c => Number(c.year) === Y);
+  constructionProjects = constructionProjects.filter(p => projectInYear(p, Y));
+  warehouseFiles = warehouseFiles.filter(f => Number(f.year) === Y);
   // รายการจ่ายทุกรายการอยู่ในคอลเลกชันย่อย entries (และใบขอโอนงบอยู่ใน transfers) ซึ่งการอ่าน
   // เอกสารแม่ไม่ได้ดึงมาด้วย ของเดิมจึงได้ไฟล์สำรองที่มีแต่งบ ไม่มีรายการจ่ายสักรายการ
   // ดึงทีละ 8 เอกสาร ถ้าพลาดแม้แต่ฉบับเดียวให้หยุดเลย ดีกว่าได้ไฟล์สำรองที่ขาดไปเงียบๆ
@@ -11086,10 +11115,10 @@ async function downloadBackup(){
     alert('ดึงรายการจ่ายสำหรับสำรองไม่สำเร็จ จึงยังไม่สร้างไฟล์ (กันได้ไฟล์ที่ข้อมูลไม่ครบ): ' + e.message);
     return;
   }
-  // v2.9.9: ข้อมูลครบอยู่แล้ว → นับพื้นที่เก็บข้อมูลไปด้วย (ไม่ให้การสำรองพังเพราะส่วนนี้)
-  try{ stReadSys().then(sys => stComputeAndSave(costCenters, constructionProjects, warehouseFiles, sys)).catch(e => console.error('storageStats', e)); }catch(e){}
+  // v2.9.16: ไม่นับพื้นที่เก็บข้อมูลจากการสำรองแล้ว เพราะข้อมูลมีแค่ปีเดียว (นับเองได้ที่หน้าพื้นที่เก็บข้อมูล)
   const payload = {
     exportedAt: new Date().toISOString(),
+    budgetYear: Y,
     exportedBy: state.user ? (state.user.displayName || state.user.email) : null,
     // v2.9.9: ไม่ใส่ผลนับพื้นที่เก็บข้อมูลลงไฟล์สำรอง (ไฟล์สำรองหน้าตาเหมือนเดิม)
     orgSettings: (({ storageStats, ...rest }) => rest)(state.orgSettings || {}),
@@ -11103,23 +11132,24 @@ async function downloadBackup(){
   const a = document.createElement('a');
   const dateStr = todayStr();
   a.href = url;
-  a.download = `budget-backup_${dateStr}.json`;
+  a.download = `budget-backup_${Y}_${dateStr}.json`;
   document.body.appendChild(a);
   a.click();
   a.remove();
   URL.revokeObjectURL(url);
 
   try{
-    await window.fb.setOrgSettings({ lastBackupAt: Date.now() });
-    state.orgSettings.lastBackupAt = Date.now();
+    const now = Date.now();
+    await window.fb.setOrgSettings({ backupByYear: { [Y]: now } });
+    state.orgSettings.backupByYear = { ...(state.orgSettings.backupByYear || {}), [Y]: now };
     render();
   }catch(e){
     console.error('บันทึกเวลาสำรองข้อมูลล่าสุดไม่สำเร็จ', e);
   }
-  // คู่กับ JSON: Excel รวมทุกแผนก (ปีงบปัจจุบัน) ไว้ให้คนอ่าน — ใช้ข้อมูลชุดเดียวกับที่เพิ่งดึงมา ไม่อ่านฐานข้อมูลซ้ำ
+  // คู่กับ JSON: Excel รวมทุกแผนก (ปีงบเดียวกับไฟล์สำรอง) ไว้ให้คนอ่าน — ใช้ข้อมูลชุดเดียวกับที่เพิ่งดึงมา ไม่อ่านฐานข้อมูลซ้ำ
   try{
     const ExcelJS = await loadExcelLib();
-    const built = buildAdminBackupWorkbook(ExcelJS, { costCenters, constructionProjects, warehouseFiles }, currentBudgetYear());
+    const built = buildAdminBackupWorkbook(ExcelJS, { costCenters, constructionProjects, warehouseFiles }, Y);
     await downloadWorkbook(built.wb, built.filename);
   }catch(e){
     console.error(e);
@@ -17039,7 +17069,7 @@ if(window.__fbReady) guardFbWritesWhenOffline(); else window.addEventListener('f
   });
 })();
 /* ============ เครดิตผู้พัฒนา — แก้ข้อความที่นี่ที่เดียว ทุกจุดเปลี่ยนตาม ============ */
-var APP_CREDIT = { name:'BETONG TECH.', unit:'ผปบ.กฟส.เบตง', tel:'14755', year:'2569', version:'2.9.15' };
+var APP_CREDIT = { name:'BETONG TECH.', unit:'ผปบ.กฟส.เบตง', tel:'14755', year:'2569', version:'2.9.16' };
 function appCreditHtml(lines){
   const c = APP_CREDIT;
   const l1 = `พัฒนาโดย <b>${escapeHtml(c.name)}</b> · ${escapeHtml(c.unit)}`;
