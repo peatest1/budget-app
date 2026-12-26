@@ -621,6 +621,8 @@ body{
 .fund-banner .fb-sub{font-size:11.5px;opacity:.8;}
 .fund-chip{display:inline-block;margin:3px 0 2px;padding:0 7px;border-radius:999px;font-size:10px;font-weight:600;
   background:rgba(94,186,170,.18);color:#8FD8CB;border:1px solid rgba(143,216,203,.35);}
+.fund-chip.cap{background:rgba(120,170,220,.14);color:#A9C9EA;border-color:rgba(169,201,234,.35);}
+.fund-banner.cap{border-color:#C9DAEA;background:#EEF4FA;color:#24435F;}
 .fund-chip.wait{background:rgba(232,170,66,.16);color:#F0C47A;border-color:rgba(240,196,122,.35);}
 .fund-modal .fund-toggle{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border:1px solid var(--border);border-radius:10px;cursor:pointer;margin-bottom:14px;}
 .fund-modal .fund-toggle input{width:auto;margin-top:3px;}
@@ -739,9 +741,31 @@ body{
 .item-row .item-left{display:block;margin-top:1px;font:600 10px/1.1 'JetBrains Mono','Noto Sans Thai',monospace;color:#6F8580;white-space:nowrap;letter-spacing:-.2px;}
 .item-row .item-left.low{color:var(--amber-dark);}
 .item-row .item-left.neg{color:var(--rust);}
+/* v2.9.15: ปุ่ม ⓘ คำอธิบายบัญชี */
+.item-row .item-label.has-i{display:flex;align-items:center;gap:4px;}
+.item-row .item-label.has-i .il-t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;}
+.acct-i{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;margin:-4px 0;padding:0;flex-shrink:0;vertical-align:middle;
+  border:none;border-radius:50%;background:transparent;color:#9AA9AE;cursor:pointer;}
+.acct-i:hover,.acct-i:focus-visible{color:var(--teal);background:rgba(47,122,112,.1);outline:none;}
+.detail-title .acct-i{margin-left:6px;}
+.acct-tip{position:fixed;z-index:4000;max-width:340px;padding:10px 12px;border-radius:9px;background:#1C2B33;color:#E9EFEE;
+  font:400 12.5px/1.55 'Noto Sans Thai',sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.22);white-space:pre-wrap;pointer-events:none;}
+.acct-tip b{display:block;font:600 11px 'JetBrains Mono',monospace;color:#E8A33D;margin-bottom:3px;}
+.ad-list{display:flex;flex-direction:column;border:1px solid var(--border-soft);border-radius:10px;overflow:hidden;max-height:52vh;overflow-y:auto;}
+.ad-row{display:flex;align-items:flex-start;gap:12px;padding:10px 12px;border-top:1px solid var(--border-soft);}
+.ad-row:first-child{border-top:none;}
+.ad-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;font-size:12.5px;}
+.ad-t b{font-size:12.5px;}
+.ad-t span{color:var(--text-muted);white-space:pre-wrap;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;}
+.ad-act{display:flex;gap:6px;flex-shrink:0;}
+.ad-count{font-size:11.5px;color:var(--text-faint);margin-top:8px;text-align:right;}
+.ad-name{color:var(--text-muted);font-size:11.5px;min-height:15px;}
+#acctDescModal textarea{width:100%;font:13px/1.55 'Noto Sans Thai',sans-serif;padding:8px 10px;border:1px solid var(--border);border-radius:7px;resize:vertical;}
+#acctDescModal .field input{width:100%;}
 @media (max-width:640px){
   .item-row{flex-wrap:wrap;gap:6px 10px;}
   .item-row .item-label{flex-basis:100%;order:1;white-space:normal;}
+  .item-row .item-label.has-i .il-t{white-space:normal;}
   .item-row .acct-code{order:0;}
   .item-row .item-budget{order:2;margin-left:auto;}
   .item-row .item-arrow{order:3;}
@@ -928,6 +952,13 @@ body.sort-active .drag-handle{cursor:grabbing;}
 .summary-item .val{font-family:'JetBrains Mono';font-size:16px;font-weight:700;}
 .summary-item .val.neg{color:var(--rust);}
 .summary-item .val.pos{color:var(--teal);}
+/* v2.9.15: ช่องกรอกงบอยู่ในการ์ดสรุป — ตัวเลขขนาดเดียวกับยอดข้างๆ มีกรอบบอกว่าแก้ได้ */
+.summary-item.si-budget .label{display:block;font-weight:400;}
+.sc-budget-input{font-family:'JetBrains Mono';font-size:16px;font-weight:700;color:var(--text);width:150px;padding:3px 8px;margin-left:-9px;
+  border:1px solid var(--border);border-radius:7px;background:#fff;}
+.sc-budget-input:hover{border-color:#B9C4C1;}
+.sc-budget-input:focus{outline:none;border-color:var(--amber);box-shadow:0 0 0 3px rgba(232,163,61,.18);}
+.summary-card .detail-summary-row{margin-top:0;align-items:flex-end;}
 
 .entry-form{
   display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;
@@ -1457,6 +1488,15 @@ table.ledger .del-x:hover{color:var(--rust);}
   .detail-title{font-size:17px;}
   .summary-card{padding:14px;gap:16px;}
   .detail-summary-row{gap:18px;}
+  /* v2.9.15: มือถือ — เกจซ้าย ตัวเลขขวา (งบเต็มแถว แล้วจ่ายแล้ว/คงเหลือคู่กัน) ปุ่มลบอยู่ล่างซ้าย */
+  .summary-card{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:12px 16px;}
+  .summary-card .radial-gauge{width:76px;height:76px;}
+  .summary-card .radial-gauge-inner{width:58px;height:58px;}
+  .summary-card .detail-summary-row{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;}
+  .summary-card .si-budget{grid-column:1 / -1;}
+  .summary-card .summary-item .val{font-size:15px;}
+  .sc-budget-input{width:100%;max-width:220px;margin-left:0;}
+  .detail-head .ro-note{display:none;}   /* v2.9.15: มือถือไม่แสดงคำอธิบายใต้การ์ด */
   .detail-code-edit input.code-highlight-input{width:116px;}
 
   /* แท็บประเภทงาน: เลื่อนซ้ายขวาแทนการตกบรรทัด */
@@ -1887,6 +1927,7 @@ table.ledger .del-x:hover{color:var(--rust);}
   .item-row .drag-handle{grid-area:h;width:22px;height:30px;}
   .item-row .acct-code{grid-area:c;align-self:stretch;display:flex;align-items:center;background:none;padding:0;font-size:12.5px;border-right:1px solid var(--border-soft);border-radius:0;}
   .item-row .item-label{grid-area:t;white-space:normal;font-size:13.5px;line-height:1.35;}
+  .item-row .item-label.has-i .il-t{white-space:normal;}
   .item-row .item-budget{grid-area:m;justify-self:start;margin-left:0;text-align:left;min-width:0;font-size:12px;font-weight:600;color:var(--text-muted);}
   .item-row .item-budget::before{content:'งบ ';font-family:'Noto Sans Thai',sans-serif;font-weight:500;}
   .item-row .item-budget.has-left{font-size:11px;line-height:inherit;margin:0;}
@@ -2112,9 +2153,9 @@ body.proxy-on.vendor-on #proxyBar{background:#BFE6DE;}
 .sg-vsearch{flex:1;min-width:0;border:none;outline:none;background:none;padding:8px 0;font:500 13px 'Noto Sans Thai',sans-serif;color:var(--text);}
 .sg-vlist{max-height:min(46vh,330px);overflow:auto;}
 .vp-modal, .va-modal{position:relative;max-width:560px;}
-.vp-search, #vaSearch, #vaPaste{box-sizing:border-box;padding:9px 12px;border:1px solid var(--border);border-radius:10px;background:#fff;
+.vp-search, #vaSearch, #vaPaste, #adSearch, #adPaste{box-sizing:border-box;padding:9px 12px;border:1px solid var(--border);border-radius:10px;background:#fff;
   font:500 14px 'Noto Sans Thai',sans-serif;color:var(--text);outline:none;}
-.vp-search:focus, #vaSearch:focus, #vaPaste:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(47,122,110,.15);}
+.vp-search:focus, #vaSearch:focus, #vaPaste:focus, #adSearch:focus, #adPaste:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(47,122,110,.15);}
 .vp-search{width:100%;margin:2px 0 10px;}
 .vp-list{display:flex;flex-direction:column;gap:4px;max-height:min(52vh,420px);overflow:auto;margin:0 -4px;padding:0 4px;}
 .vp-h{font-size:11.5px;font-weight:700;color:var(--text-faint);margin:8px 2px 2px;}
@@ -3147,7 +3188,7 @@ body.access-gated #mTabbar, body.access-gated #proxyBar{display:none !important;
 
     <div class="xs-sec wbs">
       <div class="xs-sec-head">
-        <div class="xs-sec-name">งบหมายเลขงาน<span class="xs-sec-sub">ตัดจากงบของ WBS (ใช้ได้ 80%)</span></div>
+        <div class="xs-sec-name">งบหมายเลขงาน<span class="xs-sec-sub">ตัดจากงบของ WBS (ใช้ได้ตามเพดานของแฟ้ม)</span></div>
       </div>
       <div id="xsWbsLines"></div>
       <button class="btn btn-outline btn-sm" id="xsAddLineBtn" onclick="addXsWbsLine()">+ เพิ่มหมายเลขงาน</button>
@@ -3193,7 +3234,7 @@ body.access-gated #mTabbar, body.access-gated #proxyBar{display:none !important;
     <p class="modal-desc" id="fundDesc"></p>
     <label class="fund-toggle"><input type="checkbox" id="fundOn" onchange="fundRecalc()">
       <span><b>แฟ้มนี้ได้งบมาก่อน โอนงบจริงให้ภายหลัง (เมื่อเสร็จงาน)</b>
-      <small>ระหว่างรอโอน คิดงบใช้ได้ 80% ตามปกติ · พอกรอกยอดที่โอนมาจริง ทุกหมวดจะลดลงตามสัดส่วนเดียวกัน และยอดที่โอนมาคือวงเงินที่ใช้ได้เลย (ไม่คิด 80% ซ้ำ) · งบ 100% ที่กรอกไว้ไม่ถูกแก้</small></span></label>
+      <small>ระหว่างรอโอน คิดงบใช้ได้ตามเพดานของแฟ้ม (ปกติ 80%) · พอกรอกยอดที่โอนมาจริง ทุกหมวดจะลดลงตามสัดส่วนเดียวกัน และยอดที่โอนมาคือวงเงินที่ใช้ได้เลย (ไม่คิด 80% หรือเพดานซ้ำ) · งบ 100% ที่กรอกไว้ไม่ถูกแก้</small></span></label>
     <div id="fundBody">
       <div style="font-size:12.5px;font-weight:600;margin-bottom:6px;">ยอดที่โอนมาจริง <span style="font-weight:400;color:var(--text-faint);">(เว้นว่าง = ยังไม่โอน)</span></div>
       <div class="fund-seg" role="group"><button type="button" id="fundTypeAmount" onclick="fundSetType('amount')">เป็นบาท</button><button type="button" id="fundTypePct" onclick="fundSetType('pct')">เป็น %</button></div>
@@ -3207,6 +3248,24 @@ body.access-gated #mTabbar, body.access-gated #proxyBar{display:none !important;
     <div class="modal-actions">
       <button class="btn btn-outline" type="button" onclick="closeModal('fundModal')">ยกเลิก</button>
       <button class="btn btn-primary" type="button" onclick="saveFund()">บันทึก</button>
+    </div>
+  </div>
+</div>
+
+<!-- v2.9.14: เพดานคุมงบของแฟ้ม WBS -->
+<div class="modal-overlay hidden" id="capModal">
+  <div class="modal fund-modal" style="max-width:680px;">
+    <h2>เพดานคุมงบของแฟ้ม</h2>
+    <p class="modal-desc" id="capDesc"></p>
+    <div class="fund-row">
+      <div class="field" style="width:200px;"><label for="capVal">เพดาน (% ของงบ 100%)</label><input type="number" id="capVal" min="0.01" max="100" step="0.01" oninput="capRecalc()" onkeydown="if(event.key==='Enter'){event.preventDefault();saveCap();}"></div>
+      <button type="button" class="btn btn-outline btn-sm" style="margin-bottom:2px;" onclick="capSetDefault()">ค่าปกติ 80%</button>
+    </div>
+    <div class="fund-calc" id="capCalc"></div>
+    <div class="fund-wrap"><table class="fund-tbl" id="capTbl"></table></div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" type="button" onclick="closeModal('capModal')">ยกเลิก</button>
+      <button class="btn btn-primary" type="button" id="capSaveBtn" onclick="saveCap()">บันทึก</button>
     </div>
   </div>
 </div>
@@ -3375,6 +3434,20 @@ body.access-gated #mTabbar, body.access-gated #proxyBar{display:none !important;
     <div id="vaBody"></div>
   </div>
 </div>
+<!-- v2.9.15: คำอธิบายบัญชี (แอดมิน) — ใช้ร่วมกันทั้งสำนักงาน แสดงที่ปุ่ม ⓘ หลังชื่อบัญชี -->
+<div class="modal-overlay hidden" id="acctDescModal">
+  <div class="modal va-modal">
+    <button type="button" class="st-x" onclick="closeModal('acctDescModal')" aria-label="ปิด">×</button>
+    <h2>คำอธิบายบัญชี</h2>
+    <div class="va-tools" id="adTools">
+      <input type="search" id="adSearch" placeholder="ค้นหารหัสหรือชื่อบัญชี" autocomplete="off" oninput="renderAcctDescAdmin()">
+      <button class="btn btn-outline btn-sm" onclick="adOpenImport()">นำเข้าจาก Excel</button>
+      <button class="btn btn-primary btn-sm" onclick="adEdit(null)">+ เพิ่มคำอธิบาย</button>
+    </div>
+    <div id="adBody"></div>
+  </div>
+</div>
+<div class="acct-tip" id="acctTip" role="tooltip" hidden></div>
 <!-- Org settings modal (admin only) -->
 <!-- v2.9.9: พื้นที่เก็บข้อมูล (แอดมิน) -->
 <div class="modal-overlay hidden" id="storageModal">
@@ -6236,7 +6309,9 @@ function trRefreshAmounts(){
 // แฟ้มที่โอนงบจริงแล้ว: หัวคอลัมน์ "อนุมัติ (80 %)" เป็น % ที่โอนมาจริง เช่น "อนุมัติ (60 %)" (เก็บ % ไว้กับใบ พิมพ์ซ้ำได้หัวเดิม)
 function trApplyFundPct(t, p){
   const fu = projFundInfo(p);
+  delete t.approvedKind;
   if(fu && !fu.waiting) t.approvedPct = Math.round(fu.pct * 100) / 100;
+  else if(projIsCapped(p)){ t.approvedPct = projCapPct(p); t.approvedKind = 'cap'; }   // v2.9.14: แฟ้มที่ตั้งเพดานไว้ เช่น "อนุมัติ (60 %)"
   else delete t.approvedPct;
 }
 async function trSave(){
@@ -6320,7 +6395,7 @@ function trEditorHtml(p){
       <div class="tr-pane">
         <div class="tr-card">
           <h3>งบรวมทุกแผนกในแฟ้ม (บาท)</h3>
-          <table class="tr-tbl"><thead><tr><th>หมวด</th><th>อนุมัติ ${t.approvedPct !== undefined ? fundPctText(t.approvedPct) : '80'}%</th><th>ใช้จริง</th></tr></thead><tbody>${amountRows}</tbody></table>${t.approvedPct !== undefined ? `<div class="tr-note" style="color:var(--teal);">แฟ้มนี้โอนงบจริงมาแล้ว ${fundPctText(t.approvedPct)}% — ช่องอนุมัติใช้ยอดที่โอนมาจริงของแต่ละหมวด</div>` : ''}
+          <table class="tr-tbl"><thead><tr><th>หมวด</th><th>อนุมัติ ${t.approvedPct !== undefined ? fundPctText(t.approvedPct) : '80'}%</th><th>ใช้จริง</th></tr></thead><tbody>${amountRows}</tbody></table>${t.approvedPct !== undefined ? `<div class="tr-note" style="color:var(--teal);">${t.approvedKind === 'cap' ? `คุมงบ ${fundPctText(t.approvedPct)}%` : `แฟ้มนี้โอนงบจริงมาแล้ว ${fundPctText(t.approvedPct)}% — ช่องอนุมัติใช้ยอดที่โอนมาจริงของแต่ละหมวด`}</div>` : ''}
           <div class="tr-note">สี่หมวดแรกดึงจากแฟ้มงานอัตโนมัติ · ค่าพัสดุเข้างานและค่าดำเนินการ: ยอดอนุมัติดึงจากแฟ้ม (จัดการ → ค่าพัสดุเข้างาน / ค่าดำเนินการ) ยอดใช้จริงกรอกในใบนี้ (เว้น 0 = ไม่แสดงแถวในรายงาน)</div>
           <button class="btn btn-outline btn-sm" style="margin-top:9px" onclick="trRefreshAmounts()">↺ อัปเดตตัวเลขจากแฟ้มล่าสุด</button>
         </div>
@@ -7309,6 +7384,7 @@ function submitAddItem(){
   closeModal('addItemModal');
   saveCc(cc); render();
 }
+function removeActiveItem(){ if(state.activeItemKey) removeItem(state.activeItemKey); }
 function removeItem(itemCode){
   const cc = getCc(state.activeCcId);
   if(!cc || !canManageDept(cc.deptKey)){ alert('คุณไม่มีสิทธิ์ลบรายการงบประมาณนี้'); return; }
@@ -8596,15 +8672,24 @@ function projOfCat(cat){
   }
   return projCatOwner.get(cat) || null;
 }
-// วงเงินที่ใช้ได้ของหมวด: แฟ้มปกติ/รอโอน = 80% (สูตรเดิม) · โอนแล้ว = ส่วนแบ่งจากยอดที่โอนมาจริง
+// v2.9.14: เพดานคุมงบรายแฟ้ม — p.usablePct (1–100, % ของงบ 100%) ไม่มีช่องนี้ = 80% ตามปกติ
+// ใช้กับทุกประเภทงาน/ทุกหมวดในแฟ้ม · แฟ้มที่กรอกยอดโอนจริงแล้ว ใช้ยอดที่โอนมาเต็มจำนวนแทน (ไม่สนเพดาน)
+function projCapPct(p){
+  const v = Number(p && p.usablePct);
+  return (p && p.usablePct != null && isFinite(v) && v > 0 && v <= 100) ? Math.round(v * 100) / 100 : 80;
+}
+function projIsCapped(p){ return projCapPct(p) !== 80; }
+function projUsableRatio(p){ return projCapPct(p) / 100; }
+// วงเงินที่ใช้ได้ของหมวด: แฟ้มปกติ/รอโอน = เพดานของแฟ้ม (ปกติ 80%) · โอนแล้ว = ส่วนแบ่งจากยอดที่โอนมาจริง
+// markPct = ตำแหน่งขีดบนเกจ (แฟ้มโอนแล้ววัดเทียบยอดที่โอนมา ให้ใช้ครบวงเงินตรงขีด 80% เหมือนเดิม)
 function catUsableInfo(cat, workTypeKey, catKey, p){
   p = p || projOfCat(cat);
   if(p && p.fundLater){
     const alloc = projFundAlloc(p);
     const k = workTypeKey + '|' + catKey;
-    if(alloc && k in alloc) return { usable: alloc[k], funded: true };
+    if(alloc && k in alloc) return { usable: alloc[k], funded: true, markPct: 80 };
   }
-  return { usable: money((Number(cat.amount100)||0) * USABLE_RATIO), funded: false };
+  return { usable: money((Number(cat.amount100)||0) * projUsableRatio(p)), funded: false, markPct: projCapPct(p) };
 }
 // % ที่โชว์บนเกจ WBS (มีขีดที่ 80%): แฟ้มปกติ = จ่ายแล้วเทียบงบ 100%
 // แฟ้มที่โอนงบจริงแล้ว = เทียบวงเงินที่โอนมา โดยให้ "ใช้ครบวงเงิน" ตรงกับขีด 80% เหมือนแฟ้มปกติ
@@ -8617,7 +8702,7 @@ function projCatTotals(cat, workTypeKey, catKey, entriesOverride){
   const amount100 = Number(cat.amount100)||0;
   const ui = catUsableInfo(cat, workTypeKey, catKey);
   const usable80 = ui.usable;
-  const fundedFlag = ui.funded ? {funded: true} : {};
+  const fundedFlag = ui.funded ? {funded: true, markPct: 80} : {markPct: ui.markPct};
   if(!entriesOverride && catEntriesPending(cat)){
     const paid = money(cat.totalPaid);
     return {amount100, usable80, totalPaid: paid, remaining: money(usable80 - paid), rows: [], loading: true, ...fundedFlag};
@@ -8650,7 +8735,7 @@ function projTotals(project){
   });
   const fund = projFundInfo(project);
   return {amount100: money(amount100), usable80: money(usable80), totalPaid: money(totalPaid), remaining: money(usable80-totalPaid),
-    ...(fund ? {fund} : {})};
+    markPct: projCapPct(project), ...(fund ? {fund} : {})};
 }
 // Cheap, aggregate-only totals — safe to call for every WBS project in the sidebar list at once
 // (mirrors ccTotals's role in budget mode). Only reads the totalPaid field already precomputed on
@@ -8738,9 +8823,67 @@ function fundBannerHtml(p, totals, canManage){
   if(!fu) return '';
   const btn = canManage ? `<button class="btn btn-outline btn-sm" type="button" onclick="openFundModal()">${fu.waiting ? 'กรอกยอดที่โอนมา' : 'แก้ไข'}</button>` : '';
   if(fu.waiting) return `<div class="fund-banner wait"><div class="fb-main"><b>แฟ้มนี้ได้งบมาก่อน · รอโอนงบจริงเมื่อเสร็จงาน</b>
-    <div class="fb-sub">ตอนนี้คิดงบใช้ได้ 80% ตามปกติ — พอได้ยอดที่โอนมาจริง กรอกที่ปุ่มด้านขวา ทุกหมวดจะคิดตามสัดส่วนให้เอง</div></div>${btn}</div>`;
+    <div class="fb-sub">ตอนนี้คิดงบใช้ได้ ${fundPctText(projCapPct(p))}% ${projIsCapped(p) ? 'ตามเพดานของแฟ้ม' : 'ตามปกติ'} — พอได้ยอดที่โอนมาจริง กรอกที่ปุ่มด้านขวา ทุกหมวดจะคิดตามสัดส่วนให้เอง</div></div>${btn}</div>`;
   return `<div class="fund-banner"><div class="fb-main"><b>งบโอนมาจริง ${fmt(fu.R)} บาท = ${fundPctText(fu.pct)}% ของงบ 100% (${fmt(fu.base)})</b>${fu.date ? ` · โอนเมื่อ ${escapeHtml(thaiDateLabel(fu.date))}` : ''}
-    <div class="fb-sub">ทุกหมวดคิดวงเงินที่ใช้ได้ ${fundPctText(fu.pct)}% ของงบ 100% ที่กรอกไว้ (ไม่คิด 80% ซ้ำ) — ยอดคงเหลือ ใบตัดงบ และใบขอโอนงบใช้ตัวเลขนี้</div></div>${btn}</div>`;
+    <div class="fb-sub">ทุกหมวดคิดวงเงินที่ใช้ได้ ${fundPctText(fu.pct)}% ของงบ 100% ที่กรอกไว้ (ไม่คิด ${fundPctText(projCapPct(p))}% ซ้ำ) — ยอดคงเหลือ ใบตัดงบ และใบขอโอนงบใช้ตัวเลขนี้</div></div>${btn}</div>`;
+}
+// v2.9.14: แถบบอกว่าแฟ้มนี้ตั้งเพดานคุมงบไว้ (ไม่ใช่ 80%) — แฟ้มที่กรอกยอดโอนจริงแล้วไม่ใช้เพดาน จึงไม่แสดง
+function capBannerHtml(p, totals, canManage){
+  if(!projIsCapped(p) || (totals.fund && !totals.fund.waiting)) return '';
+  const c = fundPctText(projCapPct(p));
+  const btn = canManage ? `<button class="btn btn-outline btn-sm" type="button" onclick="openCapModal()">แก้ไข</button>` : '';
+  return `<div class="fund-banner cap"><div class="fb-main"><b>คุมงบ ${c}%</b> ของงบ 100%</div>${btn}</div>`;
+}
+function openCapModal(){
+  const p = getProject(state.activeProjectId); if(!p) return;
+  if(!canManageDept(p.deptKey)){ alert('เฉพาะผู้ดูแลแผนกและแอดมินเท่านั้นที่ตั้งเพดานคุมงบได้'); return; }
+  document.getElementById('capDesc').textContent = `${p.wbs} — ${p.name}`;
+  document.getElementById('capVal').value = String(projCapPct(p));
+  openModal('capModal'); capRecalc();
+  setTimeout(() => { const v = document.getElementById('capVal'); v.focus(); v.select(); }, 50);
+}
+function capReadVal(){
+  const raw = document.getElementById('capVal').value.trim(), n = Number(raw);
+  return (raw !== '' && isFinite(n) && n > 0 && n <= 100) ? Math.round(n * 100) / 100 : null;
+}
+function capRecalc(){
+  const p = getProject(state.activeProjectId); if(!p) return;
+  const v = capReadVal(), calc = document.getElementById('capCalc');
+  const fu = projFundInfo(p), got = fu && !fu.waiting;
+  const base = money(projFundCats(p).reduce((s, c) => s + c.a, 0));
+  if(v === null) calc.innerHTML = '<span style="color:var(--rust);">กรอก 0.01–100</span>';
+  else calc.innerHTML = `ใช้ได้ <b>${fmt(money(base * v / 100))}</b> บาท`
+    + (got ? ` <span style="color:var(--rust);">· ใช้ยอดโอนจริง ${fundPctText(fu.pct)}% แทน</span>` : '');
+  const d = v === null ? null : { ...p, usablePct: v };
+  const rows = {}, order = PROJECT_CATEGORY_DEFS.map(x => x.key);
+  [...projFundCats(p)].sort((x, y) => ((order.indexOf(x.catKey) + 1) || 99) - ((order.indexOf(y.catKey) + 1) || 99)).forEach(c => {
+    const label = c.cat.label || c.catKey;
+    const r = rows[label] || (rows[label] = { a: 0, now: 0, next: 0, paid: 0 });
+    const t = projCatTotals(c.cat, c.wtKey, c.catKey);
+    r.a += c.a; r.now += t.usable80; r.paid += t.totalPaid;
+    r.next += d === null ? t.usable80 : (got ? t.usable80 : money(c.a * v / 100));
+  });
+  let tot = { a: 0, now: 0, next: 0, paid: 0 };
+  const body = Object.entries(rows).map(([label, r]) => {
+    tot.a += r.a; tot.now += r.now; tot.next += r.next; tot.paid += r.paid;
+    const rem = money(r.next - r.paid);
+    return `<tr><td>${escapeHtml(label)}</td><td>${fmt(r.a)}</td><td>${fmt(r.now)}</td><td class="new">${fmt(r.next)}</td><td>${fmt(r.paid)}</td><td class="${rem < 0 ? 'neg' : ''}">${fmt(rem)}</td></tr>`;
+  }).join('');
+  const trem = money(tot.next - tot.paid);
+  document.getElementById('capTbl').innerHTML = `<thead><tr><th>หมวด</th><th>งบ 100%</th><th>ใช้ได้ตอนนี้</th><th>ใช้ได้หลังบันทึก</th><th>จ่ายแล้ว</th><th>คงเหลือ</th></tr></thead>
+    <tbody>${body}<tr class="tot"><td>รวม</td><td>${fmt(tot.a)}</td><td>${fmt(tot.now)}</td><td class="new">${fmt(tot.next)}</td><td>${fmt(tot.paid)}</td><td class="${trem < 0 ? 'neg' : ''}">${fmt(trem)}</td></tr></tbody>`;
+  const btn = document.getElementById('capSaveBtn'); if(btn) btn.disabled = v === null;
+}
+function capSetDefault(){ document.getElementById('capVal').value = '80'; capRecalc(); }
+function saveCap(){
+  const p = getProject(state.activeProjectId); if(!p) return;
+  if(!canManageDept(p.deptKey)) return;
+  const v = capReadVal();
+  if(v === null){ alert('กรุณากรอกเพดานเป็น % ตั้งแต่มากกว่า 0 ถึง 100'); return; }
+  if(v === projCapPct(p)){ closeModal('capModal'); return; }
+  if(v === 80) delete p.usablePct; else p.usablePct = v;
+  closeModal('capModal');
+  saveProject(p); render();
 }
 let fundType = 'amount';
 function fundSetType(t){
@@ -8779,7 +8922,7 @@ function fundRecalc(){
   const calc = document.getElementById('fundCalc');
   const bad = raw !== '' && !(isFinite(n) && n >= 0);
   if(bad) calc.innerHTML = '<span style="color:var(--rust);">ตัวเลขไม่ถูกต้อง</span>';
-  else if(raw === '') calc.innerHTML = `ยังไม่กรอกยอดที่โอนมา — คิดงบใช้ได้ 80% ตามปกติ (งบ 100% ทั้งแฟ้ม <b>${fmt(info.base)}</b>)`;
+  else if(raw === '') calc.innerHTML = `ยังไม่กรอกยอดที่โอนมา — คิดงบใช้ได้ ${fundPctText(projCapPct(p))}% ${projIsCapped(p) ? 'ตามเพดานของแฟ้ม' : 'ตามปกติ'} (งบ 100% ทั้งแฟ้ม <b>${fmt(info.base)}</b>)`;
   else calc.innerHTML = `โอนมาจริง <b>${fmt(info.R)}</b> บาท = <b>${fundPctText(info.pct)}%</b> ของงบ 100% (${fmt(info.base)})`
     + (info.pct > 100 ? ' <span style="color:var(--rust);">— มากกว่างบ 100%</span>' : '');
   // ตารางตัวอย่าง: รวมหมวดเดียวกันจากทุกประเภทงาน (แบบเดียวกับใบขอโอนงบ)
@@ -8791,7 +8934,7 @@ function fundRecalc(){
     const r = rows[label] || (rows[label] = { a: 0, now: 0, next: 0, paid: 0 });
     const t = projCatTotals(c.cat, c.wtKey, c.catKey);
     r.a += c.a; r.now += t.usable80; r.paid += t.totalPaid;
-    r.next += alloc ? alloc[c.key] : money(c.a * USABLE_RATIO);
+    r.next += alloc ? alloc[c.key] : money(c.a * projUsableRatio(p));
   });
   let tot = { a: 0, now: 0, next: 0, paid: 0 };
   const body = Object.entries(rows).map(([label, r]) => {
@@ -8800,7 +8943,7 @@ function fundRecalc(){
     return `<tr><td>${escapeHtml(label)}</td><td>${fmt(r.a)}</td><td>${fmt(r.now)}</td><td class="new">${fmt(r.next)}</td><td>${fmt(r.paid)}</td><td class="${rem < 0 ? 'neg' : ''}">${fmt(rem)}</td></tr>`;
   }).join('');
   const trem = money(tot.next - tot.paid);
-  document.getElementById('fundTbl').innerHTML = `<thead><tr><th>หมวด</th><th>งบ 100%</th><th>ใช้ได้ตอนนี้</th><th>${alloc ? 'ใช้ได้หลังบันทึก' : 'ใช้ได้ (80%)'}</th><th>จ่ายแล้ว</th><th>คงเหลือ</th></tr></thead>
+  document.getElementById('fundTbl').innerHTML = `<thead><tr><th>หมวด</th><th>งบ 100%</th><th>ใช้ได้ตอนนี้</th><th>${alloc ? 'ใช้ได้หลังบันทึก' : `ใช้ได้ (${fundPctText(projCapPct(p))}%)`}</th><th>จ่ายแล้ว</th><th>คงเหลือ</th></tr></thead>
     <tbody>${body}<tr class="tot"><td>รวม</td><td>${fmt(tot.a)}</td><td>${fmt(tot.now)}</td><td class="new">${fmt(tot.next)}</td><td>${fmt(tot.paid)}</td><td class="${trem < 0 ? 'neg' : ''}">${fmt(trem)}</td></tr></tbody>`;
 }
 function openFundModal(){
@@ -8826,7 +8969,7 @@ async function saveFund(){
     const info = projFundInfo(fundDraft(p));
     if(info.pct > 100 && !confirm(`ยอดที่โอนมา ${fmt(info.R)} บาท มากกว่างบ 100% ของแฟ้ม (${fmt(info.base)}) — บันทึกต่อไหม?`)) return;
   }
-  if(!on && p.fundLater && !confirm('ยกเลิก "งบโอนจริงภายหลัง" ของแฟ้มนี้?\n\nทุกหมวดจะกลับไปคิดงบใช้ได้ 80% ตามเดิม (งบ 100% ที่กรอกไว้ไม่เปลี่ยน)')) return;
+  if(!on && p.fundLater && !confirm('ยกเลิก "งบโอนจริงภายหลัง" ของแฟ้มนี้?\n\nทุกหมวดจะกลับไปคิดงบใช้ได้ ' + fundPctText(projCapPct(p)) + '% ตามเดิม (งบ 100% ที่กรอกไว้ไม่เปลี่ยน)')) return;
   const d = fundDraft(p);
   if(d.fundReceived) d.fundReceived = { type: d.fundReceived.type, value: d.fundReceived.type === 'pct' ? Math.round(d.fundReceived.value * 10000) / 10000 : money(d.fundReceived.value), date: d.fundReceived.date };
   delete p.fundLater; delete p.fundReceived;
@@ -8846,7 +8989,7 @@ function paidStatBoxHtml(totals){
   // % อยู่บรรทัดเดียวกับยอดเงิน ชิดขวา กล่องจึงสูงเท่าเดิม (ช่องแคบเกินจะตกลงบรรทัดถัดไปเอง)
   if(!(totals.usable80 > 0)) return `<div class="stat-box"><div class="label">จ่ายไปแล้ว</div>${value}</div>`;
   return `<div class="stat-box"><div class="label">จ่ายไปแล้ว</div><div class="pp-line">${value}`
-    + `<div class="pp-sub pp-${wbsGaugeClass(gauge)}">${fundPctText(Math.round(pUse * 10) / 10)}% <span>ของ${got ? 'งบที่โอนมา' : 'งบใช้ได้'}</span></div></div></div>`;
+    + `<div class="pp-sub pp-${wbsGaugeClass(gauge, got ? 80 : totals.markPct)}">${fundPctText(Math.round(pUse * 10) / 10)}% <span>ของ${got ? 'งบที่โอนมา' : 'งบใช้ได้'}</span></div></div></div>`;
 }
 
 /* ============ WBS project mode: mode switching ============ */
@@ -9411,6 +9554,7 @@ function sysToolItems(){
   if(isAdmin()){ const od = isBackupOverdue(); t.push({ e:'💾', i:'save', l:'สำรองข้อมูล', f:'downloadBackup()', warn: od, sub: od ? 'ยังไม่ได้สำรองเกิน 14 วัน' : '' }); }
   if(isAdmin()) t.push({ e:'🏢', i:'gear', l:'ตั้งค่าหน่วยงาน', f:'openOrgSettingsModal()' });
   if(canManageVendors()){ const n = vendorList().length; t.push({ e:'🏪', i:'shop', l:'คู่ค้า (เวนเดอร์)', f:'openVendorAdmin()', sub: n ? n + ' ราย' : '' }); }
+  if(isAdmin()){ const n = acctDescList().length; t.push({ e:'ℹ', i:'info', l:'คำอธิบายบัญชี', f:'openAcctDescAdmin()', sub: n ? n + ' บัญชี' : '' }); }   // v2.9.15
   if(isAdmin()) t.push({ e:'🗄', i:'box', l:'พื้นที่เก็บข้อมูล', f:'openStorageModal()' });   // v2.9.9
   return t;
 }
@@ -10253,6 +10397,214 @@ function vendorPickKey(ev){
   if(ev.key !== 'Enter') return;
   const b = document.querySelector('#vpList .vp-row'); if(b){ ev.preventDefault(); b.click(); }
 }
+// ---- v2.9.15: คำอธิบายบัญชี — settings/org.acctDescs = [{code, text}] ใช้ร่วมกันทั้งสำนักงาน แก้ได้เฉพาะแอดมิน ----
+const ACCT_DESC_MAX = 500, ACCT_DESC_LEN = 300;
+// settings/org เป็นเอกสารเดียว (Firestore จำกัด 1 MiB/เอกสาร) เก็บคู่ค้าไว้ด้วย → กันไว้ที่ ~900 KB
+const ORG_DOC_SAFE_BYTES = 900 * 1024;
+let _adCache = { src: null, map: null };
+function acctDescList(){ const a = state.orgSettings && state.orgSettings.acctDescs; return Array.isArray(a) ? a.filter(x => x && x.code && x.text) : []; }
+function acctDescOf(code){
+  const src = state.orgSettings && state.orgSettings.acctDescs;
+  if(_adCache.src !== src){ _adCache = { src, map: new Map(acctDescList().map(x => [String(x.code).trim(), String(x.text)])) }; }
+  return _adCache.map.get(String(code || '').trim()) || '';
+}
+function acctInfoBtn(code){
+  if(!acctDescOf(code)) return '';
+  return `<button type="button" class="acct-i" data-code="${escapeHtml(code)}" aria-label="คำอธิบายบัญชี ${escapeHtml(code)}"
+    onmouseenter="acctTipHover(this)" onmouseleave="acctTipLeave()" onfocus="acctTipHover(this)" onblur="acctTipLeave()"
+    onclick="event.stopPropagation();acctTipToggle(this)">${mIco('info', 15)}</button>`;
+}
+let _acctTipFor = null, _acctTipT = null;
+function acctTipShow(btn){
+  clearTimeout(_acctTipT);
+  const tip = document.getElementById('acctTip'), code = btn.dataset.code, text = acctDescOf(code);
+  if(!tip || !text) return;
+  tip.innerHTML = `<b>${escapeHtml(code)}</b>${escapeHtml(text)}`;
+  tip.hidden = false; _acctTipFor = btn;
+  const r = btn.getBoundingClientRect(), w = Math.min(340, window.innerWidth - 24);
+  tip.style.maxWidth = w + 'px';
+  const tw = tip.offsetWidth, th = tip.offsetHeight;
+  let x = Math.min(Math.max(12, r.left + r.width / 2 - tw / 2), window.innerWidth - tw - 12);
+  let y = r.bottom + 8; if(y + th > window.innerHeight - 12) y = Math.max(12, r.top - th - 8);
+  tip.style.left = x + 'px'; tip.style.top = y + 'px';
+}
+function acctTipHide(now){
+  clearTimeout(_acctTipT);
+  const go = () => { const t = document.getElementById('acctTip'); if(t) t.hidden = true; _acctTipFor = null; };
+  if(now) go(); else _acctTipT = setTimeout(go, 120);
+}
+const _canHover = () => !!(window.matchMedia && window.matchMedia('(hover: hover)').matches);
+function acctTipHover(btn){ if(_canHover()) acctTipShow(btn); }
+function acctTipLeave(){ if(_canHover()) acctTipHide(); }   // จอสัมผัส: ปิดด้วยการแตะซ้ำหรือแตะที่อื่น   // จอสัมผัส: ไม่เปิดจากการชี้ ใช้แตะอย่างเดียว
+function acctTipToggle(btn){
+  const t = document.getElementById('acctTip');
+  if(!_canHover() && t && !t.hidden && _acctTipFor === btn) acctTipHide(true); else acctTipShow(btn);
+}
+document.addEventListener('click', e => { if(!(e.target.closest && e.target.closest('.acct-i'))) acctTipHide(true); });
+window.addEventListener('scroll', () => acctTipHide(true), true);
+
+let adMode = 'list', adEditingCode = null, adImport = null;
+function adKnownNames(){
+  const m = new Map();
+  (state.costCenters || []).forEach(cc => (cc.items || []).forEach(it => { if(it && it.code && !m.has(it.code)) m.set(it.code, it.label || ''); }));
+  return m;
+}
+function openAcctDescAdmin(){
+  if(!isAdmin()) return;
+  adMode = 'list'; adEditingCode = null; adImport = null;
+  document.getElementById('adSearch').value = '';
+  renderAcctDescAdmin(); openModal('acctDescModal');
+}
+function renderAcctDescAdmin(){
+  const body = document.getElementById('adBody'); if(!body) return;
+  document.getElementById('adTools').classList.toggle('hidden', adMode !== 'list');
+  if(adMode === 'edit') return adRenderForm(body);
+  if(adMode === 'import') return adRenderImport(body);
+  const names = adKnownNames(), q = document.getElementById('adSearch').value.trim().toLowerCase();
+  const list = acctDescList().slice().sort((a, b) => String(a.code).localeCompare(String(b.code)))
+    .filter(x => !q || (x.code + ' ' + (names.get(x.code) || '') + ' ' + x.text).toLowerCase().includes(q));
+  if(!acctDescList().length){ body.innerHTML = `<div class="sg-empty">ยังไม่มีคำอธิบายบัญชี</div>`; return; }
+  if(!list.length){ body.innerHTML = `<div class="sg-empty">ไม่พบ "${escapeHtml(q)}"</div>`; return; }
+  body.innerHTML = `<div class="ad-list">${list.map(x => `<div class="ad-row">
+      <span class="acct-code mono">${escapeHtml(x.code)}</span>
+      <div class="ad-t">${names.get(x.code) ? `<b>${escapeHtml(names.get(x.code))}</b>` : ''}<span>${escapeHtml(x.text)}</span></div>
+      <div class="ad-act"><button class="btn btn-outline btn-sm" onclick="adEdit('${escapeJsStr(x.code)}')">แก้ไข</button>
+        <button class="btn btn-danger-ghost btn-sm" onclick="adDelete('${escapeJsStr(x.code)}')">ลบ</button></div></div>`).join('')}</div>
+    <div class="ad-count">${acctDescList().length} บัญชี</div>`;
+}
+function adEdit(code){ adMode = 'edit'; adEditingCode = code; renderAcctDescAdmin(); setTimeout(() => { const el = document.getElementById(code ? 'adText' : 'adCode'); if(el) el.focus(); }, 30); }
+function adBack(){ adMode = 'list'; adEditingCode = null; adImport = null; renderAcctDescAdmin(); }
+function adRenderForm(body){
+  const code = adEditingCode, text = code ? acctDescOf(code) : '', names = adKnownNames();
+  body.innerHTML = `<div class="sg-form">
+      <div class="sg-form-h">${code ? 'แก้ไขคำอธิบาย' : 'เพิ่มคำอธิบาย'}</div>
+      <div class="field"><label for="adCode">รหัสบัญชี</label><input type="text" id="adCode" list="adCodeList" value="${escapeHtml(code || '')}" ${code ? 'readonly' : ''} oninput="adShowName()" autocomplete="off">
+        <datalist id="adCodeList">${[...names].map(([c, n]) => `<option value="${escapeHtml(c)}">${escapeHtml(n)}</option>`).join('')}</datalist>
+        <small class="ad-name" id="adName">${escapeHtml(names.get(code) || '')}</small></div>
+      <div class="field"><label for="adText">คำอธิบาย</label><textarea id="adText" rows="5" maxlength="${ACCT_DESC_LEN}">${escapeHtml(text)}</textarea></div>
+      <div class="sg-form-act">
+        <button class="btn btn-outline btn-sm" onclick="adBack()">ยกเลิก</button>
+        <button class="btn btn-primary btn-sm" id="adSaveBtn" onclick="adSaveForm()">บันทึก</button>
+      </div></div>`;
+}
+function adShowName(){ const c = document.getElementById('adCode').value.trim(), n = document.getElementById('adName'); if(n) n.textContent = adKnownNames().get(c) || ''; }
+function cleanAcctDescs(list){
+  const seen = new Set(), out = [];
+  for(const x of list){
+    const code = String(x.code || '').replace(/\s+/g, '').trim(), text = String(x.text || '').replace(/\r/g, '').trim().slice(0, ACCT_DESC_LEN);
+    if(!code || !text || seen.has(code)) continue; seen.add(code); out.push({ code, text });
+  }
+  return out.slice(0, ACCT_DESC_MAX);
+}
+async function writeAcctDescs(list){
+  const clean = cleanAcctDescs(list), prev = state.orgSettings.acctDescs;
+  const bytes = new Blob([JSON.stringify({ ...state.orgSettings, acctDescs: clean })]).size;
+  if(bytes > ORG_DOC_SAFE_BYTES){ alert('ข้อมูลตั้งค่าหน่วยงานใหญ่เกินไป (' + Math.round(bytes / 1024) + ' KB จากที่รองรับ ~900 KB) — ลองย่อคำอธิบายให้สั้นลง'); return false; }
+  state.orgSettings = { ...state.orgSettings, acctDescs: clean };
+  try{ await window.fb.setOrgSettings({ acctDescs: clean }); }
+  catch(e){ state.orgSettings = { ...state.orgSettings, acctDescs: prev }; alert('บันทึกไม่สำเร็จ: ' + e.message); render(); return false; }
+  render(); return true;
+}
+async function adSaveForm(){
+  const code = document.getElementById('adCode').value.replace(/\s+/g, '').trim();
+  const text = document.getElementById('adText').value.replace(/\r/g, '').trim();
+  if(!code){ alert('กรุณากรอกรหัสบัญชี'); document.getElementById('adCode').focus(); return; }
+  if(!text){ alert('กรุณากรอกคำอธิบาย'); document.getElementById('adText').focus(); return; }
+  const list = acctDescList().slice(), i = list.findIndex(x => x.code === code);
+  if(!adEditingCode && i >= 0 && !confirm('รหัส ' + code + ' มีคำอธิบายอยู่แล้ว — แทนที่ด้วยข้อความใหม่?')) return;
+  if(i >= 0) list[i] = { code, text }; else { if(list.length >= ACCT_DESC_MAX){ alert('บันทึกได้สูงสุด ' + ACCT_DESC_MAX + ' บัญชี'); return; } list.push({ code, text }); }
+  const btn = document.getElementById('adSaveBtn'); if(btn) btn.disabled = true;
+  if(await writeAcctDescs(list)){ adBack(); flashSaved(false); } else if(btn) btn.disabled = false;
+}
+async function adDelete(code){
+  if(!confirm('ลบคำอธิบายของบัญชี ' + code + '?')) return;
+  if(await writeAcctDescs(acctDescList().filter(x => x.code !== code))){ renderAcctDescAdmin(); flashSaved(false); }
+}
+function adOpenImport(){ adMode = 'import'; adImport = null; renderAcctDescAdmin(); }
+function adRenderImport(body){
+  if(!adImport){
+    body.innerHTML = `<div class="sg-form">
+        <div class="sg-form-h">นำเข้าคำอธิบายบัญชี</div>
+        <div class="va-note">2 คอลัมน์: <b>รหัสบัญชี</b> · <b>คำอธิบาย</b></div>
+        <div class="va-imp">
+          <label class="btn btn-outline btn-sm va-file">เลือกไฟล์ Excel / CSV<input type="file" accept=".xlsx,.csv,.txt" onchange="adReadFile(this)" hidden></label>
+          <span class="va-or">หรือวางจาก Excel</span>
+        </div>
+        <textarea id="adPaste" rows="5" placeholder="วางข้อมูล 2 คอลัมน์ที่คัดลอกจาก Excel"></textarea>
+        <div class="sg-form-act" style="margin-top:10px;">
+          <button class="btn btn-outline btn-sm" onclick="adBack()">ยกเลิก</button>
+          <button class="btn btn-primary btn-sm" onclick="adReadPaste()">อ่านข้อมูลที่วาง</button>
+        </div></div>`;
+    return;
+  }
+  const r = adImport, c = r.counts, names = adKnownNames();
+  const tag = { add: ['ใหม่', 'add'], upd: ['อัปเดต', 'upd'], same: ['เหมือนเดิม', 'same'], skip: ['ข้าม', 'skip'] };
+  body.innerHTML = `<div class="va-sum">
+      <span class="va-tag add">ใหม่ ${c.add}</span><span class="va-tag upd">อัปเดต ${c.upd}</span>
+      <span class="va-tag same">เหมือนเดิม ${c.same}</span>${c.skip ? `<span class="va-tag skip">ข้าม ${c.skip}</span>` : ''}
+      <span class="va-src">${escapeHtml(r.source)}</span></div>
+    <div class="va-prev"><table><thead><tr><th></th><th>รหัสบัญชี</th><th>คำอธิบาย</th></tr></thead><tbody>
+      ${r.rows.map(x => `<tr class="${x.st}"><td><span class="va-tag ${tag[x.st][1]}">${tag[x.st][0]}</span></td>
+        <td>${escapeHtml(x.code)}${names.get(x.code) ? `<small>${escapeHtml(names.get(x.code))}</small>` : ''}</td><td>${escapeHtml(x.text)}${x.why ? `<small>${escapeHtml(x.why)}</small>` : ''}</td></tr>`).join('')}
+    </tbody></table></div>
+    <div class="sg-form-act" style="margin-top:12px;">
+      <button class="btn btn-outline btn-sm" onclick="adImport=null;renderAcctDescAdmin()">เลือกไฟล์ใหม่</button>
+      <button class="btn btn-primary btn-sm" id="adImpBtn" onclick="adApplyImport()" ${c.add + c.upd ? '' : 'disabled'}>นำเข้า ${c.add + c.upd} บัญชี</button>
+    </div>`;
+}
+async function adReadFile(input){
+  const f = input.files && input.files[0]; input.value = '';
+  if(!f) return;
+  try{
+    let rows;
+    if(/\.xlsx$/i.test(f.name)){
+      const ExcelJS = await loadExcelLib(), wb = new ExcelJS.Workbook();
+      await wb.xlsx.load(await f.arrayBuffer());
+      const ws = wb.worksheets[0]; if(!ws) throw new Error('ไม่พบชีตในไฟล์');
+      rows = []; ws.eachRow({ includeEmpty: false }, r => { const a = []; for(let c = 1; c <= r.cellCount; c++) a.push(String(r.getCell(c).text || '')); rows.push(a); });
+    } else {
+      const buf = await f.arrayBuffer(); let text;
+      try{ text = new TextDecoder('utf-8', { fatal: true }).decode(buf); } catch(e){ text = new TextDecoder('windows-874').decode(buf); }
+      rows = vaParseCsv(text.replace(/^\uFEFF/, ''));
+    }
+    adPrepareImport(rows, 'จากไฟล์ ' + f.name);
+  }catch(e){ console.error(e); alert('อ่านไฟล์ไม่สำเร็จ: ' + e.message); }
+}
+function adReadPaste(){
+  const text = document.getElementById('adPaste').value;
+  if(!text.trim()){ alert('ยังไม่ได้วางข้อมูล'); return; }
+  adPrepareImport(vaParseCsv(text.replace(/,/g, '\u0001')).map(r => r.map(c => c.replace(/\u0001/g, ','))), 'จากข้อมูลที่วาง');
+}
+function adPrepareImport(rows, source){
+  const t = v => String(v == null ? '' : v).replace(/\r/g, '').trim();
+  rows = rows.map(r => r.map(t)).filter(r => r.some(Boolean));
+  if(!rows.length){ alert('ไม่พบข้อมูล'); return; }
+  let ci = { code: 0, text: 1 }, start = 0;
+  for(let i = 0; i < Math.min(5, rows.length); i++){
+    const r = rows[i], code = r.findIndex(c => /รหัส|บัญชี|code/i.test(c)), text = r.findIndex((c, j) => j !== code && /คำอธิบาย|รายละเอียด|desc|ใช้สำหรับ/i.test(c));
+    if(code >= 0 && text >= 0){ ci = { code, text }; start = i + 1; break; }
+  }
+  const cur = new Map(acctDescList().map(x => [x.code, x.text])), seen = new Set(), out = [], counts = { add: 0, upd: 0, same: 0, skip: 0 };
+  rows.slice(start).forEach(r => {
+    const code = (r[ci.code] || '').replace(/\s+/g, ''), text = (r[ci.text] || '').trim().slice(0, ACCT_DESC_LEN);
+    let st, why = '';
+    if(!code || !text){ st = 'skip'; why = !code ? 'ไม่มีรหัสบัญชี' : 'ไม่มีคำอธิบาย'; }
+    else if(seen.has(code)){ st = 'skip'; why = 'รหัสซ้ำในไฟล์'; }
+    else if(!cur.has(code)) st = 'add'; else if(cur.get(code) === text) st = 'same'; else st = 'upd';
+    if(code) seen.add(code);
+    counts[st]++; out.push({ code, text, st, why });
+  });
+  adImport = { rows: out, counts, source }; renderAcctDescAdmin();
+}
+async function adApplyImport(){
+  if(!adImport) return;
+  const list = acctDescList().slice();
+  adImport.rows.forEach(x => { if(x.st !== 'add' && x.st !== 'upd') return; const i = list.findIndex(y => y.code === x.code); if(i >= 0) list[i] = { code: x.code, text: x.text }; else list.push({ code: x.code, text: x.text }); });
+  if(list.length > ACCT_DESC_MAX){ alert('รวมแล้วเกิน ' + ACCT_DESC_MAX + ' บัญชี'); return; }
+  const btn = document.getElementById('adImpBtn'); if(btn) btn.disabled = true;
+  if(await writeAcctDescs(list)){ adBack(); flashSaved(false); } else if(btn) btn.disabled = false;
+}
+
 // ---- จัดการรายชื่อคู่ค้า (แอดมิน + ผู้ดูแลแผนก) ----
 function canManageVendors(){ return isAdmin() || state.userRole === 'dept_admin'; }
 let vaMode = 'list', vaEditingId = null, vaImport = null;
@@ -10803,7 +11155,7 @@ function buildAdminBackupWorkbook(ExcelJS, data, year){
     Object.entries(p.departments || {}).filter(([, wt]) => !wt.deletedAt).forEach(([wk, wt]) => Object.entries(wt.budgets || {}).forEach(([ck, cat]) => { live[wk + '|' + ck] = cat.label || ck; amount100 += Number(cat.amount100) || 0; }));
     const rows = sortEntriesForExport(p.entries || []);
     const fundInfo = projFundInfo(p), fundAlloc = projFundAlloc(p, fundInfo);
-    const usable = fundAlloc ? fundInfo.R : money(amount100 * USABLE_RATIO);
+    const usable = fundAlloc ? fundInfo.R : money(amount100 * projUsableRatio(p));
     const paid = rows.filter(e => (e.workTypeKey + '|' + e.catKey) in live).reduce((t, e) => t + entryLedgerAmount(e), 0);
     dept(p.deptKey).books.push(['งบงาน WBS', p.wbs || '', p.name || '', usable, paid, usable - paid, p.closed ? 'ปิดงานแล้ว' : 'กำลังดำเนินการ']);
     rows.forEach(e => dept(p.deptKey).rows.push(['งบงาน WBS', p.wbs || '', p.name || '', wtName(e.workTypeKey) + ' · ' + (live[e.workTypeKey + '|' + e.catKey] || '(หมวดถูกลบ)'), e.date || '', xlDescText(e), Number(e.amount) || 0, Number(e.tax) || 0, entryLedgerAmount(e), who(e)]));
@@ -11173,6 +11525,7 @@ function renderMain(){
             { icon:'pen', label:'แก้ไขชื่อ / รหัสศูนย์ต้นทุน', fn:'openEditCcModal()' },
             { icon:'plus', label:'เพิ่มรายการบัญชี', fn:'openAddItemModal()' },
             { sep:true },
+            ...(state.activeItemKey ? [{ icon:'trash', label:'ลบบัญชี ' + state.activeItemKey, fn:'removeActiveItem()', danger:true }] : []),   // v2.9.15: ย้ายจากปุ่มในหน้าบัญชี กันกดพลาด
             { icon:'trash', label:'ลบศูนย์ต้นทุน', fn:'deleteCc()', danger:true },
           ])}
         ` : `<span class="eyebrow" style="color:var(--text-faint);">ดูอย่างเดียว · เพิ่มรายการจ่ายได้</span>`}
@@ -11245,17 +11598,19 @@ function renderSlipSelectionBar(){
 
 // พื้นหลังของเกจวงกลมแบบ WBS: วัดเทียบงบ 100% และมีขีดสีเข้มที่ 80% บอกเพดานงบที่ใช้ได้จริง
 // (ชั้นบนสุดเป็นขีด ชั้นล่างเป็นวงที่เติมสีตามยอดที่จ่าย)
-function wbsGaugeBg(color, fillPct){
-  return `conic-gradient(transparent 0 79.3%, #1C2B33 79.3% 80.7%, transparent 80.7% 100%), `
+function wbsGaugeBg(color, fillPct, markPct){
+  const m = Number(markPct) || 80;   // v2.9.14: ขีดย้ายตามเพดานของแฟ้ม (ปกติ 80%)
+  return `conic-gradient(transparent 0 ${m - 0.7}%, #1C2B33 ${m - 0.7}% ${m + 0.7}%, transparent ${m + 0.7}% 100%), `
     + `conic-gradient(${color} 0% ${fillPct}%, var(--border-soft) ${fillPct}% 100%)`;
 }
 // เกณฑ์สีของ WBS ผูกกับขีด 80% (งบที่ใช้ได้จริง) ไม่ใช่ 100% แบบงบทั่วไป
 //   เขียว < 70%   เหลือง 70–80% (ใกล้ถึงขีด)   แดง > 80% (เกินงบที่ใช้ได้ ตรงกับตอนช่องคงเหลือติดลบ)
 // ปัดเป็นทศนิยม 2 ตำแหน่งก่อนเทียบ กันเศษทศนิยมทำให้จ่ายพอดี 80% กลายเป็นแดง
-function wbsGaugeClass(pct){
-  const p = Math.round((Number(pct)||0) * 100) / 100;
-  if(p > 80) return 'over';
-  if(p >= 70) return 'warn';
+// v2.9.14: แฟ้มที่ตั้งเพดานอื่น เช่น 60% → แดงเกิน 60 · เหลืองตั้งแต่ 52.5 (สัดส่วนเดียวกับ 70/80)
+function wbsGaugeClass(pct, markPct){
+  const p = Math.round((Number(pct)||0) * 100) / 100, m = Number(markPct) || 80;
+  if(p > m) return 'over';
+  if(p >= m * 0.875) return 'warn';
   return 'ok';
 }
 function gaugeClass(pct){
@@ -11642,19 +11997,20 @@ async function buildProjectWorkbook(ExcelJS, deptLabel, year, into){
         amount100 += Number(cat.amount100)||0;
         paid += rows.reduce((s,e)=> s + entryLedgerAmount(e), 0);
         const fa = fundAlloc && (wtKey+'|'+catKey) in fundAlloc ? fundAlloc[wtKey+'|'+catKey] : null;
-        return {label: cat.label||catKey, code: cat.code||'', usable: fa !== null ? fa : (Number(cat.amount100)||0) * USABLE_RATIO, rows, ...(fa !== null ? {funded: true} : {})};
+        return {label: cat.label||catKey, code: cat.code||'', usable: fa !== null ? fa : (Number(cat.amount100)||0) * projUsableRatio(p), rows, ...(fa !== null ? {funded: true} : {})};
       // A category with neither budget nor entries is just an empty table in the way of the reader.
       }).filter(c=> c.usable > 0 || c.rows.length),
     })).filter(wt=> wt.cats.length);
     // projTotals()/projCatTotals() read the ledger of whichever project is open on screen, so they
     // would report the open project's spending for every other file in the export. The totals here
     // are summed from this project's own fetched entries instead.
-    const usable80 = fundAlloc ? fundInfo.R : money(amount100 * USABLE_RATIO);
+    const usable80 = fundAlloc ? fundInfo.R : money(amount100 * projUsableRatio(p));
     // แฟ้มที่โอนงบจริงภายหลัง: ช่องงบใช้ได้เป็นยอดที่โอนมาจริง และบอกไว้ในช่องสถานะ
-    const fundNote = fundInfo ? (fundInfo.waiting ? ' · รอโอนงบจริง' : ` · งบโอนมาจริง ${fundPctText(fundInfo.pct)}%`) : '';
+    const fundNote = (fundInfo ? (fundInfo.waiting ? ' · รอโอนงบจริง' : ` · งบโอนมาจริง ${fundPctText(fundInfo.pct)}%`) : '')
+      + (!fundAlloc && projIsCapped(p) ? ` · คุมงบ ${fundPctText(projCapPct(p))}%` : '');
     summary.push([p.wbs||'', p.name||'', projectYearOf(p) || '', amount100, usable80, paid,
       usable80 - paid, (p.closed ? 'ปิดงานแล้ว' : 'กำลังดำเนินการ') + fundNote]);
-    sheets.push({p, workTypes, amount100, usable80, paid, orphans, ...(fundAlloc ? {fundPct: fundInfo.pct} : {})});
+    sheets.push({p, workTypes, amount100, usable80, paid, orphans, capPct: projCapPct(p), ...(fundAlloc ? {fundPct: fundInfo.pct} : {})});
   }
   abortIfIncomplete(failed);
 
@@ -11668,7 +12024,7 @@ async function buildProjectWorkbook(ExcelJS, deptLabel, year, into){
     let r = xlSheetHeader(ws, COLS, s.p.wbs||'', s.p.name||'',
       `ปีงบประมาณ ${projectYearOf(s.p) || '—'}  ·  ${s.p.closed ? 'ปิดงานแล้ว' : 'กำลังดำเนินการ'}`);
     const frozen = r + 1;
-    r = xlTotalsBlock(ws, r, ['งบประมาณ 100%', s.fundPct !== undefined ? `งบโอนมาจริง ${fundPctText(s.fundPct)}%` : 'งบใช้ได้ 80%','ใช้ไปแล้ว','คงเหลือ'],
+    r = xlTotalsBlock(ws, r, ['งบประมาณ 100%', s.fundPct !== undefined ? `งบโอนมาจริง ${fundPctText(s.fundPct)}%` : `งบใช้ได้ ${fundPctText(s.capPct)}%`,'ใช้ไปแล้ว','คงเหลือ'],
       [s.amount100, s.usable80, s.paid, s.usable80 - s.paid]);
 
     s.workTypes.forEach(wt=>{
@@ -11676,7 +12032,7 @@ async function buildProjectWorkbook(ExcelJS, deptLabel, year, into){
       r++;
       wt.cats.forEach(cat=>{
         xlBandRow(ws, r, COLS,
-          `${cat.label}   ·   รหัสบัญชี ${cat.code || '—'}   ·   ${cat.funded ? 'งบโอนมาจริง' : 'งบใช้ได้ 80%'} ${fmt(cat.usable)}`,
+          `${cat.label}   ·   รหัสบัญชี ${cat.code || '—'}   ·   ${cat.funded ? 'งบโอนมาจริง' : `งบใช้ได้ ${fundPctText(s.capPct)}%`} ${fmt(cat.usable)}`,
           XL.cat, XL.ink, 11);
         ws.getRow(r).height = 19;
         r++;
@@ -11934,7 +12290,7 @@ function recalcXsTotals(){
     const el = document.getElementById('xsAfter'+l.idx);
     if(!cat){ if(el) el.classList.remove('show'); return; }
     const ui = catUsableInfo(cat, l.workTypeKey, l.catKey, p);
-    const now = (ui.funded ? ui.usable : (Number(cat.amount100)||0) * USABLE_RATIO) - catAggregateTotalPaid(cat);
+    const now = ui.usable - catAggregateTotalPaid(cat);   // v2.9.14: รวมเพดานของแฟ้ม (catUsableInfo คิดให้แล้ว)
     xsWriteAfter(el, now, now - l.amount);
   });
 
@@ -14665,7 +15021,7 @@ function renderItemCard(item, canSort){
   return `<div class="item-row" data-sortrow="${escapeHtml(item.code)}" onclick="selectItem('${escapeJsStr(item.code)}')">
     ${canSort ? dragHandleHtml('จัดลำดับบัญชี ' + (item.code || '') + ' ' + (item.label || '')) : ''}
     <span class="acct-code mono">${escapeHtml(item.code||'—')}</span>
-    <span class="item-label">${escapeHtml(item.label)}</span>
+    ${acctDescOf(item.code) ? `<span class="item-label has-i"><span class="il-t">${escapeHtml(item.label)}</span>${acctInfoBtn(item.code)}</span>` : `<span class="item-label">${escapeHtml(item.label)}</span>`}
     <span class="item-budget${(t.budget || t.remaining) ? ' has-left' : ''}">${fmt(t.budget)}${(t.budget || t.remaining) ? (() => { const ri = remainInfo(t.budget, t.remaining); return `<small class="item-left ${ri.cls}">เหลือ ${ri.pct ? `<span class="il-amt">${fmt(t.remaining)} · </span>${ri.pct}` : fmt(t.remaining)}</small>`; })() : ''}</span>
     <span class="item-arrow">›</span>
   </div>`;
@@ -14798,7 +15154,7 @@ function renderItemDetail(cc, item){
     <div class="detail-head">
       <div class="detail-title-row">
         <div>
-          <div class="detail-title">${escapeHtml(item.label)}${admin ? `<button type="button" class="label-edit-btn" onclick="openEditItemLabelModal('${escapeJsStr(item.code)}')" title="แก้ไขชื่อบัญชี" aria-label="แก้ไขชื่อบัญชี"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button>` : ''}</div>
+          <div class="detail-title">${escapeHtml(item.label)}${acctInfoBtn(item.code)}${admin ? `<button type="button" class="label-edit-btn" onclick="openEditItemLabelModal('${escapeJsStr(item.code)}')" title="แก้ไขชื่อบัญชี" aria-label="แก้ไขชื่อบัญชี"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button>` : ''}</div>
           <div class="detail-sub">${escapeHtml(cc.code)} — ${escapeHtml(cc.name)}</div>
         </div>
         <div class="detail-code-edit">
@@ -14809,15 +15165,7 @@ function renderItemDetail(cc, item){
         </div>
       </div>
 
-      <div class="budget-input-row">
-        <div class="field">
-          <label>งบประมาณทั้งปี (บาท)</label>
-          ${admin
-            ? `<input type="number" min="0" step="0.01" value="${item.budget}" onchange="updateItemBudget('${escapeJsStr(item.code)}', this.value)">`
-            : `<div class="readout">${fmt(t.budget)}</div>`}
-        </div>
-      </div>
-
+      <!-- v2.9.15: รวมช่องงบเข้าการ์ดสรุป (เดิมแยกแถวช่องกรอกงบไว้ด้านบน ที่ว่างเยอะ) -->
       <div class="summary-card">
         <div class="radial-gauge" style="background:conic-gradient(${gaugeColorVar} 0% ${barWidth}%, var(--border-soft) ${barWidth}% 100%);">
           <div class="radial-gauge-inner">
@@ -14826,13 +15174,16 @@ function renderItemDetail(cc, item){
           </div>
         </div>
         <div class="detail-summary-row">
+          <div class="summary-item si-budget"><label class="label" for="itemBudgetInput">งบประมาณทั้งปี</label>${admin
+            ? `<input type="number" id="itemBudgetInput" class="sc-budget-input" min="0" step="0.01" value="${item.budget}" onchange="updateItemBudget('${escapeJsStr(item.code)}', this.value)">`
+            : `<div class="val">${fmt(t.budget)}</div>`}</div>
           <div class="summary-item"><div class="label">รวมจ่ายแล้ว</div><div class="val">${fmt(t.totalPaid)}</div></div>
           <div class="summary-item"><div class="label">คงเหลือ</div><div class="val ${remainCls}">${fmt(t.remaining)}</div></div>
         </div>
       </div>
       ${admin
-        ? `<div style="margin-top:14px;"><button class="btn btn-danger-ghost btn-sm" onclick="removeItem('${escapeJsStr(item.code)}')">ลบรายการนี้ออกจากศูนย์ต้นทุน</button></div>`
-        : `<div style="margin-top:12px;font-size:11.5px;color:var(--text-faint);">งบและรหัสแก้ไขได้เฉพาะผู้ดูแลแผนกหรือแอดมิน — คุณเพิ่มรายการจ่ายได้ และลบได้เฉพาะรายการที่คุณเพิ่มเอง</div>`}
+        ? ''
+        : `<div class="ro-note" style="margin-top:12px;font-size:11.5px;color:var(--text-faint);">งบและรหัสแก้ไขได้เฉพาะผู้ดูแลแผนกหรือแอดมิน — คุณเพิ่มรายการจ่ายได้ และลบได้เฉพาะรายการที่คุณเพิ่มเอง</div>`}
     </div>
 
     <div class="entry-form">
@@ -14917,13 +15268,14 @@ function renderProjectSidebar(){
     const t = projTotalsCheap(p);
     const fu = projFundInfo(p);
     const pct = (fu && !fu.waiting) ? wbsUsedPct({funded: true, usable80: fu.R, totalPaid: t.totalPaid}) : (t.amount100>0 ? (t.totalPaid/t.amount100*100) : 0);
+    const mk = (fu && !fu.waiting) ? 80 : projCapPct(p), capChip = !(fu && !fu.waiting) && projIsCapped(p);
     const justClosed = inOpenList && p.closed;   // ปิดงานแล้วแต่ยังค้างในรายการหลัก
     return `<div class="cc-item ${active?'active':''} ${p.closed&&!justClosed?'is-closed':''} ${justClosed?'just-closed':''}" onclick="selectProject('${p.id}')" style="position:relative;">
       <div class="code">${projHighlight(p.wbs)}</div>
       <div class="name">${projHighlight(p.name)}</div>
       ${projectYearOf(p)==null ? `<div class="noyear" title="แฟ้มนี้ไม่มีข้อมูลปี จึงแสดงในทุกปีเพื่อไม่ให้หาไม่เจอ">ไม่ระบุปี · แสดงทุกปี</div>` : ''}
-      ${justClosed ? `<div class="jc-note">ปิดงานแล้วเมื่อวันที่ ${thaiDateLabel(p.closedAt)}</div>` : ''}${fu ? `<div class="fund-chip ${fu.waiting ? 'wait' : ''}">${fu.waiting ? 'รอโอนงบจริง' : 'โอนจริง ' + fundPctText(fu.pct) + '%'}</div>` : ''}
-      <div class="cc-progress has-mark80" title="${fu && !fu.waiting ? 'ใช้ไปแล้ว ' + (t.totalPaid / (fu.R || 1) * 100).toFixed(0) + '% ของงบที่โอนมาจริง — ขีดคือใช้ครบวงเงิน' : `ใช้ไปแล้ว ${pct.toFixed(0)}% ของงบ 100% — ขีดคือ 80% ที่ใช้ได้จริง`}"><div class="cc-progress-fill ${wbsGaugeClass(pct)}" style="width:${Math.min(pct,100)}%"></div><div class="mark80"></div></div>
+      ${justClosed ? `<div class="jc-note">ปิดงานแล้วเมื่อวันที่ ${thaiDateLabel(p.closedAt)}</div>` : ''}${fu ? `<div class="fund-chip ${fu.waiting ? 'wait' : ''}">${fu.waiting ? 'รอโอนงบจริง' : 'โอนจริง ' + fundPctText(fu.pct) + '%'}</div>` : ''}${capChip ? `<div class="fund-chip cap">คุมงบ ${fundPctText(mk)}%</div>` : ''}
+      <div class="cc-progress has-mark80" title="${fu && !fu.waiting ? 'ใช้ไปแล้ว ' + (t.totalPaid / (fu.R || 1) * 100).toFixed(0) + '% ของงบที่โอนมาจริง — ขีดคือใช้ครบวงเงิน' : `ใช้ไปแล้ว ${pct.toFixed(0)}% ของงบ 100% — ขีดคือ ${fundPctText(mk)}% ที่ใช้ได้จริง`}"><div class="cc-progress-fill ${wbsGaugeClass(pct, mk)}" style="width:${Math.min(pct,100)}%"></div><div class="mark80"${mk !== 80 ? ` style="left:${mk}%"` : ''}></div></div>
       ${p.closed ? `<div class="mini-stamp" title="ปิดงานแล้ว"><span>ปิด<br>งาน</span></div>` : ''}
     </div>`;
   };
@@ -15155,6 +15507,7 @@ function renderProjectMain(){
         ${canManage ? headMenuHtml([
           { icon:'pen', label:'แก้ไขชื่อ / เลข WBS', fn:'openEditProjectModal()' },
           { icon:'plus', label:'เพิ่มประเภทงาน', fn:'openAddWorkTypeModal()' },
+          { icon:'coin', label:'เพดานคุมงบ (' + fundPctText(projCapPct(p)) + '%)', fn:'openCapModal()' },
           { icon:'coin', label:'งบโอนจริงภายหลัง', fn:'openFundModal()' },
           { icon:'coin', label:'ค่าพัสดุเข้างาน / ค่าดำเนินการ', fn:'openExtraModal()' },
           { icon:'lock', label:p.closed ? 'ยกเลิกปิดงาน' : 'ปิดงาน', fn:'toggleProjectClosed()' },
@@ -15165,11 +15518,11 @@ function renderProjectMain(){
       </div>
     </div>
 
-    ${p.closed ? `<div class="closed-banner">🔒 แฟ้มงานนี้ปิดงานแล้ว - ไม่สามารถเพิ่มรายจ่ายได้</div>` : ''}${fundBannerHtml(p, totals, canManage)}
+    ${p.closed ? `<div class="closed-banner">🔒 แฟ้มงานนี้ปิดงานแล้ว - ไม่สามารถเพิ่มรายจ่ายได้</div>` : ''}${capBannerHtml(p, totals, canManage)}${fundBannerHtml(p, totals, canManage)}
 
     <div class="stat-strip">
       <div class="stat-box"><div class="label">งบทั้งหมด (100%)</div><div class="value">${fmt(totals.amount100)}</div></div>
-      <div class="stat-box"><div class="label">${totals.fund && !totals.fund.waiting ? `งบโอนมาจริง (${fundPctText(totals.fund.pct)}%)` : 'งบใช้ได้ (80%)'}</div><div class="value">${fmt(totals.usable80)}</div></div>
+      <div class="stat-box"><div class="label">${totals.fund && !totals.fund.waiting ? `งบโอนมาจริง (${fundPctText(totals.fund.pct)}%)` : `งบใช้ได้ (${fundPctText(totals.markPct)}%)`}</div><div class="value">${fmt(totals.usable80)}</div></div>
       ${paidStatBoxHtml(totals)}
       <div class="stat-box remain"><div class="label">คงเหลือ</div><div class="value ${remainCls}">${fmt(totals.remaining)}</div></div>
     </div>${extraNoteHtml(p, canManage)}
@@ -15268,7 +15621,7 @@ function renderProjectCatCard(workTypeKey, catKey, cat){
   const t = projCatTotals(cat, workTypeKey, catKey);
   const pct = wbsUsedPct(t);
   const barWidth = Math.min(pct,100);
-  const gClass = wbsGaugeClass(pct);
+  const gClass = wbsGaugeClass(pct, t.markPct);
   const gaugeColorVar = gClass==='over' ? 'var(--rust)' : (gClass==='warn' ? 'var(--amber)' : 'var(--teal)');
   const remainCls = t.remaining<0?'neg':'pos';
   return `<div class="cat-card" onclick="selectProjectCat('${catKey}')">
@@ -15277,12 +15630,12 @@ function renderProjectCatCard(workTypeKey, catKey, cat){
       <span class="cat-code mono">${escapeHtml(cat.code||'—')}</span>
     </div>
     <div class="cat-card-body">
-      <div class="mini-radial" style="background:${wbsGaugeBg(gaugeColorVar, barWidth)};" title="${t.funded ? 'ขีดเข้ม = ใช้ครบวงเงินที่โอนมาจริง' : 'ขีดเข้ม = 80% ของงบ (เพดานที่ใช้ได้จริง)'}">
+      <div class="mini-radial" style="background:${wbsGaugeBg(gaugeColorVar, barWidth, t.markPct)};" title="${t.funded ? 'ขีดเข้ม = ใช้ครบวงเงินที่โอนมาจริง' : `ขีดเข้ม = ${fundPctText(t.markPct)}% ของงบ (เพดานที่ใช้ได้จริง)`}">
         <div class="mini-radial-inner"><span>${Math.round(pct)}%</span></div>
       </div>
       <div class="cat-card-nums">
         <div class="num-row"><span>งบ 100%</span><span class="v">${fmt(t.amount100)}</span></div>
-        <div class="num-row"><span>${t.funded ? 'งบโอนมาจริง' : 'งบใช้ได้ (80%)'}</span><span class="v">${fmt(t.usable80)}</span></div>
+        <div class="num-row"><span>${t.funded ? 'งบโอนมาจริง' : `งบใช้ได้ (${fundPctText(t.markPct)}%)`}</span><span class="v">${fmt(t.usable80)}</span></div>
         <div class="num-row"><span>จ่ายแล้ว</span><span class="v">${fmt(t.totalPaid)}</span></div>
         <div class="remain num-row"><span>คงเหลือ</span><span class="v ${remainCls}">${fmt(t.remaining)}</span></div>
       </div>
@@ -15294,7 +15647,7 @@ function renderProjectCatDetail(p, workTypeKey, wtName, networkNo, catKey, cat, 
   const t = projCatTotals(cat, workTypeKey, catKey);
   const pct = wbsUsedPct(t);
   const barWidth = Math.min(pct,100);
-  const gClass = wbsGaugeClass(pct);
+  const gClass = wbsGaugeClass(pct, t.markPct);
   const gaugeColorVar = gClass==='over' ? 'var(--rust)' : (gClass==='warn' ? 'var(--amber)' : 'var(--teal)');
   const remainCls = t.remaining<0?'neg':'pos';
 
@@ -15353,32 +15706,23 @@ function renderProjectCatDetail(p, workTypeKey, wtName, networkNo, catKey, cat, 
         </div>
       </div>
 
-      <div class="budget-input-row">
-        <div class="field">
-          <label>งบประมาณ (100%)</label>
-          ${canManage
-            ? `<input type="number" min="0" step="0.01" value="${cat.amount100}" onchange="updateProjectAmount100('${workTypeKey}','${catKey}', this.value)">`
-            : `<div class="readout">${fmt(cat.amount100)}</div>`}
-        </div>
-        <div class="field">
-          <label>${t.funded ? `งบโอนมาจริง (${fundPctText((projFundInfo(p) || {}).pct)}% ของงบ 100%)` : 'งบที่ใช้ได้ (80%)'}</label>
-          <div class="readout">${fmt(t.usable80)}</div>
-        </div>
-      </div>
-
       <div class="summary-card">
-        <div class="radial-gauge" style="background:${wbsGaugeBg(gaugeColorVar, barWidth)};" title="${t.funded ? 'ขีดเข้ม = ใช้ครบวงเงินที่โอนมาจริง' : 'ขีดเข้ม = 80% ของงบ (เพดานที่ใช้ได้จริง)'}">
+        <div class="radial-gauge" style="background:${wbsGaugeBg(gaugeColorVar, barWidth, t.markPct)};" title="${t.funded ? 'ขีดเข้ม = ใช้ครบวงเงินที่โอนมาจริง' : `ขีดเข้ม = ${fundPctText(t.markPct)}% ของงบ (เพดานที่ใช้ได้จริง)`}">
           <div class="radial-gauge-inner">
             <span class="radial-gauge-pct">${Math.round(pct)}%</span>
             <span class="radial-gauge-label">ใช้ไปแล้ว</span>
           </div>
         </div>
         <div class="detail-summary-row">
+          <div class="summary-item si-budget"><label class="label" for="catBudgetInput">งบประมาณ (100%)</label>${canManage
+            ? `<input type="number" id="catBudgetInput" class="sc-budget-input" min="0" step="0.01" value="${cat.amount100}" onchange="updateProjectAmount100('${workTypeKey}','${catKey}', this.value)">`
+            : `<div class="val">${fmt(cat.amount100)}</div>`}</div>
+          <div class="summary-item"><div class="label">${t.funded ? `งบโอนมาจริง (${fundPctText((projFundInfo(p) || {}).pct)}%)` : `งบที่ใช้ได้ (${fundPctText(t.markPct)}%)`}</div><div class="val">${fmt(t.usable80)}</div></div>
           <div class="summary-item"><div class="label">รวมจ่ายแล้ว</div><div class="val">${fmt(t.totalPaid)}</div></div>
           <div class="summary-item"><div class="label">คงเหลือ</div><div class="val ${remainCls}">${fmt(t.remaining)}</div></div>
         </div>
       </div>
-      ${canManage ? '' : `<div style="margin-top:12px;font-size:11.5px;color:var(--text-faint);">งบแก้ไขได้เฉพาะผู้ดูแลแผนกหรือแอดมิน — คุณเพิ่มรายการจ่ายได้ และลบได้เฉพาะรายการที่คุณเพิ่มเอง</div>`}
+      ${canManage ? '' : `<div class="ro-note" style="margin-top:12px;font-size:11.5px;color:var(--text-faint);">งบแก้ไขได้เฉพาะผู้ดูแลแผนกหรือแอดมิน — คุณเพิ่มรายการจ่ายได้ และลบได้เฉพาะรายการที่คุณเพิ่มเอง</div>`}
     </div>
 
     ${p.closed ? `<div style="font-size:12.5px;color:var(--text-faint);margin-bottom:14px;">ฟอร์มเพิ่มรายการถูกซ่อนไว้ — แฟ้มงานนี้ปิดงานแล้ว</div>` : `
@@ -15603,6 +15947,7 @@ function mAfterRender(){
 /* ============ มือถือ รุ่น 2: แถบเมนูล่าง / การ์ดหน้าหลัก / ไอคอนทางลัด / แผ่น "เพิ่มเติม" / หน้าเปิดแอป ============
    ทำงานเฉพาะตอน M_MQ ตรง (จอมือถือ) — บนจอคอมไม่ใส่อะไรเพิ่มในหน้าเลย */
 var M_IC = {
+  info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><path d="M12 7.6v.01"/>',
   home:'<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>',
   folder:'<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
   plus:'<line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>',
@@ -15661,11 +16006,12 @@ function mCards(){
         // v2.9.2: การ์ดรวมค่าพัสดุเข้างาน/ค่าดำเนินการของแฟ้ม (ยอดอนุมัติ = ยอดใช้ได้เลย) — แฟ้มที่ไม่ได้กรอกคิดเหมือนเดิมทุกตัว
         const ex = projExtras(p), exA = ex ? money(TR_EXTRA_KEYS.reduce((s,k)=> s + ex[k].approved, 0)) : 0;
         const paid = money(t.totalPaid);
-        const usable = money((got ? fu.R : money(t.amount100 * USABLE_RATIO)) + exA);
+        const usable = money((got ? fu.R : money(t.amount100 * projUsableRatio(p))) + exA);
         const pct = ex ? (usable > 0 ? paid / usable * 80 : (paid > 0 ? 100 : 0))
           : (got ? wbsUsedPct({funded: true, usable80: fu.R, totalPaid: paid}) : (t.amount100 > 0 ? paid / t.amount100 * 100 : 0));
+        const mk = (ex || got) ? 80 : projCapPct(p);
         out.push({ id:p.id, kind:'งบโครงการ (WBS)', code:p.wbs, name:p.name, remain:money(usable - paid), paid, of:usable,
-          ofLabel: got ? `งบโอนมาจริง ${fundPctText(fu.pct)}%` : 'งบใช้ได้ 80%', pct, cls:wbsGaugeClass(pct), mark80:true, closed:!!p.closed });
+          ofLabel: got ? `งบโอนมาจริง ${fundPctText(fu.pct)}%` : `งบใช้ได้ ${fundPctText(projCapPct(p))}%`, pct, cls:wbsGaugeClass(pct, mk), mark80:true, markPct: mk, closed:!!p.closed });
       });
   } else if(state.appMode === 'warehouse'){
     whFilesForYear().forEach(f => {
@@ -15704,7 +16050,7 @@ function mCardHtml(c, isActive){
     <div class="m-card-name">${escapeHtml(c.name || '')}</div>
     <div class="m-card-lab">คงเหลือ (บาท)${(() => { const ri = remainInfo(c.of, c.remain); return ri.pct ? ` <span class="m-card-pct ${ri.cls}">${ri.pct}</span>` : ''; })()}</div>
     <div class="m-card-big ${c.remain < 0 ? 'neg' : ''}">${mMoney(c.remain)}</div>
-    <div class="m-card-bar"><i class="${c.cls === 'ok' ? '' : c.cls}" style="width:${w}%"></i>${c.mark80 ? '<b></b>' : ''}</div>
+    <div class="m-card-bar"><i class="${c.cls === 'ok' ? '' : c.cls}" style="width:${w}%"></i>${c.mark80 ? (c.markPct && c.markPct !== 80 ? `<b style="left:${c.markPct}%"></b>` : '<b></b>') : ''}</div>
     <div class="m-card-foot"><span>ใช้ไป ${Math.round(c.pct)}%</span><span>จ่ายแล้ว <b>${fmt(c.paid)}</b> / ${fmt(c.of)}</span></div>
   </article>`;
 }
@@ -15796,6 +16142,7 @@ function mManageItems(){
   return [
     { l:'แก้ไขชื่อ / รหัสศูนย์ต้นทุน', i:'pen', f:'openEditCcModal()' },
     { l:'เพิ่มรายการบัญชี', i:'addlist', f:'openAddItemModal()', sub:'บัญชีใหม่ในศูนย์ต้นทุนนี้' },
+    ...(state.activeItemKey ? [{ l:'ลบบัญชี ' + escapeHtml(state.activeItemKey), i:'trash', f:'removeActiveItem()', danger:true, sub:'ย้ายไปถังขยะ กู้คืนได้ภายใน 30 วัน' }] : []),
     { l:'ลบศูนย์ต้นทุน', i:'trash', f:'deleteCc()', danger:true, sub:'ย้ายไปถังขยะ กู้คืนได้ภายใน 30 วัน' },
   ];
 }
@@ -16692,7 +17039,7 @@ if(window.__fbReady) guardFbWritesWhenOffline(); else window.addEventListener('f
   });
 })();
 /* ============ เครดิตผู้พัฒนา — แก้ข้อความที่นี่ที่เดียว ทุกจุดเปลี่ยนตาม ============ */
-var APP_CREDIT = { name:'BETONG TECH.', unit:'ผปบ.กฟส.เบตง', tel:'14755', year:'2569', version:'2.9.13' };
+var APP_CREDIT = { name:'BETONG TECH.', unit:'ผปบ.กฟส.เบตง', tel:'14755', year:'2569', version:'2.9.15' };
 function appCreditHtml(lines){
   const c = APP_CREDIT;
   const l1 = `พัฒนาโดย <b>${escapeHtml(c.name)}</b> · ${escapeHtml(c.unit)}`;
