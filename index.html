@@ -644,6 +644,12 @@ body{
 .fund-modal .fund-wrap{max-height:42vh;overflow:auto;border:1px solid var(--border-soft);border-radius:8px;}
 @media (max-width:760px), (max-width:1000px) and (pointer:coarse){
   .fund-modal table.fund-tbl th,.fund-modal table.fund-tbl td{padding:6px 5px;font-size:11.5px;}
+  /* v2.9.16: มือถือ — ซ่อนคอลัมน์ "ใช้ได้ตอนนี้" ให้ตารางพอดีจอ ไม่ต้องเลื่อนดูคอลัมน์คงเหลือ */
+  .fund-modal table.fund-tbl th:nth-child(3),.fund-modal table.fund-tbl td:nth-child(3){display:none;}
+  .fund-modal table.fund-tbl th,.fund-modal table.fund-tbl td{padding:6px 3px;font-size:11px;letter-spacing:-.1px;}
+  .fund-modal table.fund-tbl th:first-child,.fund-modal table.fund-tbl td:first-child{padding-left:6px;}
+  .fund-modal table.fund-tbl th:last-child,.fund-modal table.fund-tbl td:last-child{padding-right:6px;}
+  .fund-modal table.fund-tbl .fh-now{display:none;}
 }
 .closed-banner{
   display:flex;align-items:center;gap:10px;background:var(--rust-soft);border:1px solid rgba(193,70,47,.35);
@@ -8880,7 +8886,7 @@ function capRecalc(){
     return `<tr><td>${escapeHtml(label)}</td><td>${fmt(r.a)}</td><td>${fmt(r.now)}</td><td class="new">${fmt(r.next)}</td><td>${fmt(r.paid)}</td><td class="${rem < 0 ? 'neg' : ''}">${fmt(rem)}</td></tr>`;
   }).join('');
   const trem = money(tot.next - tot.paid);
-  document.getElementById('capTbl').innerHTML = `<thead><tr><th>หมวด</th><th>งบ 100%</th><th>ใช้ได้ตอนนี้</th><th>ใช้ได้หลังบันทึก</th><th>จ่ายแล้ว</th><th>คงเหลือ</th></tr></thead>
+  document.getElementById('capTbl').innerHTML = `<thead><tr><th>หมวด</th><th>งบ 100%</th><th>ใช้ได้ตอนนี้</th><th><span class="fh-now">ใช้ได้</span>หลังบันทึก</th><th>จ่ายแล้ว</th><th>คงเหลือ</th></tr></thead>
     <tbody>${body}<tr class="tot"><td>รวม</td><td>${fmt(tot.a)}</td><td>${fmt(tot.now)}</td><td class="new">${fmt(tot.next)}</td><td>${fmt(tot.paid)}</td><td class="${trem < 0 ? 'neg' : ''}">${fmt(trem)}</td></tr></tbody>`;
   const btn = document.getElementById('capSaveBtn'); if(btn) btn.disabled = v === null;
 }
@@ -8953,7 +8959,7 @@ function fundRecalc(){
     return `<tr><td>${escapeHtml(label)}</td><td>${fmt(r.a)}</td><td>${fmt(r.now)}</td><td class="new">${fmt(r.next)}</td><td>${fmt(r.paid)}</td><td class="${rem < 0 ? 'neg' : ''}">${fmt(rem)}</td></tr>`;
   }).join('');
   const trem = money(tot.next - tot.paid);
-  document.getElementById('fundTbl').innerHTML = `<thead><tr><th>หมวด</th><th>งบ 100%</th><th>ใช้ได้ตอนนี้</th><th>${alloc ? 'ใช้ได้หลังบันทึก' : `ใช้ได้ (${fundPctText(projCapPct(p))}%)`}</th><th>จ่ายแล้ว</th><th>คงเหลือ</th></tr></thead>
+  document.getElementById('fundTbl').innerHTML = `<thead><tr><th>หมวด</th><th>งบ 100%</th><th>ใช้ได้ตอนนี้</th><th>${alloc ? '<span class="fh-now">ใช้ได้</span>หลังบันทึก' : `ใช้ได้ (${fundPctText(projCapPct(p))}%)`}</th><th>จ่ายแล้ว</th><th>คงเหลือ</th></tr></thead>
     <tbody>${body}<tr class="tot"><td>รวม</td><td>${fmt(tot.a)}</td><td>${fmt(tot.now)}</td><td class="new">${fmt(tot.next)}</td><td>${fmt(tot.paid)}</td><td class="${trem < 0 ? 'neg' : ''}">${fmt(trem)}</td></tr></tbody>`;
 }
 function openFundModal(){
@@ -10915,7 +10921,7 @@ function renderStorageModal(){
   const st = state.storageStatsLocal && (!state.orgSettings.storageStats || state.storageStatsLocal.at >= state.orgSettings.storageStats.at) ? state.storageStatsLocal : (state.orgSettings && state.orgSettings.storageStats);
   const btn = `<button type="button" onclick="stRecount()" ${stBusy ? 'disabled' : ''}>${stBusy ? 'กำลังนับ...' : 'ตรวจนับใหม่'}</button>`;
   if(!st){
-    el.innerHTML = `<div class="st-empty">ยังไม่เคยนับพื้นที่ — กด "ตรวจนับใหม่" (หรือระบบจะนับให้เองตอนกดสำรองข้อมูลครั้งถัดไป)</div>
+    el.innerHTML = `<div class="st-empty">ยังไม่เคยนับพื้นที่ — กด "ตรวจนับใหม่"</div>
       <div class="st-meta"><span>การนับต้องอ่านข้อมูลทุกรายการ 1 รอบ</span>${btn}</div>`;
     return;
   }
@@ -10937,7 +10943,7 @@ function renderStorageModal(){
     <div class="st-grow">${grow}</div>
     <div class="st-meta"><span>นับล่าสุด ${thaiDateLabel(st.at)} ${new Date(st.at).toTimeString().slice(0, 5)} น.${st.by ? ' · ' + escapeHtml(st.by) : ''}</span>${btn}</div>
     <div class="st-note">เป็นค่าประมาณตามสูตรคำนวณขนาดของ Firestore (เผื่อไว้ค่อนข้างสูง) · ตัวเลขจริงดูได้ที่ Firebase Console › Firestore › Usage<br>
-      การตรวจนับใหม่อ่านข้อมูลทุกรายการ 1 รอบ (ครั้งล่าสุด ${stInt(st.reads)} รายการ) · ระบบนับให้เองทุกครั้งที่สำรองข้อมูล</div>`;
+      การตรวจนับใหม่อ่านข้อมูลทุกรายการ 1 รอบ (ครั้งล่าสุด ${stInt(st.reads)} รายการ)</div>`;
 }
 function openOrgSettingsModal(){
   if(!isAdmin()){ alert('เฉพาะแอดมินเท่านั้นที่ตั้งค่านี้ได้'); return; }
