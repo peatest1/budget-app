@@ -15977,6 +15977,7 @@ function mAfterRender(){
 /* ============ มือถือ รุ่น 2: แถบเมนูล่าง / การ์ดหน้าหลัก / ไอคอนทางลัด / แผ่น "เพิ่มเติม" / หน้าเปิดแอป ============
    ทำงานเฉพาะตอน M_MQ ตรง (จอมือถือ) — บนจอคอมไม่ใส่อะไรเพิ่มในหน้าเลย */
 var M_IC = {
+  coin:'<circle cx="12" cy="12" r="9"/><path d="M14.8 9.2A3 3 0 0 0 12 8c-1.7 0-3 .9-3 2s1.3 1.6 3 2 3 .9 3 2-1.3 2-3 2a3 3 0 0 1-2.8-1.2"/><path d="M12 6v2m0 8v2"/>',   // v2.9.16
   info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><path d="M12 7.6v.01"/>',
   home:'<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>',
   folder:'<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
@@ -16155,6 +16156,8 @@ function mManageItems(){
     return [
       { l:'แก้ไขชื่อ / เลข WBS', i:'pen', f:'openEditProjectModal()' },
       { l:'เพิ่มประเภทงาน', i:'addlist', f:'openAddWorkTypeModal()' },
+      { l:'เพดานคุมงบ (' + fundPctText(projCapPct(p)) + '%)', i:'coin', f:'openCapModal()' },   // v2.9.16: เดิมมีแต่บนคอม
+      { l:'งบโอนจริงภายหลัง', i:'wallet', f:'openFundModal()' },
       { l:'ค่าพัสดุเข้างาน / ค่าดำเนินการ', i:'box', f:'openExtraModal()', sub:'รวมในการ์ดยอด และใบขอโอนดึงไปเอง' },
       { l:p.closed ? 'ยกเลิกปิดงาน' : 'ปิดงาน', i:'lock', f:'toggleProjectClosed()', sub:p.closed ? 'เปิดให้เพิ่มรายการได้อีกครั้ง' : 'ล็อกแฟ้ม ไม่ให้เพิ่มรายการจ่าย' },
       { l:'ลบแฟ้มงาน', i:'trash', f:'deleteProject()', danger:true, sub:'ย้ายไปถังขยะ กู้คืนได้ภายใน 30 วัน' },
