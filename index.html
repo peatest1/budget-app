@@ -415,6 +415,8 @@ body{
 }
 .side-tool-btn:hover{background:rgba(255,255,255,.10);border-color:rgba(255,255,255,.26);color:#fff;}
 .side-tool-btn .sti{font-size:14px;line-height:1;}
+.side-tool-btn .sti-svg{display:inline-flex;width:22px;height:22px;border-radius:6px;align-items:center;justify-content:center;background:rgba(232,163,61,.18);color:#F0B455;flex-shrink:0;}
+.side-tool-btn .sti svg{width:14px;height:14px;}
 /* ปุ่ม "แบบฟอร์ม" + รายการที่เด้งออกมา */
 .side-forms{position:relative;}
 .sf-btn .sf-l{flex:1;}
@@ -430,7 +432,8 @@ body{
 .sf-item:hover,.sf-item:focus-visible{background:#F1F4F4;outline:none;}
 .sf-item:focus-visible{box-shadow:0 0 0 2px rgba(232,163,61,.55);}
 .sf-ic{width:34px;height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;}
-.sf-ic.med{background:#E3F1EE;} .sf-ic.edu{background:#FBF0DC;} .sf-ic.blank{background:#ECEFF1;}
+.sf-ic.med{background:#DDEEEA;color:#2F7A6E;} .sf-ic.edu{background:#FAEBD0;color:#B27618;} .sf-ic.blank{background:#E8ECEE;color:#5C6A70;}
+.sf-ic svg{width:19px;height:19px;}
 .sf-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px;}
 .sf-t b{font-size:13.5px;font-weight:700;}
 .sf-t small{font-size:11.5px;color:var(--text-muted);}
@@ -445,6 +448,7 @@ body{
   .sf-item:hover,.sf-item:focus-visible{background:rgba(255,255,255,.08);}
   .sf-t small{color:#8B9BA2;}
   .sf-ic{background:rgba(255,255,255,.08) !important;}
+  .sf-ic.med{color:#7CC9B9;} .sf-ic.edu{color:#F0B455;} .sf-ic.blank{color:#B7C2C6;}   /* v2.9.16: ไอคอนบนพื้นมืด ให้อ่านชัด */
   .sf-code{background:rgba(255,255,255,.08);color:#9FD3C7;}
   .sf-item.sf-blank::before{border-top-color:rgba(255,255,255,.10);}
   .sf-btn[aria-expanded="true"] .sf-caret{transform:rotate(-90deg);}
@@ -2302,6 +2306,11 @@ body.access-gated #mTabbar, body.access-gated #proxyBar{display:none !important;
 .head-menu.sys-menu{left:0;right:0;min-width:0;top:calc(100% + 8px);}
 .sys-menu button{align-items:center;}
 .sys-menu .sm-ico{width:20px;text-align:center;flex-shrink:0;}
+/* v2.9.16: ไอคอนเมนูตั้งค่าในกล่องสีอ่อน (แทนอิโมจิ) */
+.head-menu .sm-ico{width:26px;height:26px;border-radius:7px;display:flex;align-items:center;justify-content:center;flex-shrink:0;background:#EEF1F2;color:var(--text-muted);}
+.head-menu button .sm-ico svg{color:inherit;width:15px;height:15px;}
+.head-menu.set-menu button{padding:5px 10px;}            /* ระยะกระชับ: เมนูสั้นกว่าเดิมแม้ไอคอนอยู่ในกล่อง */
+.head-menu.set-menu .sg-mh{padding:7px 11px 2px;}
 .sys-menu .sm-l{flex:1;display:flex;flex-direction:column;}
 .sys-menu .sm-l small{font-size:11px;font-weight:500;color:var(--text-muted);}
 .sys-menu .sm-badge{background:var(--rust);color:#fff;border-radius:99px;min-width:19px;height:19px;padding:0 6px;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;font-size:11px;}
@@ -2488,17 +2497,17 @@ body.access-gated #mTabbar, body.access-gated #proxyBar{display:none !important;
       <!-- แบบฟอร์มทั้งหมดรวมไว้ปุ่มเดียว กดแล้วเด้งรายการออกมาทางขวา (มือถือ: กางในแถบเมนู) -->
       <div class="side-forms" id="sideForms">
         <button class="side-tool-btn sf-btn" id="sideFormsBtn" type="button" onclick="toggleSideForms()" aria-haspopup="true" aria-expanded="false" aria-controls="sideFormsPop" title="แบบฟอร์มที่กรอกแล้วพิมพ์ได้">
-          <span class="sti">🗂</span><span class="sf-l">แบบฟอร์ม</span><span class="sf-n" id="sideFormsN">3</span><span class="sf-caret" aria-hidden="true">›</span>
+          <span class="sti sti-svg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h7l4 4v10a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M16 3v4h4"/><path d="M4 7v12a2 2 0 0 0 2 2h9"/><path d="M10 11h6M10 14.5h4"/></svg></span><span class="sf-l">แบบฟอร์ม</span><span class="sf-n" id="sideFormsN">3</span><span class="sf-caret" aria-hidden="true">›</span>
         </button>
         <div class="sf-pop hidden" id="sideFormsPop" role="menu" aria-label="แบบฟอร์ม">
           <button class="sf-item" id="sideMedBtn" type="button" role="menuitem" onclick="sideFormPick('openMedClaim')" title="กรอกแบบคำร้องค่ารักษาพยาบาล (สก.5) แล้วตัดงบพร้อมพิมพ์ หรือพิมพ์แบบคำร้องอย่างเดียว">
-            <span class="sf-ic med" aria-hidden="true">🩺</span><span class="sf-t"><b>เบิกค่ารักษาพยาบาล</b><small>ตัดงบ + พิมพ์แบบคำร้อง</small></span><span class="sf-code">สก.5</span>
+            <span class="sf-ic med" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 3H5v5a5 5 0 0 0 10 0V3h-1.5"/><path d="M10 13v1.5a5 5 0 0 0 10 0V12"/><circle cx="20" cy="10" r="2"/></svg></span><span class="sf-t"><b>เบิกค่ารักษาพยาบาล</b><small>ตัดงบ + พิมพ์แบบคำร้อง</small></span><span class="sf-code">สก.5</span>
           </button>
           <button class="sf-item" id="sideEduBtn" type="button" role="menuitem" onclick="sideFormPick('openEduClaim')" title="กรอกแบบคำร้องค่าเล่าเรียนบุตร (สก.6) แล้วตัดงบพร้อมพิมพ์ หรือพิมพ์แบบคำร้องอย่างเดียว">
-            <span class="sf-ic edu" aria-hidden="true">🎓</span><span class="sf-t"><b>เบิกค่าเล่าเรียนบุตร</b><small>ตัดงบ + พิมพ์แบบคำร้อง</small></span><span class="sf-code">สก.6</span>
+            <span class="sf-ic edu" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5"/><path d="M22 9v6"/></svg></span><span class="sf-t"><b>เบิกค่าเล่าเรียนบุตร</b><small>ตัดงบ + พิมพ์แบบคำร้อง</small></span><span class="sf-code">สก.6</span>
           </button>
           <button class="sf-item sf-blank" type="button" role="menuitem" onclick="sideFormPick('openBlankSlipModal')" title="พิมพ์ใบตัดงบเปล่าโดยกรอกเองทุกช่อง ไม่เกี่ยวกับงบในระบบ">
-            <span class="sf-ic blank" aria-hidden="true">🖨</span><span class="sf-t"><b>ใบตัดงบเปล่า</b><small>กรอกเองทุกช่อง ไม่แตะงบในระบบ</small></span>
+            <span class="sf-ic blank" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 3 18 3 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="7" rx="1"/></svg></span><span class="sf-t"><b>ใบตัดงบเปล่า</b><small>กรอกเองทุกช่อง ไม่แตะงบในระบบ</small></span>
           </button>
         </div>
       </div>
@@ -9563,24 +9572,24 @@ function renderModeSwitcher(){
 // งานดูแลระบบ (นานๆ ใช้ที) — ใช้ทั้งเมนู "จัดการระบบ" บนคอม และหัวข้อ "จัดการระบบ" บนมือถือ
 function sysToolItems(){
   const t = [];
-  if(canApproveMembers()){ const n = pendingMembersCount(); t.push({ e:'👥', i:'user', l:'สมาชิก', f:'openMembersModal()', count:n, sub: n ? 'รออนุมัติ ' + n + ' คน' : '' }); }
+  if(canApproveMembers()){ const n = pendingMembersCount(); t.push({ e:'👥', i:'users', l:'สมาชิก', f:'openMembersModal()', count:n, sub: n ? 'รออนุมัติ ' + n + ' คน' : '' }); }
   if(canApproveDeptAccess()){ const n = pendingDeptAccessCount(); t.push({ e:'🔁', i:'swap', l:'สิทธิ์ข้ามแผนก', f:'openDeptAccessAdmin()', count:n, sub: n ? 'รออนุมัติ ' + n + ' คำขอ' : '' }); }
   if(canManageDept(state.activeDept)) t.push({ e:'🗑', i:'trash', l:'ถังขยะ', f:'openTrashModal()' });
   if(canExportDept(state.activeDept)) t.push({ e:'📊', i:'sheet', l: exportInFlight ? 'กำลังส่งออก...' : 'ส่งออก Excel', f:'exportYearToExcel()', id:'exportXlsxBtn', disabled: exportInFlight });
   if(isAdmin()){ const od = isBackupOverdue(), ab = state.orgSettings && state.orgSettings.autoBackup;
     // v2.9.16: สคริปต์สำรองอัตโนมัติ (Google Drive) เขียน autoBackup.at ทุกคืน
     const abt = ab && ab.at ? new Date(ab.at).toLocaleString('th-TH', { day:'numeric', month:'short', hour:'2-digit', minute:'2-digit' }) : '';
-    t.push({ e:'💾', i:'save', l:'สำรองข้อมูล', f:'downloadBackup()', warn: od, sub: od ? 'ปีงบ ' + backupYear() + ' ยังไม่ได้สำรองเกิน 14 วัน' : (abt ? 'อัตโนมัติล่าสุด ' + abt : '') }); }
-  if(isAdmin()) t.push({ e:'🏢', i:'gear', l:'ตั้งค่าหน่วยงาน', f:'openOrgSettingsModal()' });
+    t.push({ e:'💾', i:'cloudup', l:'สำรองข้อมูล', f:'downloadBackup()', warn: od, sub: od ? 'ปีงบ ' + backupYear() + ' ยังไม่ได้สำรองเกิน 14 วัน' : (abt ? 'อัตโนมัติล่าสุด ' + abt : '') }); }
+  if(isAdmin()) t.push({ e:'🏢', i:'office', l:'ตั้งค่าหน่วยงาน', f:'openOrgSettingsModal()' });
   if(canManageVendors()){ const n = vendorList().length; t.push({ e:'🏪', i:'shop', l:'คู่ค้า (เวนเดอร์)', f:'openVendorAdmin()', sub: n ? n + ' ราย' : '' }); }
   if(isAdmin()){ const n = acctDescList().length; t.push({ e:'ℹ', i:'info', l:'คำอธิบายบัญชี', f:'openAcctDescAdmin()', sub: n ? n + ' บัญชี' : '' }); }   // v2.9.15
-  if(isAdmin()) t.push({ e:'🗄', i:'box', l:'พื้นที่เก็บข้อมูล', f:'openStorageModal()' });   // v2.9.9
+  if(isAdmin()) t.push({ e:'🗄', i:'db', l:'พื้นที่เก็บข้อมูล', f:'openStorageModal()' });   // v2.9.9
   return t;
 }
 function mOpenSysSheet(){
   const sys = sysToolItems();
   mOpenSheet(`<div class="m-group-h">จัดการระบบ</div>
-    <div class="m-group">${sys.map(x => `<button type="button" class="m-row" onclick="mRun('${x.f.replace(/'/g, "\\'")}')"><i>${mIco(x.i, 19)}</i><span>${x.l}${x.sub ? `<small>${x.sub}</small>` : ''}</span><b class="chev">${x.count ? `<em class="m-cnt">${x.count}</em>` : '›'}</b></button>`).join('')}</div>`);
+    <div class="m-group">${sys.map(x => `<button type="button" class="m-row" onclick="mRun('${x.f.replace(/'/g, "\\'")}')"><i style="${iconTone(x.i)}">${mIco(x.i, 19)}</i><span>${x.l}${x.sub ? `<small>${x.sub}</small>` : ''}</span><b class="chev">${x.count ? `<em class="m-cnt">${x.count}</em>` : '›'}</b></button>`).join('')}</div>`);
 }
 function renderRoleBadge(){
   // v2.9.13: บรรทัดบน [ระดับสมาชิก] ……… [⚙] · บรรทัดล่าง ชื่อเต็ม + ตำแหน่ง
@@ -9599,7 +9608,7 @@ function renderRoleBadge(){
   const isWork = x => /openTrashModal|exportYearToExcel/.test(x.f);   // งานประจำ (ใช้บ่อย) แยกจากงานดูแลระบบ (นานๆ ใช้ที)
   const work = sys.filter(isWork), admin = sys.filter(x => !isWork(x));
   const item = x => `<button type="button" role="menuitem" ${x.id ? `id="${x.id}"` : ''} ${x.disabled ? 'disabled' : ''} onclick="closeHeadMenus();${x.f}">
-      <span class="sm-ico">${x.e}</span><span class="sm-l">${x.l}${x.sub ? `<small>${x.sub}</small>` : ''}</span>${x.count ? `<b class="sm-badge">${x.count}</b>` : ''}${x.warn ? '<i class="sm-warn">⚠</i>' : ''}</button>`;
+      <span class="sm-ico" style="${iconTone(x.i)}">${mIco(x.i, 16)}</span><span class="sm-l">${x.l}${x.sub ? `<small>${x.sub}</small>` : ''}</span>${x.count ? `<b class="sm-badge">${x.count}</b>` : ''}${x.warn ? '<i class="sm-warn">⚠</i>' : ''}</button>`;
   const tip = ['ตั้งค่า', nPend ? 'มีรายการรออนุมัติ ' + nPend : '', overdue ? 'ยังไม่ได้สำรองข้อมูลเกิน 14 วัน' : ''].filter(Boolean).join(' · ');
   const pos = state.user.position || '';
   el.innerHTML = `<div class="me-row me-top">${badgeHtml}
@@ -9610,11 +9619,11 @@ function renderRoleBadge(){
       <div class="head-menu sys-menu set-menu" role="menu">
         <div class="set-head"><b>${escapeHtml(name)}</b><small>${escapeHtml(state.user.email || '')}</small></div>
         <div class="sg-mh">บัญชีของฉัน</div>
-        ${item({ e:'👤', l:'แก้ไขข้อมูลส่วนตัว', sub:'ชื่อ · ตำแหน่ง · รหัส · ผู้ควบคุมงบ', f:'openProfileModal()' })}
+        ${item({ e:'👤', i:'user', l:'แก้ไขข้อมูลส่วนตัว', sub:'ชื่อ · ตำแหน่ง · รหัส · ผู้ควบคุมงบ', f:'openProfileModal()' })}
         ${work.length ? `<div class="sg-mh">เครื่องมือ</div>${work.map(item).join('')}` : ''}
         ${admin.length ? `<div class="sg-mh">ดูแลระบบ</div>${admin.map(item).join('')}` : ''}
         <div class="sep"></div>
-        <button type="button" role="menuitem" class="set-out" onclick="closeHeadMenus();logout()"><span class="sm-ico">🚪</span><span class="sm-l">ออกจากระบบ</span></button>
+        <button type="button" role="menuitem" class="set-out" onclick="closeHeadMenus();logout()"><span class="sm-ico" style="${iconTone('logout')}">${mIco('logout', 16)}</span><span class="sm-l">ออกจากระบบ</span></button>
       </div>
     </div></div>
     <div class="me-name" title="${escapeHtml(name)}">${escapeHtml(name)}</div>${pos ? `<div class="me-pos" title="${escapeHtml(pos)}">${escapeHtml(pos)}</div>` : ''}`;
@@ -15983,6 +15992,14 @@ function mAfterRender(){
 /* ============ มือถือ รุ่น 2: แถบเมนูล่าง / การ์ดหน้าหลัก / ไอคอนทางลัด / แผ่น "เพิ่มเติม" / หน้าเปิดแอป ============
    ทำงานเฉพาะตอน M_MQ ตรง (จอมือถือ) — บนจอคอมไม่ใส่อะไรเพิ่มในหน้าเลย */
 var M_IC = {
+  // v2.9.16: ไอคอนเมนูตั้งค่า/แบบฟอร์ม (แทนอิโมจิ)
+  users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 3-5.5 6.5-5.5s6.5 1.9 6.5 5.5"/><path d="M16 4.7a3.5 3.5 0 0 1 0 6.6"/><path d="M18.6 14.8c1.8.8 2.9 2.4 2.9 5.2"/>',
+  cloudup:'<path d="M7 18a4.5 4.5 0 0 1-.6-9 6 6 0 0 1 11.4 1.5A3.8 3.8 0 0 1 17.5 18"/><path d="M12 12v8"/><polyline points="9 15 12 12 15 15"/>',
+  office:'<path d="M4 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16"/><path d="M16 9h2a2 2 0 0 1 2 2v10"/><path d="M2 21h20"/><path d="M8 7h4M8 11h4M8 15h4"/>',
+  db:'<ellipse cx="12" cy="5.5" rx="8" ry="3"/><path d="M4 5.5v13c0 1.7 3.6 3 8 3s8-1.3 8-3v-13"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>',
+  forms:'<path d="M9 3h7l4 4v10a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M16 3v4h4"/><path d="M4 7v12a2 2 0 0 0 2 2h9"/><path d="M10 11h6M10 14.5h4"/>',
+  stetho:'<path d="M6.5 3H5v5a5 5 0 0 0 10 0V3h-1.5"/><path d="M10 13v1.5a5 5 0 0 0 10 0V12"/><circle cx="20" cy="10" r="2"/>',
+  grad:'<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5"/><path d="M22 9v6"/>',
   coin:'<circle cx="12" cy="12" r="9"/><path d="M14.8 9.2A3 3 0 0 0 12 8c-1.7 0-3 .9-3 2s1.3 1.6 3 2 3 .9 3 2-1.3 2-3 2a3 3 0 0 1-2.8-1.2"/><path d="M12 6v2m0 8v2"/>',   // v2.9.16
   info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><path d="M12 7.6v.01"/>',
   home:'<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>',
@@ -16013,6 +16030,9 @@ var M_IC = {
   search:'<circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>'
 };
 function mIco(n, s){ return '<svg width="'+(s||22)+'" height="'+(s||22)+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(M_IC[n]||'')+'</svg>'; }
+// v2.9.16: สีประจำเมนูตั้งค่า (กล่องสีอ่อน + ไอคอนสีเดียวกัน) — ใช้ทั้งคอมและมือถือ
+const ICON_TONE = { user:'#4F6D8F', trash:'#77858E', sheet:'#2E7D4F', users:'#3E6FB0', swap:'#7A5BA6', cloudup:'#2F7A6E', office:'#5D6B78', shop:'#C98A2B', info:'#3E7FA8', db:'#6B7A86', logout:'#C1462F', stetho:'#2F7A6E', grad:'#B27618', print:'#5C6A70' };
+function iconTone(n){ const c = ICON_TONE[n]; if(!c) return ''; const v = parseInt(c.slice(1), 16); return `background:rgba(${v >> 16},${(v >> 8) & 255},${v & 255},.13);color:${c};`; }
 function mOn(){ return !!(M_MQ && M_MQ.matches); }
 
 // ของที่เลือกอยู่ — เงื่อนไขเดียวกับที่หน้าหลักของแต่ละโหมดใช้ตัดสินว่าจะแสดงหรือขึ้นหน้าต้อนรับ
@@ -16111,9 +16131,9 @@ function mTools(){
     if(cc && cm) t.push({ l:'เพิ่มบัญชี', i:'addlist', f:'openAddItemModal()' });
     if(cm) t.push({ l:'ศูนย์ต้นทุนใหม่', i:'newfile', f:'openNewCcModal()' });
   }
-  if(state.appMode !== 'project' && state.appMode !== 'warehouse') t.push({ l:'ค่ารักษา สก.5', i:'doc', f:'openMedClaim()', c:'teal' });
-  if(state.appMode !== 'project' && state.appMode !== 'warehouse') t.push({ l:'ค่าเล่าเรียน สก.6', i:'doc', f:'openEduClaim()', c:'teal' });
-  t.push({ l:'ใบตัดงบเปล่า', i:'doc', f:'openBlankSlipModal()', c:'ink' });
+  if(state.appMode !== 'project' && state.appMode !== 'warehouse') t.push({ l:'ค่ารักษา สก.5', i:'stetho', f:'openMedClaim()', c:'teal' });
+  if(state.appMode !== 'project' && state.appMode !== 'warehouse') t.push({ l:'ค่าเล่าเรียน สก.6', i:'grad', f:'openEduClaim()', c:'teal' });
+  t.push({ l:'ใบตัดงบเปล่า', i:'print', f:'openBlankSlipModal()', c:'ink' });
   // งานดูแลระบบอยู่หัวข้อ "จัดการระบบ" แยกต่างหาก — ถ้ามีอย่างเดียว (ส่งออก Excel ของสมาชิกทั่วไป) ให้อยู่ตรงนี้
   const sys = sysToolItems();
   if(sys.length === 1) t.push({ l: sys[0].l, i: sys[0].i, f: sys[0].f, c:'ink' });
@@ -16141,14 +16161,14 @@ function mHomeTiles(){
   } else if(state.appMode === 'warehouse'){
     const wf = mActiveWh();
     if(wf && !wf.closed) t.push({ l:'หลาย WBS', i:'merge', f:'openWhSplitModal()', c:'teal' });
-    t.push({ l:'ใบตัดงบเปล่า', i:'doc', f:'openBlankSlipModal()', c:'ink' });
+    t.push({ l:'ใบตัดงบเปล่า', i:'print', f:'openBlankSlipModal()', c:'ink' });
     if(cm) t.push({ l:'ถังขยะ', i:'trash', f:'openTrashModal()', c:'ink' });
     t.push(me);
   } else {
     // หน้าหลักมีที่ 4 ช่อง: "หลายรายการ" เข้ามาแทน "ถังขยะ" (ถังขยะยังอยู่ใน "จัดการระบบ" ของแผ่นเพิ่มเติม)
     if(mActiveCc()) t.push({ l:'หลายรายการ', i:'addlist', f:'openMultiEntryModal()', c:'teal' });
     if(mActiveCc()) t.push({ l:'แยกหลายบัญชี', i:'split', f:'openSplitEntryModal()', c:'teal' });
-    t.push({ l:'ใบตัดงบเปล่า', i:'doc', f:'openBlankSlipModal()', c:'ink' });
+    t.push({ l:'ใบตัดงบเปล่า', i:'print', f:'openBlankSlipModal()', c:'ink' });
     t.push(me);
     if(cm) t.push({ l:'ถังขยะ', i:'trash', f:'openTrashModal()', c:'ink' });
   }
@@ -16392,7 +16412,7 @@ function mOpenMore(){
   const modes = [{ k:'budget', l:'คุมงบทั่วไป', i:'wallet' }];
   if(isWarehouseModeAllowed(state.activeDept)) modes.push({ k:'warehouse', l:'คุมงบซื้อของ (WBS)', i:'box' });
   else if(isProjectModeAllowed(state.activeDept)) modes.push({ k:'project', l:'คุมงบโครงการก่อสร้าง', i:'build' });
-  const row = (i, l, f, sub, extra) => `<button type="button" class="m-row ${extra || ''}" onclick="${f}"><i>${mIco(i, 19)}</i><span>${l}${sub ? `<small>${sub}</small>` : ''}</span><b class="chev">${mIco('chev', 16)}</b></button>`;
+  const row = (i, l, f, sub, extra, tone) => `<button type="button" class="m-row ${extra || ''}" onclick="${f}"><i style="${tone ? iconTone(i) : ''}">${mIco(i, 19)}</i><span>${l}${sub ? `<small>${sub}</small>` : ''}</span><b class="chev">${mIco('chev', 16)}</b></button>`;
   mOpenSheet(`
     <div class="m-prof">
       <div class="m-ava">${escapeHtml((name || '?').trim().charAt(0))}</div>
@@ -16403,13 +16423,13 @@ function mOpenMore(){
     <div class="m-group">${modes.map(m => row(m.i, m.l, `mRun('switchAppMode(\\'${m.k}\\')')`, '', state.appMode === m.k ? 'on' : '')).join('')}
       ${row('swap', 'เปลี่ยนแผนก / ปีงบประมาณ', 'mCloseSheet();mOpenDrawer()', 'อยู่ในเมนูรายการงบ')}</div>
     <div class="m-group-h">เครื่องมือ</div>
-    <div class="m-group">${mTools().map(x => row(x.i, x.l, `mRun('${x.f.replace(/'/g, "\\'")}')`, x.dot ? 'ยังไม่ได้สำรองเกิน 14 วัน' : '')).join('')}</div>
+    <div class="m-group">${mTools().map(x => row(x.i, x.l, `mRun('${x.f.replace(/'/g, "\\'")}')`, x.dot ? 'ยังไม่ได้สำรองเกิน 14 วัน' : '', '', true)).join('')}</div>
     ${(() => { const sys = sysToolItems(); return sys.length > 1 ? `<div class="m-group-h">จัดการระบบ</div>
-    <div class="m-group">${sys.map(x => `<button type="button" class="m-row" onclick="mRun('${x.f.replace(/'/g, "\\'")}')"><i>${mIco(x.i, 19)}</i><span>${x.l}${x.sub ? `<small>${x.sub}</small>` : ''}</span><b class="chev">${x.count ? `<em class="m-cnt">${x.count}</em>` : '›'}</b></button>`).join('')}</div>` : ''; })()}
+    <div class="m-group">${sys.map(x => `<button type="button" class="m-row" onclick="mRun('${x.f.replace(/'/g, "\\'")}')"><i style="${iconTone(x.i)}">${mIco(x.i, 19)}</i><span>${x.l}${x.sub ? `<small>${x.sub}</small>` : ''}</span><b class="chev">${x.count ? `<em class="m-cnt">${x.count}</em>` : '›'}</b></button>`).join('')}</div>` : ''; })()}
     <div class="m-group-h">บัญชีของฉัน</div>
-    <div class="m-group">${row('user', 'ข้อมูลผู้ใช้ (ชื่อในใบตัดงบ)', "mRun('openProfileModal()')", escapeHtml(u.email || ''))}
+    <div class="m-group">${row('user', 'ข้อมูลผู้ใช้ (ชื่อในใบตัดงบ)', "mRun('openProfileModal()')", escapeHtml(u.email || ''), '', true)}
       ${row('swap', 'ชื่อที่ลงนามแทน', "mRun('openSignersModal()')", signerList().length ? signerList().length + ' ชื่อ' + (activeSigner() ? ' · ตอนนี้ใช้ ' + escapeHtml(activeSigner().name) : '') : 'สำหรับคนที่คุมงบในนามคนอื่น')}
-      ${row('logout', 'ออกจากระบบ', "mRun('logout()')", '', 'danger')}</div>
+      ${row('logout', 'ออกจากระบบ', "mRun('logout()')", '', 'danger', true)}</div>
     <div class="m-sheet-foot app-credit" data-credit="2">${appCreditHtml(2)}</div>`);
 }
 
