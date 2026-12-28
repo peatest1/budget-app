@@ -761,6 +761,10 @@ body{
 .acct-tip{position:fixed;z-index:4000;max-width:340px;padding:10px 12px;border-radius:9px;background:#1C2B33;color:#E9EFEE;
   font:400 12.5px/1.55 'Noto Sans Thai',sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.22);white-space:pre-wrap;pointer-events:none;}
 .acct-tip b{display:block;font:600 11px 'JetBrains Mono',monospace;color:#E8A33D;margin-bottom:3px;}
+.acct-tip.long{pointer-events:auto;overflow-y:auto;overscroll-behavior:contain;}   /* ยาวเกินจอ → เลื่อนอ่านในกล่องได้ */
+@media (hover:none){ .acct-tip{pointer-events:auto;} }   /* จอสัมผัส: แตะบนกล่องไม่ทะลุไปกดสิ่งที่อยู่ข้างใต้ */
+.ad-len{display:block;text-align:right;font-size:11px;color:var(--text-faint);margin-top:3px;}
+.acct-tip .at-load{opacity:.7;}
 .ad-list{display:flex;flex-direction:column;border:1px solid var(--border-soft);border-radius:10px;overflow:hidden;max-height:52vh;overflow-y:auto;}
 .ad-row{display:flex;align-items:flex-start;gap:12px;padding:10px 12px;border-top:1px solid var(--border-soft);}
 .ad-row:first-child{border-top:none;}
@@ -3979,6 +3983,9 @@ body.access-gated #mTabbar, body.access-gated #proxyBar{display:none !important;
       });
     },
     setOrgSettings: (data) => setDoc(doc(db, 'settings', 'org'), data, { merge: true }),
+    // v2.9.16: เนื้อหาคำอธิบายบัญชีแยกเอกสาร — โหลดเมื่อมีคนกด ⓘ ครั้งแรกเท่านั้น
+    getAcctDescs: async () => { const s = await getDoc(doc(db, 'settings', 'acctDescs')); return s.exists() ? s.data() : null; },
+    setAcctDescs: (data) => setDoc(doc(db, 'settings', 'acctDescs'), data),
     // Same scoping as subscribeCostCenters: only the department currently being viewed.
     subscribeProjects: (deptKey, cb) => {
       const q = query(collection(db, 'constructionProjects'), where('deptKey', '==', deptKey));
@@ -9582,7 +9589,7 @@ function sysToolItems(){
     t.push({ e:'💾', i:'cloudup', l:'สำรองข้อมูล', f:'downloadBackup()', warn: od, sub: od ? 'ปีงบ ' + backupYear() + ' ยังไม่ได้สำรองเกิน 14 วัน' : (abt ? 'อัตโนมัติล่าสุด ' + abt : '') }); }
   if(isAdmin()) t.push({ e:'🏢', i:'office', l:'ตั้งค่าหน่วยงาน', f:'openOrgSettingsModal()' });
   if(canManageVendors()){ const n = vendorList().length; t.push({ e:'🏪', i:'shop', l:'คู่ค้า (เวนเดอร์)', f:'openVendorAdmin()', sub: n ? n + ' ราย' : '' }); }
-  if(isAdmin()){ const n = acctDescList().length; t.push({ e:'ℹ', i:'info', l:'คำอธิบายบัญชี', f:'openAcctDescAdmin()', sub: n ? n + ' บัญชี' : '' }); }   // v2.9.15
+  if(isAdmin()){ const n = acctDescCodes().length; t.push({ e:'ℹ', i:'info', l:'คำอธิบายบัญชี', f:'openAcctDescAdmin()', sub: n ? n + ' บัญชี' : '' }); }   // v2.9.15
   if(isAdmin()) t.push({ e:'🗄', i:'db', l:'พื้นที่เก็บข้อมูล', f:'openStorageModal()' });   // v2.9.9
   return t;
 }
@@ -10426,18 +10433,47 @@ function vendorPickKey(ev){
   const b = document.querySelector('#vpList .vp-row'); if(b){ ev.preventDefault(); b.click(); }
 }
 // ---- v2.9.15: คำอธิบายบัญชี — settings/org.acctDescs = [{code, text}] ใช้ร่วมกันทั้งสำนักงาน แก้ได้เฉพาะแอดมิน ----
-const ACCT_DESC_MAX = 500, ACCT_DESC_LEN = 300;
+const ACCT_DESC_MAX = 500, ACCT_DESC_LEN = 2000;   // v2.9.16: คำอธิบายยาวได้ 2,000 ตัวอักษร (ขนาดรวมยังคุมด้วย ORG_DOC_SAFE_BYTES)
 // settings/org เป็นเอกสารเดียว (Firestore จำกัด 1 MiB/เอกสาร) เก็บคู่ค้าไว้ด้วย → กันไว้ที่ ~900 KB
 const ORG_DOC_SAFE_BYTES = 900 * 1024;
-let _adCache = { src: null, map: null };
-function acctDescList(){ const a = state.orgSettings && state.orgSettings.acctDescs; return Array.isArray(a) ? a.filter(x => x && x.code && x.text) : []; }
+// v2.9.16: แยกเอกสาร — เนื้อหาอยู่ที่ settings/acctDescs { list:[{code,text}], rev }
+//   settings/org เก็บแค่ acctDescCodes (รหัสที่มีคำอธิบาย) + acctDescRev → ปุ่ม ⓘ ขึ้นได้โดยไม่ต้องโหลดเนื้อหา
+//   ยังไม่ย้าย (ไม่มี acctDescCodes) → ใช้ settings/org.acctDescs แบบเดิม
+const ACCT_DOC_SAFE_BYTES = 900 * 1024;
+let _adStore = { rev: null, list: null, loading: null };
+let _adCodeCache = { src: null, set: null };
+function acctDescLegacy(){ const a = state.orgSettings && state.orgSettings.acctDescs; return Array.isArray(a) ? a.filter(x => x && x.code && x.text) : []; }
+function acctDescSplit(){ return !!(state.orgSettings && Array.isArray(state.orgSettings.acctDescCodes)); }
+function acctDescCodes(){ return acctDescSplit() ? state.orgSettings.acctDescCodes : acctDescLegacy().map(x => x.code); }
+function hasAcctDesc(code){
+  const src = acctDescSplit() ? state.orgSettings.acctDescCodes : (state.orgSettings && state.orgSettings.acctDescs);
+  if(_adCodeCache.src !== src){ _adCodeCache = { src, set: new Set(acctDescCodes().map(c => String(c).trim())) }; }
+  return _adCodeCache.set.has(String(code || '').trim());
+}
+function acctDescLoaded(){ return !acctDescSplit() || (!!_adStore.list && _adStore.rev === state.orgSettings.acctDescRev); }
+/** รายการคำอธิบายทั้งหมด (ต้องโหลดก่อนถ้าแยกเอกสารแล้ว — ยังไม่โหลดคืน []) */
+function acctDescList(){
+  if(!acctDescSplit()) return acctDescLegacy();
+  return acctDescLoaded() ? _adStore.list.filter(x => x && x.code && x.text) : [];
+}
+function loadAcctDescs(){
+  if(acctDescLoaded()) return Promise.resolve(acctDescList());
+  if(_adStore.loading) return _adStore.loading;
+  const rev = state.orgSettings.acctDescRev;
+  _adStore.loading = window.fb.getAcctDescs().then(d => {
+    _adStore = { rev, list: d && Array.isArray(d.list) ? d.list : [], loading: null }; _adMapCache = { src: null, map: null }; return acctDescList();
+  }).catch(e => { console.warn('loadAcctDescs', e); _adStore.loading = null; return null; });
+  return _adStore.loading;
+}
+let _adMapCache = { src: null, map: null };
 function acctDescOf(code){
-  const src = state.orgSettings && state.orgSettings.acctDescs;
-  if(_adCache.src !== src){ _adCache = { src, map: new Map(acctDescList().map(x => [String(x.code).trim(), String(x.text)])) }; }
-  return _adCache.map.get(String(code || '').trim()) || '';
+  const src = acctDescSplit() ? _adStore.list : (state.orgSettings && state.orgSettings.acctDescs);
+  if(!src || (acctDescSplit() && !acctDescLoaded())) return '';
+  if(_adMapCache.src !== src){ _adMapCache = { src, map: new Map(acctDescList().map(x => [String(x.code).trim(), String(x.text)])) }; }
+  return _adMapCache.map.get(String(code || '').trim()) || '';
 }
 function acctInfoBtn(code){
-  if(!acctDescOf(code)) return '';
+  if(!hasAcctDesc(code)) return '';
   return `<button type="button" class="acct-i" data-code="${escapeHtml(code)}" aria-label="คำอธิบายบัญชี ${escapeHtml(code)}"
     onmouseenter="acctTipHover(this)" onmouseleave="acctTipLeave()" onfocus="acctTipHover(this)" onblur="acctTipLeave()"
     onclick="event.stopPropagation();acctTipToggle(this)">${mIco('info', 15)}</button>`;
@@ -10446,14 +10482,21 @@ let _acctTipFor = null, _acctTipT = null;
 function acctTipShow(btn){
   clearTimeout(_acctTipT);
   const tip = document.getElementById('acctTip'), code = btn.dataset.code, text = acctDescOf(code);
-  if(!tip || !text) return;
-  tip.innerHTML = `<b>${escapeHtml(code)}</b>${escapeHtml(text)}`;
+  if(!tip || !hasAcctDesc(code)) return;
+  if(!text){
+    if(acctDescLoaded()) return;                                       // มีรหัสแต่ไม่มีเนื้อหา (ข้อมูลไม่ตรงกัน) → ไม่แสดง
+    loadAcctDescs().then(() => { if(_acctTipFor !== btn || tip.hidden) return;
+      if(acctDescLoaded()) acctTipShow(btn); else tip.innerHTML = `<b>${escapeHtml(code)}</b><span class="at-load">โหลดไม่สำเร็จ ลองใหม่อีกครั้ง</span>`; });
+  }
+  tip.innerHTML = `<b>${escapeHtml(code)}</b>` + (text ? escapeHtml(text) : '<span class="at-load">กำลังโหลด…</span>');
   tip.hidden = false; _acctTipFor = btn;
-  const r = btn.getBoundingClientRect(), w = Math.min(340, window.innerWidth - 24);
-  tip.style.maxWidth = w + 'px';
-  const tw = tip.offsetWidth, th = tip.offsetHeight;
+  const r = btn.getBoundingClientRect(), w = Math.min(text.length > 400 ? 480 : 340, window.innerWidth - 24);
+  tip.style.maxWidth = w + 'px'; tip.style.maxHeight = ''; tip.classList.remove('long'); tip.scrollTop = 0;
+  const tw = tip.offsetWidth; let th = tip.offsetHeight;
+  const below = window.innerHeight - r.bottom - 20, above = r.top - 20;
+  if(th > below && th > above){ th = Math.min(th, Math.max(below, above)); tip.style.maxHeight = th + 'px'; tip.classList.add('long'); }   // v2.9.16: ยาวเกินพื้นที่ → เลื่อนในกล่อง
   let x = Math.min(Math.max(12, r.left + r.width / 2 - tw / 2), window.innerWidth - tw - 12);
-  let y = r.bottom + 8; if(y + th > window.innerHeight - 12) y = Math.max(12, r.top - th - 8);
+  let y = r.bottom + 8; if(th > below) y = Math.max(12, r.top - th - 8);
   tip.style.left = x + 'px'; tip.style.top = y + 'px';
 }
 function acctTipHide(now){
@@ -10468,8 +10511,10 @@ function acctTipToggle(btn){
   const t = document.getElementById('acctTip');
   if(!_canHover() && t && !t.hidden && _acctTipFor === btn) acctTipHide(true); else acctTipShow(btn);
 }
-document.addEventListener('click', e => { if(!(e.target.closest && e.target.closest('.acct-i'))) acctTipHide(true); });
-window.addEventListener('scroll', () => acctTipHide(true), true);
+document.addEventListener('click', e => { if(!(e.target.closest && (e.target.closest('.acct-i') || e.target.closest('#acctTip')))) acctTipHide(true); });
+window.addEventListener('scroll', e => { if(e.target && e.target.id === 'acctTip') return; acctTipHide(true); }, true);
+document.addEventListener('mouseover', e => { if(e.target.closest && e.target.closest('#acctTip.long')) clearTimeout(_acctTipT); });
+document.addEventListener('mouseout', e => { const t = e.target.closest && e.target.closest('#acctTip.long'); if(t && !(e.relatedTarget && t.contains(e.relatedTarget)) && !(e.relatedTarget && e.relatedTarget.closest && e.relatedTarget.closest('.acct-i'))) acctTipHide(); });
 
 let adMode = 'list', adEditingCode = null, adImport = null;
 function adKnownNames(){
@@ -10477,10 +10522,19 @@ function adKnownNames(){
   (state.costCenters || []).forEach(cc => (cc.items || []).forEach(it => { if(it && it.code && !m.has(it.code)) m.set(it.code, it.label || ''); }));
   return m;
 }
-function openAcctDescAdmin(){
+async function openAcctDescAdmin(){
   if(!isAdmin()) return;
   adMode = 'list'; adEditingCode = null; adImport = null;
   document.getElementById('adSearch').value = '';
+  const body = document.getElementById('adBody'), tools = document.getElementById('adTools');
+  // v2.9.16: โหลดเนื้อหาก่อน (แยกเอกสารแล้ว) · ยังเก็บแบบเดิม → ย้ายไปเอกสารใหม่ให้เลย
+  if(!acctDescLoaded() || (!acctDescSplit() && acctDescLegacy().length)){
+    if(body) body.innerHTML = '<div class="sg-empty">กำลังโหลด…</div>'; if(tools) tools.classList.add('hidden');
+    openModal('acctDescModal');
+    if(!acctDescSplit()){ const legacy = acctDescLegacy(); if(legacy.length && !(await writeAcctDescs(legacy))){ closeModal('acctDescModal'); return; } }
+    else if((await loadAcctDescs()) === null){ if(body) body.innerHTML = '<div class="sg-empty">โหลดคำอธิบายบัญชีไม่สำเร็จ — ลองใหม่อีกครั้ง</div>'; return; }
+    renderAcctDescAdmin(); return;
+  }
   renderAcctDescAdmin(); openModal('acctDescModal');
 }
 function renderAcctDescAdmin(){
@@ -10509,12 +10563,13 @@ function adRenderForm(body){
       <div class="field"><label for="adCode">รหัสบัญชี</label><input type="text" id="adCode" list="adCodeList" value="${escapeHtml(code || '')}" ${code ? 'readonly' : ''} oninput="adShowName()" autocomplete="off">
         <datalist id="adCodeList">${[...names].map(([c, n]) => `<option value="${escapeHtml(c)}">${escapeHtml(n)}</option>`).join('')}</datalist>
         <small class="ad-name" id="adName">${escapeHtml(names.get(code) || '')}</small></div>
-      <div class="field"><label for="adText">คำอธิบาย</label><textarea id="adText" rows="5" maxlength="${ACCT_DESC_LEN}">${escapeHtml(text)}</textarea></div>
+      <div class="field"><label for="adText">คำอธิบาย</label><textarea id="adText" rows="10" maxlength="${ACCT_DESC_LEN}" oninput="adCount()">${escapeHtml(text)}</textarea><small class="ad-len" id="adCount">${text.length.toLocaleString('en-US')} / ${ACCT_DESC_LEN.toLocaleString('en-US')}</small></div>
       <div class="sg-form-act">
         <button class="btn btn-outline btn-sm" onclick="adBack()">ยกเลิก</button>
         <button class="btn btn-primary btn-sm" id="adSaveBtn" onclick="adSaveForm()">บันทึก</button>
       </div></div>`;
 }
+function adCount(){ const t = document.getElementById('adText'), c = document.getElementById('adCount'); if(t && c) c.textContent = t.value.length.toLocaleString('en-US') + ' / ' + ACCT_DESC_LEN.toLocaleString('en-US'); }
 function adShowName(){ const c = document.getElementById('adCode').value.trim(), n = document.getElementById('adName'); if(n) n.textContent = adKnownNames().get(c) || ''; }
 function cleanAcctDescs(list){
   const seen = new Set(), out = [];
@@ -10525,12 +10580,17 @@ function cleanAcctDescs(list){
   return out.slice(0, ACCT_DESC_MAX);
 }
 async function writeAcctDescs(list){
-  const clean = cleanAcctDescs(list), prev = state.orgSettings.acctDescs;
-  const bytes = new Blob([JSON.stringify({ ...state.orgSettings, acctDescs: clean })]).size;
-  if(bytes > ORG_DOC_SAFE_BYTES){ alert('ข้อมูลตั้งค่าหน่วยงานใหญ่เกินไป (' + Math.round(bytes / 1024) + ' KB จากที่รองรับ ~900 KB) — ลองย่อคำอธิบายให้สั้นลง'); return false; }
-  state.orgSettings = { ...state.orgSettings, acctDescs: clean };
-  try{ await window.fb.setOrgSettings({ acctDescs: clean }); }
-  catch(e){ state.orgSettings = { ...state.orgSettings, acctDescs: prev }; alert('บันทึกไม่สำเร็จ: ' + e.message); render(); return false; }
+  const clean = cleanAcctDescs(list), rev = Date.now(), codes = clean.map(x => x.code);
+  const bytes = new Blob([JSON.stringify({ list: clean, rev })]).size;
+  if(bytes > ACCT_DOC_SAFE_BYTES){ alert('คำอธิบายบัญชีรวมกันยาวเกินไป (' + Math.round(bytes / 1024) + ' KB จากที่รองรับ ' + Math.round(ACCT_DOC_SAFE_BYTES / 1024) + ' KB) — ลองย่อคำอธิบายบางบัญชี'); return false; }
+  // 1) เนื้อหา → settings/acctDescs  2) รายชื่อรหัส → settings/org (ล้างของเดิมที่เก็บเนื้อหาไว้ในนั้น)
+  try{ await window.fb.setAcctDescs({ list: clean, rev }); }
+  catch(e){ alert('บันทึกไม่สำเร็จ: ' + e.message); return false; }
+  _adStore = { rev, list: clean, loading: null }; _adMapCache = { src: null, map: null };
+  const prevOrg = state.orgSettings;
+  state.orgSettings = { ...state.orgSettings, acctDescCodes: codes, acctDescRev: rev, acctDescs: [] };
+  try{ await window.fb.setOrgSettings({ acctDescCodes: codes, acctDescRev: rev, acctDescs: [] }); }
+  catch(e){ state.orgSettings = prevOrg; alert('บันทึกไม่สำเร็จ: ' + e.message); render(); return false; }
   render(); return true;
 }
 async function adSaveForm(){
@@ -15066,7 +15126,7 @@ function renderItemCard(item, canSort){
   return `<div class="item-row" data-sortrow="${escapeHtml(item.code)}" onclick="selectItem('${escapeJsStr(item.code)}')">
     ${canSort ? dragHandleHtml('จัดลำดับบัญชี ' + (item.code || '') + ' ' + (item.label || '')) : ''}
     <span class="acct-code mono">${escapeHtml(item.code||'—')}</span>
-    ${acctDescOf(item.code) ? `<span class="item-label has-i"><span class="il-t">${escapeHtml(item.label)}</span>${acctInfoBtn(item.code)}</span>` : `<span class="item-label">${escapeHtml(item.label)}</span>`}
+    ${hasAcctDesc(item.code) ? `<span class="item-label has-i"><span class="il-t">${escapeHtml(item.label)}</span>${acctInfoBtn(item.code)}</span>` : `<span class="item-label">${escapeHtml(item.label)}</span>`}
     <span class="item-budget${(t.budget || t.remaining) ? ' has-left' : ''}">${fmt(t.budget)}${(t.budget || t.remaining) ? (() => { const ri = remainInfo(t.budget, t.remaining); return `<small class="item-left ${ri.cls}">เหลือ ${ri.pct ? `<span class="il-amt">${fmt(t.remaining)} · </span>${ri.pct}` : fmt(t.remaining)}</small>`; })() : ''}</span>
     <span class="item-arrow">›</span>
   </div>`;
