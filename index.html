@@ -1152,6 +1152,9 @@ table.ledger .del-x:hover{color:var(--rust);}
    พิมพ์ "ชื่อ ลว." ครั้งเดียว แล้วแตกลงหลายบัญชี: ค่าเบี้ยเลี้ยง นายอเมริกาโน่ฯ ลว.. / ค่าที่พัก นายอเมริกาโน่ฯ ลว.. / ...
    หน้าตาเหมือนรายการแยกบัญชี (ผู้ใช้คุ้นอยู่แล้ว) ต่างกันที่แต่ละบัญชีได้ชื่อรายการของตัวเอง */
 .ml-head{display:flex;gap:12px;flex-wrap:wrap;}
+.ml-kind-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:4px 0 8px;min-height:26px;}
+.md-pills.ml-kind{margin:0;gap:4px;flex-wrap:nowrap;}
+.md-pills.ml-kind span{padding:3px 12px;font-size:12.5px;}
 .ml-line{border:1px solid var(--border-soft);border-radius:8px;padding:10px 12px;margin-bottom:10px;background:#FBFCFC;}
 .ml-line .se-row{display:flex;gap:8px;align-items:flex-end;}
 .ml-line .se-row > .field{margin-bottom:0;}
@@ -2823,7 +2826,13 @@ body.access-gated #mTabbar, body.access-gated #proxyBar{display:none !important;
         <input type="text" id="mlShared" placeholder="เช่น นายอเมริกาโน่ฯ ลว.23-24 พ.ย. 69" oninput="mlRefreshNames()">
       </div>
     </div>
-    <div class="eyebrow" style="margin:4px 0 8px;color:var(--text-faint);">ลงบัญชี</div>
+    <div class="ml-kind-row">
+      <div class="eyebrow" style="margin:0;color:var(--text-faint);">ลงบัญชี</div>
+      <div class="md-pills ml-kind" id="mlKind" role="radiogroup" aria-label="บัญชีของพนักงานหรือลูกจ้าง">
+        <label><input type="radio" name="mlKind" value="emp" onchange="mlSetKind('emp')"><span>พนักงาน</span></label>
+        <label><input type="radio" name="mlKind" value="lab" onchange="mlSetKind('lab')"><span>ลูกจ้าง</span></label>
+      </div>
+    </div>
     <div id="mlLines"></div>
     <button class="btn btn-outline btn-sm" id="mlAddLineBtn" onclick="addMultiLine()" style="margin-top:2px;">+ เพิ่มบัญชี</button>
     <div style="display:flex;justify-content:flex-end;gap:22px;margin-top:16px;padding-top:12px;border-top:1px solid var(--border-soft);">
@@ -2860,7 +2869,7 @@ body.access-gated #mTabbar, body.access-gated #proxyBar{display:none !important;
       </div>
       <div class="md-grid">
         <div class="field w2"><label for="mdName">ชื่อ-สกุล</label><input type="text" id="mdName" maxlength="80" oninput="medRecalc()"></div>
-        <div class="field"><label for="mdCode">เลขประจำตัว</label><input type="text" id="mdCode" maxlength="20" inputmode="numeric"></div>
+        <div class="field"><label for="mdCode">เลขประจำตัว</label><input type="text" id="mdCode" maxlength="20" inputmode="numeric" oninput="medCodeChanged()"></div>
         <div class="field"><label for="mdPos">ตำแหน่ง</label><input type="text" id="mdPos" maxlength="80"></div>
         <div class="field"><label for="mdOffice">กฟฟ.</label><input type="text" id="mdOffice" maxlength="40"></div>
         <div class="field"><label for="mdDept">แผนก</label><input type="text" id="mdDept" maxlength="40"></div>
@@ -2957,7 +2966,7 @@ body.access-gated #mTabbar, body.access-gated #proxyBar{display:none !important;
       </div>
       <div class="md-grid">
         <div class="field w2"><label for="edName">ชื่อ-สกุล</label><input type="text" id="edName" maxlength="80" oninput="eduRecalc()"></div>
-        <div class="field"><label for="edCode">เลขประจำตัว</label><input type="text" id="edCode" maxlength="20" inputmode="numeric"></div>
+        <div class="field"><label for="edCode">เลขประจำตัว</label><input type="text" id="edCode" maxlength="20" inputmode="numeric" oninput="eduCodeChanged()"></div>
         <div class="field"><label for="edPos">ตำแหน่ง</label><input type="text" id="edPos" maxlength="80"></div>
         <div class="field"><label for="edOffice">กฟฟ.</label><input type="text" id="edOffice" maxlength="40"></div>
         <div class="field"><label for="edDept">แผนก</label><input type="text" id="edDept" maxlength="40"></div>
@@ -2997,7 +3006,7 @@ body.access-gated #mTabbar, body.access-gated #proxyBar{display:none !important;
       <div class="md-sec-h">ตัดงบ</div>
       <div class="md-row">
         <div class="field" style="flex:1 1 220px;"><label for="edCc">ศูนย์ต้นทุน</label><select id="edCc" onchange="eduCcChanged()"></select></div>
-        <div class="field" style="flex:2 1 300px;"><label for="edItem">ตัดบัญชี</label><select id="edItem" onchange="eduRecalc()"></select></div>
+        <div class="field" style="flex:2 1 300px;"><label for="edItem">ตัดบัญชี</label><select id="edItem" onchange="this.dataset.manual='1';eduRecalc()"></select></div>
       </div>
       <div class="md-row">
         <div class="field" style="flex:0 0 160px;"><label for="edDate">วันที่</label><input type="date" id="edDate"></div>
@@ -13380,6 +13389,15 @@ const ML_PRESETS = {
   emp: ['52022020', '52022030', '52022010'],   // เบี้ยเลี้ยง / ที่พัก / ค่าพาหนะ — พนักงาน
   lab: ['52022070', '52022080', '52022060'],   // เบี้ยเลี้ยง / ที่พัก / ค่าพาหนะ — ลูกจ้าง
 };
+// v2.9.17: พนักงาน/ลูกจ้าง ดูจากเลขประจำตัว: 6 หลัก = พนักงาน · 7 หลัก = ลูกจ้าง · อื่นๆ (ว่าง มีตัวอักษร) = ไม่รู้ ใช้แบบเดิม
+function staffKindOfCode(code){
+  const s = String(code == null ? '' : code).replace(/[\s-]/g, '');
+  return /^\d{6}$/.test(s) ? 'emp' : /^\d{7}$/.test(s) ? 'lab' : '';
+}
+// บัญชีคู่ พนักงาน ↔ ลูกจ้าง (ใช้กับปุ่มสลับในหน้าต่างหลายรายการ หลายบัญชี)
+const STAFF_PAIRS = ML_PRESETS.emp.map((c, i) => [c, ML_PRESETS.lab[i]]);
+function staffPairKind(code){ const p = STAFF_PAIRS.find(x => x.includes(code)); return p ? (p[0] === code ? 'emp' : 'lab') : ''; }
+function staffPairCode(code, kind){ const p = STAFF_PAIRS.find(x => x.includes(code)); return p ? p[kind === 'lab' ? 1 : 0] : code; }
 // คำขึ้นต้นชื่อรายการของแต่ละบัญชี (แบบที่ผู้ใช้พิมพ์กันจริงในสมุด) บัญชีอื่นใช้ชื่อบัญชีตัดท้าย -พนักงาน/-ลูกจ้าง ออก
 const ML_WORDS = {
   '52022020':'ค่าเบี้ยเลี้ยง', '52022070':'ค่าเบี้ยเลี้ยง',
@@ -13392,16 +13410,27 @@ function mlWordOf(item){
   if(!item) return '';
   return ML_WORDS[item.code] || String(item.label || '').replace(/\s*-\s*(พนักงาน|ลูกจ้าง|พนง\.?|ล)$/, '').trim();
 }
+// v2.9.17: ดรอปดาวน์บัญชี: กลุ่ม "แนะนำ" = เบี้ยเลี้ยง / ที่พัก / ค่าพาหนะ ของฝั่งที่ปุ่มเลือกอยู่ + ค่าชดเชยยานพาหนะส่วนตัว (ใช้ได้ทั้งสองฝั่ง)
+// ศูนย์ต้นทุนที่ไม่มีบัญชีพวกนี้เลย = รายการเรียงแบบเดิม ไม่มีกลุ่ม
+const ML_REC_SHARED = ['52022050'];
+let mlRecKindShown = 'emp';
+function mlOptionsHtml(code, kind){
+  const items = splitSelectableItems();
+  const recCodes = [...ML_PRESETS[kind === 'lab' ? 'lab' : 'emp'], ...ML_REC_SHARED];
+  const rec = recCodes.map(c=> items.find(it=> it.code === c)).filter(Boolean);
+  const opt = it => `<option value="${escapeHtml(it.code)}" ${it.code===code?'selected':''}>${escapeHtml(it.code)} — ${escapeHtml(it.label)}</option>`;
+  const head = '<option value="">— เลือกรายการบัญชี —</option>';
+  if(!rec.length) return head + items.map(opt).join('');
+  const others = items.filter(it=> !recCodes.includes(it.code));
+  return head + `<optgroup label="แนะนำ (${kind === 'lab' ? 'ลูกจ้าง' : 'พนักงาน'})">${rec.map(opt).join('')}</optgroup>`
+    + (others.length ? `<optgroup label="บัญชีอื่น">${others.map(opt).join('')}</optgroup>` : '');
+}
 function mlLineHtml(idx, code){
-  const opts = splitSelectableItems().map(it=>
-    `<option value="${escapeHtml(it.code)}" ${it.code===code?'selected':''}>${escapeHtml(it.code)} — ${escapeHtml(it.label)}</option>`).join('');
   return `<div class="ml-line" data-idx="${idx}">
     <div class="se-row">
       <div class="field" style="flex:1;min-width:230px;">
         <label>รายการบัญชี</label>
-        <select id="mlItem${idx}" onchange="onMultiLineChange(${idx})" style="width:100%;">
-          <option value="">— เลือกรายการบัญชี —</option>${opts}
-        </select>
+        <select id="mlItem${idx}" onchange="onMultiLineChange(${idx})" style="width:100%;">${mlOptionsHtml(code, mlRecKindShown)}</select>
       </div>
       <div class="field" style="width:130px;">
         <label>จำนวนเงิน</label>
@@ -13467,6 +13496,7 @@ function recalcMultiTotals(){
     el.querySelector('.v').textContent = after < 0 ? fmt(-after) + ' บาท' : '';
   });
   document.getElementById('mlAddLineBtn').classList.toggle('hidden', lines.length >= MAX_SPLIT_LINES);
+  mlKindSync();
 }
 function addMultiLine(code){
   if(mlLineIdxs().length >= MAX_SPLIT_LINES) return;
@@ -13484,10 +13514,24 @@ function removeMultiLine(idx){
 // บัญชีตั้งต้นตอนเปิดหน้าต่าง = ชุดบัญชีที่ผู้ใช้คนนี้เบิกครั้งล่าสุด (พร้อมคำขึ้นต้นที่เคยแก้ไว้)
 // 1) หาจากรายการในศูนย์ต้นทุนนี้ที่เคยบันทึกผ่านหน้าต่างนี้ (เก็บในฐานข้อมูล ใช้ได้ทุกเครื่อง)
 // 2) ไม่เจอ (เช่น ศูนย์ต้นทุนปีใหม่) ใช้ชุดที่จำไว้ในเครื่องนี้
-// 3) ยังไม่เคยใช้เลย = เบี้ยเลี้ยง / ที่พัก / ค่าพาหนะ ของพนักงาน (ไม่มีก็ของลูกจ้าง)
+// 3) ยังไม่เคยใช้เลย = เบี้ยเลี้ยง / ที่พัก / ค่าพาหนะ ของพนักงาน (ไม่มีก็ของลูกจ้าง) · คนลงนามเลข 7 หลัก เริ่มจากชุดลูกจ้าง
 // บัญชีที่ไม่มีในศูนย์ต้นทุนนี้แล้วจะถูกข้ามไปเอง
+// แล้วสลับบัญชีคู่ให้ตรงกับเลขประจำตัวของคนที่กำลังลงนาม (เลขชนะที่จำไว้) — ดู mlKindOfSigner / mlSwapSet
 function mlMemKey(){ return 'kmw-mlset:' + (state.user ? state.user.uid : ''); }
-function mlDefaultSet(){
+function mlKindOfSigner(){ return (state.user && !activeVendor()) ? staffKindOfCode(signerCode()) : ''; }
+// สลับเฉพาะบัญชีคู่ ที่ศูนย์ต้นทุนนี้มีบัญชีปลายทาง และไม่ซ้ำกับบรรทัดอื่น · คำขึ้นต้นที่เคยแก้ไว้คงเดิม
+function mlSwapSet(set, kind){
+  if(!kind) return set;
+  const have = splitSelectableItems().map(i=> i.code);
+  const used = new Set(set.map(x=> x.code));
+  return set.map(x=>{
+    const to = staffPairCode(x.code, kind);
+    if(to === x.code || !have.includes(to) || used.has(to)) return x;
+    used.delete(x.code); used.add(to);
+    return { ...x, code: to };
+  });
+}
+function mlDefaultSet(kind){
   const have = splitSelectableItems().map(i=> i.code);
   const ok = list => (list || []).filter(x=> x && have.includes(x.code)).slice(0, MAX_SPLIT_LINES);
   const me = state.user && state.user.uid;
@@ -13502,11 +13546,40 @@ function mlDefaultSet(){
     const set = ok(JSON.parse(localStorage.getItem(mlMemKey()) || 'null'));
     if(set.length) return set;
   }catch(e){}
-  for(const kind of ['emp', 'lab']){
-    const set = ok(ML_PRESETS[kind].map(code=> ({ code })));
+  for(const k of (kind === 'lab' ? ['lab', 'emp'] : ['emp', 'lab'])){
+    const set = ok(ML_PRESETS[k].map(code=> ({ code })));
     if(set.length) return set;
   }
   return [];
+}
+// ปุ่ม พนักงาน | ลูกจ้าง: ขึ้นเฉพาะศูนย์ต้นทุนที่มีบัญชีคู่ครบทั้งสองฝั่งอย่างน้อย 1 คู่
+// ปุ่มที่ติดอยู่ = กลุ่มของบัญชีคู่ในบรรทัดตอนนี้ (ปนกันก็ไม่ติดทั้งคู่) · ยังไม่มีบรรทัดไหนเป็นบัญชีคู่ = ตามที่กดไว้/เลขคนลงนาม
+let mlKindCur = '';
+function mlKindSync(){
+  const box = document.getElementById('mlKind');
+  if(!box) return;
+  const have = splitSelectableItems().map(i=> i.code);
+  box.style.display = STAFF_PAIRS.some(p=> p.every(c=> have.includes(c))) ? '' : 'none';
+  const ks = new Set(mlLineIdxs().map(i=> staffPairKind(document.getElementById('mlItem'+i).value)).filter(Boolean));
+  const k = ks.size === 1 ? [...ks][0] : (ks.size ? '' : mlKindCur);
+  box.querySelectorAll('input[name="mlKind"]').forEach(r=>{ r.checked = r.value === k; });
+  // กลุ่มแนะนำตามปุ่มที่ติดอยู่ (ปนกัน = ตามที่กดล่าสุด/เลขคนลงนาม · ไม่รู้ = พนักงาน) — เปลี่ยนเมื่อไหร่วาดดรอปดาวน์ทุกบรรทัดใหม่ ค่าที่เลือกคงเดิม
+  const rk = k || mlKindCur || 'emp';
+  if(rk !== mlRecKindShown){
+    mlRecKindShown = rk;
+    mlLineIdxs().forEach(i=>{ const sel = document.getElementById('mlItem'+i); const v = sel.value; sel.innerHTML = mlOptionsHtml(v, rk); sel.value = v; });
+  }
+}
+function mlSetKind(kind){
+  mlKindCur = kind;
+  const idxs = mlLineIdxs();
+  const cur = idxs.map(i=> ({ code: document.getElementById('mlItem'+i).value }));
+  mlSwapSet(cur, kind).forEach((x, n)=>{
+    if(x.code === cur[n].code) return;
+    document.getElementById('mlItem'+idxs[n]).value = x.code;
+    onMultiLineChange(idxs[n]);
+  });
+  mlKindSync();
 }
 function openMultiEntryModal(){
   const cc = getCc(state.activeCcId);
@@ -13517,7 +13590,10 @@ function openMultiEntryModal(){
   document.getElementById('mlShared').value = '';
   document.getElementById('mlLines').innerHTML = '';
   mlLineSeq = 0;
-  const set = mlDefaultSet();
+  const kind = mlKindOfSigner();
+  mlKindCur = kind;
+  mlRecKindShown = kind || 'emp';
+  const set = mlSwapSet(mlDefaultSet(kind), kind);
   if(set.length){
     set.forEach(x=>{
       addMultiLine(x.code);
@@ -13907,9 +13983,12 @@ function medAutoItem(){
   const cc = medCtx && medCtx.ccId ? getCc(medCtx.ccId) : null;
   if(!cc || sel.dataset.manual) return;
   const m = medItemsOf(cc);
-  const pick = medKindPref === 'lab' ? (m.lab || null) : (medRel() === 'self' ? m.self : m.family);
+  // v2.9.17: เลขประจำตัว 6/7 หลักมาก่อน ไม่รู้ค่อยใช้ที่จำไว้กับผู้ขอเบิกคนนั้น
+  const kind = staffKindOfCode(document.getElementById('mdCode').value) || medKindPref;
+  const pick = kind === 'lab' ? (m.lab || null) : (medRel() === 'self' ? m.self : m.family);
   if(pick) sel.value = pick.code;
 }
+function medCodeChanged(){ medAutoItem(); medRecalc(); }
 function medCcChanged(){
   const id = document.getElementById('mdCc').value;
   if(!id) return;
@@ -14294,6 +14373,20 @@ function eduItemOf(cc){
   const items = (cc && cc.items || []).filter(i => !i.deletedAt);
   return items.find(i => i.code === EDU_CODE) || items.find(i => /ค่าเล่าเรียน/.test(i.label || '')) || null;
 }
+// v2.9.17: ลูกจ้าง (เลขประจำตัว 7 หลัก) ตัดบัญชีสวัสดิการลูกจ้าง 52010070 — บัญชีเดียวกับค่ารักษาของลูกจ้าง
+function eduItemsOf(cc){ return { emp: eduItemOf(cc), lab: medItemsOf(cc).lab }; }
+let eduKindPref = '';
+function eduAutoItem(){
+  const sel = document.getElementById('edItem');
+  const cc = eduCtx && eduCtx.ccId ? getCc(eduCtx.ccId) : null;
+  if(!cc || sel.dataset.manual) return;
+  const m = eduItemsOf(cc);
+  const kind = staffKindOfCode(document.getElementById('edCode').value) || eduKindPref;
+  const pick = (kind === 'lab' && m.lab) ? m.lab : m.emp;
+  if(pick) sel.value = pick.code;
+  else { const o = sel.querySelector('optgroup[label="บัญชีอื่น"] option') || sel.options[0]; if(o) sel.value = o.value; }   // ศูนย์ต้นทุนไม่มีบัญชีค่าเล่าเรียน: แบบเดิม (บัญชีแรก + คำเตือน)
+}
+function eduCodeChanged(){ eduAutoItem(); eduRecalc(); }
 // ข้อมูลคู่สมรส/บุตรที่จำไว้กับผู้ขอเบิกคนนั้น (ไม่มี = ว่าง)
 function eduExtrasOf(rec){
   const o = {};
@@ -14316,6 +14409,8 @@ function eduFillClaimant(c){
   set('edExt', c.ext); set('edHired', c.hired); set('edAttn', c.attn || medDefaultAttn(c.dept));
   set('edSpouse', c.spouse); set('edSpouseOcc', c.spouseOcc); set('edSpouseAffil', c.spouseAffil);
   eduKids = Array.isArray(c.kids) ? c.kids.slice() : [];
+  eduKindPref = c.kind || '';
+  if(eduCtx){ document.getElementById('edItem').dataset.manual = ''; eduAutoItem(); }
   document.getElementById('edKidList').innerHTML = eduKids.map(k => `<option value="${escapeHtml(k.name)}">${escapeHtml([k.school, k.grade].filter(Boolean).join(' · '))}</option>`).join('');
 }
 function eduWhoChanged(){
@@ -14381,12 +14476,15 @@ function eduFillItems(){
   const cc = eduCtx && eduCtx.ccId ? getCc(eduCtx.ccId) : null;
   if(!cc){ sel.innerHTML = '<option value="">—</option>'; sel.disabled = true; return; }
   sel.disabled = false;
-  const rec = eduItemOf(cc);
-  const others = (cc.items || []).filter(i => !i.deletedAt && (!rec || i.code !== rec.code));
-  const opt = i => `<option value="${escapeHtml(i.code)}">${escapeHtml(i.code)} ${escapeHtml(i.label)}</option>`;
-  sel.innerHTML = (rec ? `<optgroup label="แนะนำ (ค่าเล่าเรียนบุตร)">${opt(rec)}</optgroup>` : '')
-    + (others.length ? `<optgroup label="บัญชีอื่น">${others.map(opt).join('')}</optgroup>` : '');
-  if(rec) sel.value = rec.code;
+  sel.dataset.manual = '';
+  const m = eduItemsOf(cc);
+  const rec = [[m.emp, 'พนักงาน'], [m.lab, 'ลูกจ้าง']].filter(x => x[0]);
+  const recCodes = rec.map(x => x[0].code);
+  const others = (cc.items || []).filter(i => !i.deletedAt && !recCodes.includes(i.code));
+  const opt = (i, hint) => `<option value="${escapeHtml(i.code)}">${escapeHtml(i.code)} ${escapeHtml(i.label)}${hint ? ' — ' + hint : ''}</option>`;
+  sel.innerHTML = (rec.length ? `<optgroup label="แนะนำ (ค่าเล่าเรียนบุตร)">${rec.map(x => opt(x[0], x[1])).join('')}</optgroup>` : '')
+    + (others.length ? `<optgroup label="บัญชีอื่น">${others.map(i => opt(i)).join('')}</optgroup>` : '');
+  eduAutoItem();
 }
 function eduCcChanged(){
   const id = document.getElementById('edCc').value;
@@ -14465,10 +14563,11 @@ function eduRecalc(){
     acct.textContent = cc ? 'ศูนย์ต้นทุนนี้ยังไม่มีบัญชีให้ตัดงบ' : 'ปีงบประมาณนี้ยังไม่มีศูนย์ต้นทุน — ตัดงบไม่ได้ แต่พิมพ์แบบคำร้องอย่างเดียวได้';
     return;
   }
-  const rec = eduItemOf(cc);
+  const m = eduItemsOf(cc);
+  const rec = [m.emp, m.lab].some(x => x && x.code === item.code);
   acct.className = 'md-acct err';
-  acct.style.display = (rec && rec.code === item.code) ? 'none' : '';
-  acct.textContent = (rec && rec.code === item.code) ? '' : 'บัญชีนี้ไม่ใช่บัญชีค่าเล่าเรียนบุตร — ตรวจให้แน่ใจก่อนบันทึก';
+  acct.style.display = rec ? 'none' : '';
+  acct.textContent = rec ? '' : 'บัญชีนี้ไม่ใช่บัญชีค่าเล่าเรียนบุตร — ตรวจให้แน่ใจก่อนบันทึก';
 }
 function eduCollect(forSave){
   const v = id => document.getElementById(id).value.replace(/\s+/g, ' ').trim();
@@ -17158,7 +17257,7 @@ if(window.__fbReady) guardFbWritesWhenOffline(); else window.addEventListener('f
   });
 })();
 /* ============ เครดิตผู้พัฒนา — แก้ข้อความที่นี่ที่เดียว ทุกจุดเปลี่ยนตาม ============ */
-var APP_CREDIT = { name:'BETONG TECH.', unit:'ผปบ.กฟส.เบตง', tel:'14755', year:'2569', version:'2.9.16' };
+var APP_CREDIT = { name:'BETONG TECH.', unit:'ผปบ.กฟส.เบตง', tel:'14755', year:'2569', version:'2.9.17' };
 function appCreditHtml(lines){
   const c = APP_CREDIT;
   const l1 = `พัฒนาโดย <b>${escapeHtml(c.name)}</b> · ${escapeHtml(c.unit)}`;
