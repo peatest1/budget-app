@@ -960,6 +960,15 @@ body.sort-active .drag-handle{cursor:grabbing;}
   border-radius:7px;width:190px;
 }
 .field.wide input{width:100%;}
+/* v2.9.17: iPad (จอกว้าง ใช้หน้าตาแบบคอม) — ช่องวันที่ของ iOS เป็นก้อนเทา ตัวหนังสืออยู่กลาง และกว้างเกินกล่องจนทับช่องข้างๆ
+   เงื่อนไขนี้จริงเฉพาะ Safari/เบราว์เซอร์บน iPhone/iPad · บนมือถือกฎในส่วนมือถือ (ข้างล่าง) ทับอีกที */
+@supports (-webkit-touch-callout: none){
+  .main input[type=date], .modal-overlay input[type=date]{
+    -webkit-appearance:none;appearance:none;background-color:#fff;color:var(--text);display:block;text-align:left;
+    min-width:0;max-width:100%;min-height:38px;
+  }
+  .main input[type=date]::-webkit-date-and-time-value, .modal-overlay input[type=date]::-webkit-date-and-time-value{text-align:left;margin:0;}
+}
 .field .readout{font-family:'JetBrains Mono';font-size:19px;font-weight:700;}
 .detail-summary-row{display:flex;gap:26px;flex-wrap:wrap;margin-top:6px;}
 .summary-item .label{font-size:11.5px;color:var(--text-muted);}
